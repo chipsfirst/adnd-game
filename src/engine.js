@@ -1,0 +1,1095 @@
+/* Движок в духе AD&D 1e: d20 против AC, THAC0, спасброски, опыт за золото. */
+(function (root) {
+  "use strict";
+
+  var D = root.DATA;
+  var R = root.RULES;
+  var SAVE_KEY = "ashen-monastery-save-v2";
+  var MAX_LOG = 12;
+
+  var state = null;
+  var listeners = [];
+  var pendingRolls = null;
+
+  /* Ручной бросок: если включён ручной режим, значение берём из очереди,
+     иначе просим игрока бросить (через исключение и перерисовку). */
+  function needRoll(sides, label, min) {
+    if (!state.manualRolls) return d(sides);
+    if (pendingRolls && pendingRolls.length) {
+      var value = pendingRolls.shift();
+      say(fmt(t("manualRoll"), label, value));
+      return value;
+    }
+    var request = { __rollRequest: true, sides: sides, label: label, min: min || 1 };
+    throw request;
+  }
+
+  /* Диапазон для записи «2d4+2» — чтобы при вводе вручную принимать
+     значения от минимума до максимума, а не только 1..N. */
+  function diceRange(expr) {
+    var m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(String(expr).replace(/\s/g, ""));
+    if (!m) return { min: Number(expr) || 0, max: Number(expr) || 0 };
+    var count = m[1] ? Number(m[1]) : 1;
+    var sides = Number(m[2]);
+    var bonus = m[3] ? Number(m[3]) : 0;
+    return { min: Math.max(1, count + bonus), max: count * sides + bonus };
+  }
+
+  function rollDamage(expr, label) {
+    if (!state.manualRolls) return rollDice(expr);
+    var range = diceRange(expr);
+    return needRoll(range.max, label, range.min);
+  }
+
+  /* --- Базовые помощники ------------------------------------------------ */
+
+  /* Детерминированный ГПСЧ: сид лежит в состоянии, поэтому откат к
+     ручному броску повторяет те же автоматические броски монстров. */
+  function nextRandom() {
+    if (!state || typeof state.seed !== "number") {
+      if (state) state.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+      return Math.random();
+    }
+    var x = state.seed >>> 0;
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    state.seed = x;
+    return (x >>> 0) / 4294967296;
+  }
+
+  function d(n) { return Math.floor(nextRandom() * n) + 1; }
+  function rnd(n) { return Math.floor(nextRandom() * n); }
+  function pick(pair) { if (!pair) return ""; return pair[state.lang] || pair.ru || ""; }
+  function t(key) { return D.UI[state.lang][key]; }
+  function fmt() {
+    var args = Array.prototype.slice.call(arguments, 1), i = 0;
+    return String(arguments[0]).replace(/%d|%s/g, function () { return String(args[i++]); });
+  }
+  function rollDice(expr) {
+    var m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(String(expr).replace(/\s/g, ""));
+    if (!m) return Number(expr) || 0;
+    var count = m[1] ? Number(m[1]) : 1;
+    var sides = Number(m[2]);
+    var bonus = m[3] ? Number(m[3]) : 0;
+    var total = 0;
+    for (var i = 0; i < count; i++) total += d(sides);
+    return total + bonus;
+  }
+  function notify() { listeners.forEach(function (fn) { fn(state); }); }
+  function onChange(fn) { listeners.push(fn); }
+
+  /* --- Доступ к правилам ------------------------------------------------ */
+
+  function race(id) { return R.RACES.filter(function (r) { return r.id === id; })[0]; }
+  function klass(id) { return R.CLASSES.filter(function (c) { return c.id === id; })[0]; }
+  function monsterDef(id) { return R.MONSTERS[id]; }
+  function room(id) { return D.ROOMS[id]; }
+  function itemDef(id) { return D.ITEMS[id]; }
+
+  function classAllowed(raceId, classId) {
+    var c = klass(classId);
+    var rc = race(raceId);
+    if (!c || !rc) return false;
+    if (c.humanOnly && raceId !== "human") return false;
+    if (c.races && c.races.indexOf(raceId) === -1) return false;
+    if (rc.classes && rc.classes.indexOf(classId) === -1) return false;
+    return true;
+  }
+
+  function levelLimit(classId, raceId) {
+    var rid = raceId || (state.hero && state.hero.raceId) || "human";
+    var lim = race(rid).limits[classId];
+    return lim || 99;
+  }
+
+  /* --- Производные значения -------------------------------------------- */
+
+  function hero() { return state.hero; }
+
+  function ability(score) { return score; }
+
+  function weaponHitBonus() {
+    var h = hero();
+    var bonus = 0;
+    if (h.items.sword) bonus += 1;
+    return bonus;
+  }
+
+  function ac() {
+    var h = hero();
+    var c = klass(h.classId);
+    var base = h.items.armor ? 5 : c.baseAc;
+    if (c.id === "monk") base = Math.max(0, 10 - h.level);
+    var value = base
+      - R.dexAc(h.abilities.dex)
+      - (h.items.shield ? 1 : 0)
+      - (h.effects.shield ? 4 : 0)
+      - (h.effects.blur ? 2 : 0)
+      - (h.effects.protection ? 1 : 0);
+    if (h.effects.parry) value -= 2;
+    return value;
+  }
+
+  function thac0() {
+    var h = hero();
+    var c = klass(h.classId);
+    var base = c.thac0[Math.min(h.level, c.thac0.length) - 1];
+    return base - R.strHit(h.abilities.str) - weaponHitBonus() - (h.effects.bless ? 1 : 0);
+  }
+
+  function raceSaveBonus(category) {
+    var r = hero().raceId;
+    if ((r === "dwarf" || r === "gnome") && (category === "sp" || category === "ppd")) return 1;
+    if (r === "halfling" && (category === "sp" || category === "ppd")) return 2;
+    return 0;
+  }
+
+  function saves() {
+    var h = hero();
+    var c = klass(h.classId);
+    var step = c.saveStep || 3;
+    var down = Math.floor((h.level - 1) / step);
+    var out = {};
+    ["ppd", "pp", "rsw", "bw", "sp"].forEach(function (k) {
+      var v = c.saves[k] - down - (h.items.amulet ? 1 : 0) - (h.effects.protection ? 1 : 0) - raceSaveBonus(k);
+      if (c.id === "paladin") v -= 2;
+      out[k] = Math.max(2, v);
+    });
+    return out;
+  }
+
+  function slots() {
+    var h = hero();
+    var c = klass(h.classId);
+    if (!c.spells) return [];
+    var table = R.SPELL_SLOTS[Math.min(h.level, R.SPELL_SLOTS.length) - 1];
+    return table.slice();
+  }
+
+  function spellsKnown() {
+    var c = klass(hero().classId);
+    if (!c.spells) return [];
+    return Object.keys(R.SPELLS).map(function (k) { return R.SPELLS[k]; })
+      .filter(function (s) { return s.classes.indexOf(c.spells) !== -1; });
+  }
+
+  function spellSlotsLeft() {
+    var h = hero();
+    var total = slots();
+    return total.map(function (n, i) { return Math.max(0, n - (h.slotsUsed[i] || 0)); });
+  }
+
+  function canCast(spell) {
+    var left = spellSlotsLeft();
+    return (left[spell.level - 1] || 0) > 0;
+  }
+
+  function thiefSkill(id) {
+    var h = hero();
+    var skill = R.THIEF_SKILLS.filter(function (s) { return s.id === id; })[0];
+    if (!skill) return 0;
+    var c = klass(h.classId);
+    if (!c.abilities || c.abilities.indexOf("thiefSkills") === -1) return 0;
+    return Math.min(95, skill.base + skill.step * (h.level - 1));
+  }
+
+  function xpNext() {
+    var h = hero();
+    var table = klass(h.classId).xp;
+    if (h.level >= table.length) return null;
+    return table[h.level];
+  }
+
+  function say(text) {
+    state.log.unshift(text);
+    if (state.log.length > MAX_LOG) state.log.length = MAX_LOG;
+  }
+
+  function playing() { return state && state.phase === "play" && !state.over; }
+  function currentRoom() { return room(hero().location); }
+  function monsterHere() {
+    var r = currentRoom();
+    return r.monster ? monsterDef(r.monster) : null;
+  }
+  function monsterHp(id) { return state.monsterHp[id] || 0; }
+  function monsterAlive() {
+    var m = monsterHere();
+    return !!m && monsterHp(hero().location) > 0;
+  }
+  function monsterStatus() {
+    var id = hero().location;
+    if (!state.monsterStatus[id]) state.monsterStatus[id] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: false };
+    return state.monsterStatus[id];
+  }
+
+  /* --- Создание героя --------------------------------------------------- */
+
+  function rollAbilities() {
+    var out = {};
+    R.ABILITY_ORDER.forEach(function (key) {
+      var rolls = [d(6), d(6), d(6), d(6)].sort(function (a, b) { return a - b; });
+      out[key] = rolls[1] + rolls[2] + rolls[3];
+    });
+    return out;
+  }
+
+  function applyRacialMods(abilities, raceId) {
+    var mods = race(raceId).mods || {};
+    var out = {};
+    R.ABILITY_ORDER.forEach(function (key) {
+      out[key] = Math.max(3, Math.min(19, abilities[key] + (mods[key] || 0)));
+    });
+    return out;
+  }
+
+  function newHero(raceId, classId, abilities, name) {
+    var c = klass(classId);
+    var scores = applyRacialMods(abilities, raceId);
+    /* Соло-игра: герой начинает третьим уровнем. Первый уровень в одиночку
+       против подземелья не выживает — это честно по правилам, но не играбельно. */
+    var level = 3;
+    /* Хрупким классам добавляем по 2 HP за уровень: в одиночку d4 не тянет. */
+    var frail = c.hd <= 4 ? 2 : 0;
+    var hp = c.hd + R.conHp(scores.con) + frail;
+    for (var i = 1; i < level; i++) {
+      hp += Math.max(3, d(c.hd) + R.conHp(scores.con) + frail);
+    }
+    hp += 4;
+    if (c.group === "fighter" && scores.con >= 17) hp += level;
+    return {
+      name: name || D.UI[state.lang].namePlaceholder,
+      raceId: raceId,
+      classId: classId,
+      level: level,
+      xp: c.xp[level - 1] || 0,
+      hp: hp,
+      maxHp: hp,
+      abilities: scores,
+      gold: 0,
+      potions: 3,
+      items: { sword: false, armor: false, shield: false, amulet: false },
+      slotsUsed: [0, 0],
+      layUsed: false,
+      effects: {},
+      hidden: false,
+      paralysed: 0,
+      diseased: false,
+      turn: 0,
+      kills: 0,
+      seals: 0,
+      location: "village",
+      dead: false
+    };
+  }
+
+  function begin(config) {
+    if (!config || !config.raceId || !config.classId) return false;
+    if (!classAllowed(config.raceId, config.classId)) return false;
+    if (!config.abilities) return false;
+    state.phase = "play";
+    state.over = null;
+    state.hero = newHero(config.raceId, config.classId, config.abilities, config.name);
+    state.hero.presetId = config.presetId || null;
+    state.visited = ["village"];
+    state.monsterHp = {};
+    Object.keys(D.ROOMS).forEach(function (id) {
+      var r = D.ROOMS[id];
+      if (r.monster) state.monsterHp[id] = monsterDef(r.monster).hp;
+    });
+    state.loot = [];
+    state.found = [];
+    state.monsterStatus = {};
+    state.log = [];
+    say(fmt(D.UI[state.lang].introLine, hero().name, pick(race(config.raceId).name), pick(klass(config.classId).name)));
+    say(D.UI[state.lang].introLine2);
+    notify();
+    save(true);
+    return true;
+  }
+
+  function start(lang) {
+    state = {
+      lang: lang || "ru",
+      phase: "menu",
+      over: null,
+      hero: null,
+      visited: [],
+      monsterHp: {},
+      monsterStatus: {},
+      loot: [],
+      found: [],
+      log: [],
+      seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
+      manualRolls: false,
+      pending: null,
+      menu: { raceId: "human", classId: "fighter", abilities: null }
+    };
+    notify();
+  }
+
+  function toMenu() {
+    var lang = state ? state.lang : "ru";
+    start(lang);
+  }
+
+  function restart() {
+    if (!state) return;
+    start(state.lang);
+  }
+
+  function toggleLang() {
+    if (!state) return;
+    state.lang = state.lang === "ru" ? "en" : "ru";
+    if (state.hero) {
+      state.log = [];
+      if (state.hero.name === "Безымянный" || state.hero.name === "Nameless") {
+        state.hero.name = state.lang === "ru" ? "Безымянный" : "Nameless";
+      }
+      say(state.lang === "ru" ? "Язык: русский." : "Language: English.");
+    }
+    notify();
+  }
+
+  /* --- Опыт и уровни ---------------------------------------------------- */
+
+  function gainXp(amount) {
+    if (!amount || amount <= 0) return;
+    var h = hero();
+    h.xp += amount;
+    var table = klass(h.classId).xp;
+    var limit = levelLimit(h.classId);
+    while (h.level < table.length && h.level < limit && h.xp >= table[h.level]) {
+      h.level += 1;
+      var frail = klass(h.classId).hd <= 4 ? 2 : 0;
+      var gained = Math.max(3, d(klass(h.classId).hd) + R.conHp(h.abilities.con) + frail);
+      if (klass(h.classId).group === "fighter" && h.abilities.con >= 17) gained += 1;
+      h.maxHp += gained;
+      h.hp += gained;
+      say(fmt(t("levelUp"), h.level, gained));
+    }
+    if (h.level >= limit && h.level < table.length && h.xp >= table[h.level]) {
+      if (!state.limitWarned) { say(t("levelLimit")); state.limitWarned = true; }
+    }
+  }
+
+  function gainGold(amount) {
+    if (!amount) return;
+    hero().gold += amount;
+    say(fmt(t("foundGold"), amount));
+    gainXp(amount);
+  }
+
+  /* --- Предметы --------------------------------------------------------- */
+
+  function applyItems(items) {
+    var h = hero();
+    (items || []).forEach(function (entry) {
+      var def = itemDef(entry.type);
+      if (entry.type === "potion") {
+        h.potions += entry.n;
+        say(fmt(t("foundPotion"), entry.n));
+      } else if (entry.type === "gold") {
+        gainGold(entry.n);
+      } else if (entry.type === "sword" && !h.items.sword) {
+        h.items.sword = true;
+        say(t("foundSword"));
+      } else if (entry.type === "armor" && !h.items.armor) {
+        h.items.armor = true;
+        say(t("foundArmor"));
+      } else if (entry.type === "shield" && !h.items.shield) {
+        h.items.shield = true;
+        say(t("foundShield"));
+      } else if (entry.type === "amulet" && !h.items.amulet) {
+        h.items.amulet = true;
+        say(t("foundAmulet"));
+      } else if (def && def.type === "gold") {
+        gainGold(entry.n);
+      }
+    });
+  }
+
+  /* --- Бой -------------------------------------------------------------- */
+
+  function saveThrow(category) {
+    var need = saves()[category];
+    var roll = needRoll(20, fmt(t("rollSaveNeed"), t("saveNames")[category], need));
+    var ok = roll >= need;
+    say(fmt(ok ? t("saveMade") : t("saveFailed"), roll));
+    return ok;
+  }
+
+  function monsterLabel() {
+    var m = monsterHere();
+    return m ? pick(m.name) : "";
+  }
+
+  function levelDrain() {
+    var h = hero();
+    var st = monsterStatus();
+    /* Один уровень за бой и не ниже третьего: иначе соло-партия рассыпается. */
+    if (st.drained || h.level <= 3) {
+      st.drained = true;
+      h.hp = Math.max(1, h.hp - 3);
+      say(t("drainedSoft"));
+      return;
+    }
+    st.drained = true;
+    h.level -= 1;
+    h.maxHp = Math.max(1, h.maxHp - 3);
+    h.hp = Math.min(h.hp, h.maxHp);
+    say(t("drained"));
+  }
+
+  function die() {
+    state.over = "dead";
+    state.phase = "end";
+    say(t("youDie"));
+  }
+
+  function monsterAttack() {
+    var h = hero();
+    var m = monsterHere();
+    if (!m) return;
+    var st = monsterStatus();
+
+    if (st.sleep > 0) { st.sleep -= 1; say(fmt(t("asleepSkip"), pick(m.name))); return; }
+    if (st.held > 0) { st.held -= 1; say(fmt(t("heldSkip"), pick(m.name))); return; }
+    if (st.stun > 0) { st.stun -= 1; say(fmt(t("stunned"), pick(m.name))); return; }
+    if (st.daze > 0) { st.daze -= 1; say(fmt(t("dazed"), pick(m.name))); return; }
+
+    if (m.special === "petrify" && h.turn % 2 === 0) {
+      if (saveThrow("pp")) {
+        h.petrifying = false;
+      } else if (h.petrifying) {
+        say(t("petrified")); h.hp = 0; die(); return;
+      } else {
+        h.petrifying = true;
+        say(t("petrifying"));
+        return;
+      }
+    }
+    if (m.special === "regeneration" && monsterHp(h.location) < m.hp) {
+      var regen = Math.min(3, m.hp - monsterHp(h.location));
+      state.monsterHp[h.location] += regen;
+      say(fmt(t("regenerated"), pick(m.name), regen));
+    }
+    if (m.spells && h.turn % 3 === 2) {
+      var blast = rollDice("1d6+1");
+      var half = saveThrow("sp");
+      var dmgBlast = half ? Math.ceil(blast / 2) : blast;
+      h.hp -= dmgBlast;
+      say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)));
+      if (h.hp <= 0) die();
+      return;
+    }
+
+    var attacks = m.attacks || ["1d4"];
+    attacks.forEach(function (dice) {
+      if (state.over) return;
+      var roll = d(20);
+      var attAc = ac();
+      if (klass(h.classId).id === "paladin") attAc += 1;
+      var need = m.thac0 - attAc;
+      var hit = roll === 20 || (roll !== 1 && roll >= need);
+      if (!hit) { say(fmt(t("enemyMiss"), pick(m.name))); return; }
+
+      var dmg = rollDice(dice);
+      h.hp -= dmg;
+      say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)));
+      if (dmg >= 0 && h.hp <= 0) { die(); return; }
+      if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
+
+      if (m.special === "paralysis" && !state.over && d(6) <= 3) {
+        if (!saveThrow("ppd")) {
+          h.paralysed = 1;
+          say(t("paralysed"));
+        }
+      }
+      if (m.special === "drain" && !state.over) {
+        if (!saveThrow("ppd")) levelDrain();
+        else h.hp = Math.max(1, h.hp);
+        var heal = Math.min(4, m.hp - monsterHp(h.location));
+        if (heal > 0) state.monsterHp[h.location] += heal;
+      }
+      if (m.special === "disease" && !state.over) {
+        if (!saveThrow("ppd")) { h.diseased = true; say(fmt(t("diseased"), 1)); h.hp -= 1; }
+      }
+      if (m.special === "mummyRot" && !state.over) {
+        if (!saveThrow("ppd")) { h.diseased = true; say(fmt(t("diseased"), 2)); h.hp -= 2; }
+      }
+    });
+    if (h.hp <= 0 && !state.over) die();
+    h.effects.parry = false;
+  }
+
+  function awardSeal() {
+    var r = currentRoom();
+    if (!r.seal) return;
+    hero().seals = (hero().seals || 0) + 1;
+    var nm = R.SEALS[r.seal] ? pick(R.SEALS[r.seal]) : r.seal;
+    say(fmt(t("spReward"), nm));
+  }
+
+  function slay() {
+    var h = hero();
+    var m = monsterHere();
+    if (!m) return;
+    var r = currentRoom();
+    state.monsterHp[h.location] = 0;
+    state.monsterStatus[h.location] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: true };
+    h.kills += 1;
+    say(fmt(t("slainLine"), pick(m.name)));
+    if (m.gold) gainGold(m.gold);
+    awardSeal();
+    gainXp(m.xp || 0);
+    if (r.boss) {
+      state.over = "won";
+      state.phase = "end";
+      say(t("winText"));
+    } else if (r.after) {
+      say(pick(r.after));
+    }
+    h.effects = {};
+  }
+
+  function checkMorale() {
+    var m = monsterHere();
+    if (!m) return false;
+    var st = monsterStatus();
+    var hp = monsterHp(hero().location);
+    if (st.moraleChecked || hp <= 0) return false;
+    if (hp > m.hp / 2) return false;
+    st.moraleChecked = true;
+    var roll = d(6) + d(6);
+    if (roll > (m.morale || 9)) {
+      state.monsterHp[hero().location] = 0;
+      say(fmt(t("monsterFlees"), pick(m.name)));
+      awardSeal();
+      gainXp(Math.floor((m.xp || 0) / 2));
+      return true;
+    }
+    return false;
+  }
+
+  function playerStrike(opts) {
+    opts = opts || {};
+    var h = hero();
+    var m = monsterHere();
+    if (!m) return;
+    var strikes = (h.classId === "monk" && h.level >= 3) ? 2 : 1;
+    for (var s = 0; s < strikes; s++) {
+      if (!monsterHere() || monsterHp(h.location) <= 0) return true;
+      if (!singleStrike(opts)) return false;
+    }
+    return true;
+  }
+
+  function singleStrike(opts) {
+    var h = hero();
+    var m = monsterHere();
+    if (!m) return false;
+    var hidden = h.hidden;
+    var bonusToHit = (hidden ? 4 : 0) + (h.effects.bless ? 1 : 0) - (h.diseased ? 1 : 0);
+    var need = thac0() - m.ac - bonusToHit;
+    var roll = needRoll(20, fmt(t("rollAttackNeed"), need));
+    var hit = roll === 20 || (roll !== 1 && roll >= need);
+    if (hidden) h.hidden = false;
+    if (!hit) {
+      say(fmt(t("yourMiss"), roll, need));
+      if (opts.spellBonus) { /* no-op */ }
+      return false;
+    }
+    var dice = opts.dice || klass(h.classId).weapon;
+    if (klass(h.classId).id === "monk") dice = h.level >= 7 ? "2d4" : h.level >= 4 ? "1d6" : "1d4";
+    var dmg = rollDamage(dice, t("rollDamage")) + R.strDmg(h.abilities.str) + weaponHitBonus();
+    if (klass(h.classId).id === "ranger" && m.giant) {
+      dmg += h.level;
+      say(fmt(t("giantBonus"), h.level));
+    }
+    if (hidden && (klass(h.classId).abilities || []).indexOf("backstab") !== -1) {
+      dmg *= 2;
+      say(t("backstab"));
+    }
+    if (m.magicToHit && !h.items.sword) {
+      say(t("magicToHit"));
+      return false;
+    }
+    if (m.halfFromEdged && !opts.blunt) dmg = Math.max(0, Math.floor(dmg / 2));
+    dmg = Math.max(0, dmg);
+    state.monsterHp[h.location] = Math.max(0, monsterHp(h.location) - dmg);
+    var left = state.monsterHp[h.location];
+    say(fmt(roll === 20 ? t("yourCrit") : t("yourHit"), dmg, left));
+    if (left <= 0) slay();
+    return true;
+  }
+
+  function round(playerAction) {
+    var h = hero();
+    if (!playing()) return;
+
+    if (h.paralysed > 0) {
+      h.paralysed -= 1;
+      say(t("paralysed"));
+      monsterAttack();
+      return;
+    }
+
+    var m = monsterHere();
+    if (!m || monsterHp(h.location) <= 0) {
+      playerAction();
+      return;
+    }
+
+    var initPlayer = d(6) + (h.raceId === "halfling" ? 1 : 0);
+    var initMonster = d(6);
+    var monsterFirst = initMonster > initPlayer;
+
+    if (monsterFirst) {
+      say(t("initLose"));
+      monsterAttack();
+      if (state.over) return;
+      playerAction();
+    } else {
+      say(t("initWin"));
+      playerAction();
+      if (state.over) return;
+      if (monsterHp(h.location) > 0) monsterAttack();
+    }
+    if (state.over) return;
+    checkMorale();
+    h.turn += 1;
+  }
+
+  /* --- Действия --------------------------------------------------------- */
+
+  var actions = {
+    toggleManual: function () {
+      state.manualRolls = !state.manualRolls;
+      say(state.manualRolls ? t("manualOn") : t("manualOff"));
+    },
+
+    roll: function (sides) {
+      var n = Number(sides) || 20;
+      say(fmt(t("diceRoll"), n, d(n)));
+    },
+
+    attack: function () {
+      if (!playing()) return;
+      if (!monsterAlive()) { say(t("noEnemy")); return; }
+      var blunt = hero().classId === "cleric" || hero().classId === "druid" || hero().classId === "monk";
+      round(function () { playerStrike({ blunt: blunt }); });
+    },
+
+    cast: function (spellId) {
+      if (!playing()) return;
+      var h = hero();
+      var spell = R.SPELLS[spellId];
+      if (!spell || !canCast(spell)) { say(t("noSlots")); return; }
+      var m = monsterHere();
+      var needsEnemy = spell.target === "enemy";
+      if (needsEnemy && (!m || monsterHp(h.location) <= 0)) { say(t("noEnemy")); return; }
+      if (spell.effect === "sleep" && m) {
+        var hd = parseFloat(String(m.hd));
+        if (hd > 4) { say(t("tooStrong")); return; }
+      }
+      round(function () { castSpell(spell); });
+    },
+
+    parry: function () {
+      if (!playing()) return;
+      var h = hero();
+      h.effects.parry = true;
+      round(function () { say(t("parry")); });
+    },
+
+    drink: function () {
+      if (!playing()) return;
+      var h = hero();
+      if (h.potions <= 0) { say(t("noPotion")); return; }
+      if (h.hp >= h.maxHp) { say(t("fullHp")); return; }
+      round(function () {
+        h.potions -= 1;
+        var heal = Math.min(rollDamage("2d4+2", t("rollHeal")), h.maxHp - h.hp);
+        h.hp += heal;
+        say(fmt(t("drank"), heal));
+      });
+    },
+
+    pickup: function () {
+      if (!playing()) return;
+      var h = hero();
+      var r = currentRoom();
+      if (state.loot.indexOf(h.location) !== -1) { say(t("empty")); return; }
+      if (!r.items || !r.items.length) { say(t("nothingToTake")); return; }
+      applyItems(r.items);
+      state.loot.push(h.location);
+      h.turn += 1;
+    },
+
+    search: function () {
+      if (!playing()) return;
+      var h = hero();
+      var r = currentRoom();
+      if (state.found.indexOf(h.location) !== -1) { say(t("searchNothing")); return; }
+      var stash = r.stash;
+      var passages = r.secretExits ? Object.keys(r.secretExits) : [];
+      var trapSkill = thiefSkill("traps");
+      if (!stash && !passages.length) {
+        if (trapSkill && d(100) <= trapSkill) {
+          gainGold(d(6) + 1);
+          say(t("trapFound"));
+        } else {
+          say(t("searchNothing"));
+        }
+        h.turn += 1;
+        return;
+      }
+      state.found.push(h.location);
+      if (stash) { say(t("searchFound")); applyItems(stash); }
+      passages.forEach(function (dir) {
+        var dname = R.DIRS ? R.DIRS.filter(function (x) { return x.id === dir; })[0] : null;
+        say(fmt(t("searchPass"), dname ? pick(dname) : dir));
+      });
+      h.turn += 1;
+    },
+
+    rest: function () {
+      if (!playing()) return;
+      var h = hero();
+      if (monsterAlive()) { say(t("restBlocked")); return; }
+      var heal = Math.min(Math.max(2, Math.ceil(h.maxHp / 3)), h.maxHp - h.hp);
+      h.hp += heal;
+      h.slotsUsed = [0, 0];
+      h.layUsed = false;
+      h.diseased = false;
+      h.paralysed = 0;
+      h.effects = {};
+      h.turn += 1;
+      say(t("restDone"));
+      if (heal > 0) say(fmt(t("restHeal"), heal));
+    },
+
+    turn: function () {
+      if (!playing()) return;
+      var h = hero();
+      var m = monsterHere();
+      if (!m || monsterHp(h.location) <= 0 || !m.undead) { say(t("turnNone")); return; }
+      if (m.boss) { say(t("turnBoss")); return; }
+      var roll = needRoll(20, t("turnBtn"));
+      var need = 9 + parseFloat(String(m.hd)) - h.level;
+      if (roll >= need) {
+        state.monsterHp[h.location] = 0;
+        say(t("turnSuccess"));
+        awardSeal();
+        gainXp(Math.floor((m.xp || 0) / 2));
+      } else {
+        say(t("turnFail"));
+      }
+      h.turn += 1;
+    },
+
+    hide: function () {
+      if (!playing()) return;
+      var h = hero();
+      var chance = thiefSkill("hide");
+      if (!chance) { say(t("hideFail")); return; }
+      var ok = d(100) <= chance;
+      h.hidden = ok;
+      say(ok ? t("hidden") : t("hideFail"));
+      if (!ok) { monsterAttack(); h.turn += 1; }
+    },
+
+    lay: function () {
+      if (!playing()) return;
+      var h = hero();
+      if (h.layUsed) { say(t("notEnough")); return; }
+      var heal = Math.min(2 * h.level, h.maxHp - h.hp);
+      h.hp += heal;
+      h.layUsed = true;
+      say(fmt(t("layHeal"), heal));
+      h.turn += 1;
+    },
+
+    offering: function () {
+      if (!playing()) return;
+      var h = hero();
+      var r = currentRoom();
+      if (!r.altar) { say(t("noAltar")); return; }
+      if (h.gold < 10) { say(fmt(t("needGold"), 10)); return; }
+      h.gold -= 10;
+      h.maxHp += 1;
+      h.hp += 1;
+      h.turn += 1;
+      say(t("offered"));
+    },
+
+    move: function (dir) {
+      if (!playing()) return;
+      var h = hero();
+      var exits = roomExits(h.location);
+      var dest = null;
+      exits.forEach(function (e) { if (e.dir === dir) dest = e.to; });
+      if (!dest) { say(t("noWay")); return; }
+      var req = room(dest).sealsRequired;
+      if (req && (h.seals || 0) < req) { say(fmt(t("sealed"), h.seals || 0)); return; }
+      enter(dest);
+    }
+  };
+
+  function castSpell(spell) {
+    var h = hero();
+    var m = monsterHere();
+    h.slotsUsed[spell.level - 1] = (h.slotsUsed[spell.level - 1] || 0) + 1;
+    switch (spell.effect) {
+      case "heal": {
+        var heal = Math.min(rollDamage(spell.dice, t("rollHeal")), h.maxHp - h.hp);
+        h.hp += heal;
+        say(fmt(t("drank"), heal));
+        break;
+      }
+      case "bless":
+        h.effects.bless = true;
+        say(t("blessed"));
+        break;
+      case "protection":
+        h.effects.protection = true;
+        say(t("protected"));
+        break;
+      case "shield":
+        h.effects.shield = true;
+        say(t("shielded"));
+        break;
+      case "blur":
+        h.effects.blur = true;
+        say(t("blurred"));
+        break;
+      case "images":
+        h.effects.images = 2;
+        say(t("images"));
+        break;
+      case "hold": {
+        if (saveThrow(spell.save || "sp")) break;
+        monsterStatus().held = spell.rounds || 3;
+        say(fmt(t("held"), pick(m.name)));
+        break;
+      }
+      case "sleep": {
+        monsterStatus().sleep = 3;
+        say(fmt(t("asleep"), pick(m.name)));
+        break;
+      }
+      case "stun":
+        monsterStatus().stun = 1;
+        say(fmt(t("stunned"), pick(m.name)));
+        break;
+      case "daze":
+        monsterStatus().daze = 1;
+        say(fmt(t("dazed"), pick(m.name)));
+        break;
+      case "autoDamage": {
+        var shots = spell.id === "magicMissile" ? 1 + Math.floor(h.level / 2) : 1;
+        var dmg = 0;
+        for (var i = 0; i < shots; i++) dmg += rollDamage(spell.dice, t("rollSpellDamage"));
+        var left = Math.max(0, monsterHp(h.location) - dmg);
+        state.monsterHp[h.location] = left;
+        say(fmt(t("spellDamage"), pick(spell.name), dmg, left));
+        if (left <= 0) slay();
+        break;
+      }
+      case "hammer": {
+        var hdmg = rollDice("1d6+1");
+        var hleft = Math.max(0, monsterHp(h.location) - hdmg);
+        state.monsterHp[h.location] = hleft;
+        say(fmt(t("spellDamage"), pick(spell.name), hdmg, hleft));
+        if (hleft <= 0) slay();
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function roomExits(id) {
+    var r = room(id);
+    var out = [];
+    R.DIRS.forEach(function (dir) {
+      if (r.exits && r.exits[dir.id]) out.push({ dir: dir.id, to: r.exits[dir.id] });
+    });
+    if (r.secretExits && state.found.indexOf(id) !== -1) {
+      Object.keys(r.secretExits).forEach(function (dir) {
+        out.push({ dir: dir, to: r.secretExits[dir], secret: true });
+      });
+    }
+    return out;
+  }
+
+  function enter(id) {
+    var h = hero();
+    h.location = id;
+    if (state.visited.indexOf(id) === -1) state.visited.push(id);
+    h.effects = {};
+    h.paralysed = 0;
+    h.turn += 1;
+    say(fmt(t("enterLine"), pick(room(id).name)));
+    if (!state.visitedBefore) state.visitedBefore = {};
+    if (!state.visitedBefore[id]) {
+      state.visitedBefore[id] = true;
+      var omen = room(id).omen;
+      if (omen) say(pick(omen));
+      gainXp(25);
+    }
+    var m = monsterHere();
+    if (m && monsterHp(id) > 0) {
+      say(fmt(t("blocksLine"), pick(m.name)));
+      if (d(6) <= 2) { say(t("surprise")); monsterAttack(); }
+    }
+  }
+
+  /* --- Карта ------------------------------------------------------------ */
+
+  function knownIds() {
+    var out = [];
+    state.visited.forEach(function (id) {
+      if (out.indexOf(id) === -1) out.push(id);
+      roomExits(id).forEach(function (e) { if (out.indexOf(e.to) === -1) out.push(e.to); });
+    });
+    return out;
+  }
+
+  /* --- Сохранения ------------------------------------------------------- */
+
+  function storage() {
+    try {
+      window.localStorage.setItem("__probe__", "1");
+      window.localStorage.removeItem("__probe__");
+      return window.localStorage;
+    } catch (e) { return null; }
+  }
+  function hasSave() {
+    var ls = storage();
+    if (!ls) return false;
+    try { return !!ls.getItem(SAVE_KEY); } catch (e) { return false; }
+  }
+  function save(silent) {
+    var ls = storage();
+    if (!ls) return false;
+    try {
+      ls.setItem(SAVE_KEY, JSON.stringify({ version: 2, savedAt: Date.now(), state: state }));
+      if (!silent && state && state.hero) { say(t("saved")); notify(); }
+      return true;
+    } catch (e) { return false; }
+  }
+  function load() {
+    var ls = storage();
+    if (!ls) return false;
+    var raw;
+    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return false; }
+    if (!raw) return false;
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== 2 || !parsed.state || !parsed.state.hero) return false;
+      var s = parsed.state;
+      if (!D.ROOMS[s.hero.location]) return false;
+      s.phase = s.over ? "end" : "play";
+      if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+      state = s;
+      notify();
+      return true;
+    } catch (e) { return false; }
+  }
+  function clearSave() {
+    var ls = storage();
+    if (!ls) return;
+    try { ls.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  /* --- Публичный интерфейс ---------------------------------------------- */
+
+  root.Engine = {
+    onChange: onChange,
+    getState: function () { return state; },
+    start: start,
+    begin: begin,
+    toMenu: toMenu,
+    restart: restart,
+    toggleLang: toggleLang,
+    act: function (name, arg, opts) {
+      if (!actions[name]) return;
+      /* Пока висит незакрытый бросок, остальные действия заблокированы. */
+      if (state && state.pending) return;
+      opts = opts || {};
+      var snapshot = JSON.stringify(state);
+      pendingRolls = opts.rolls ? opts.rolls.slice() : [];
+      try {
+        actions[name](arg);
+      } catch (err) {
+        pendingRolls = null;
+        if (err && err.__rollRequest) {
+          state = JSON.parse(snapshot);
+          state.pending = {
+            label: err.label,
+            sides: err.sides,
+            min: err.min || 1,
+            action: name,
+            arg: arg,
+            rolls: opts.rolls || []
+          };
+          notify();
+          return;
+        }
+        throw err;
+      }
+      pendingRolls = null;
+      state.pending = null;
+      notify();
+      if (state && state.hero) save(true);
+    },
+
+    resolvePending: function (value) {
+      if (!state || !state.pending) return;
+      var p = state.pending;
+      var roll = Number(value);
+      var low = p.min || 1;
+      if (!roll || roll < low || roll > p.sides) return;
+      var rolls = (p.rolls || []).concat([roll]);
+      state.pending = null;
+      root.Engine.act(p.action, p.arg, { rolls: rolls });
+    },
+    save: save,
+    load: load,
+    hasSave: hasSave,
+    clearSave: clearSave,
+    rollAbilities: rollAbilities,
+    applyRacialMods: applyRacialMods,
+    classAllowed: classAllowed,
+    helpers: {
+      t: t,
+      pick: pick,
+      fmt: fmt,
+      race: race,
+      klass: klass,
+      monsterDef: monsterDef,
+      room: room,
+      itemDef: itemDef,
+      roomExits: roomExits,
+      knownIds: knownIds,
+      monsterHere: monsterHere,
+      monsterHp: monsterHp,
+      monsterAlive: monsterAlive,
+      monsterStatus: monsterStatus,
+      ac: ac,
+      thac0: thac0,
+      saves: saves,
+      slots: slots,
+      spellSlotsLeft: spellSlotsLeft,
+      spellsKnown: spellsKnown,
+      canCast: canCast,
+      thiefSkill: thiefSkill,
+      xpNext: xpNext,
+      levelLimit: levelLimit,
+      playing: playing,
+      currentRoom: currentRoom
+    }
+  };
+})(window);
