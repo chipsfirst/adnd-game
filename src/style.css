@@ -5174,3 +5174,6 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
   font-size: 0.78rem;
   color: var(--accent);
 }
+
+/* Свет: подсказка в статусе, когда факелы кончились. */
+body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }

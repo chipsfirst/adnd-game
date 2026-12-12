@@ -287,6 +287,18 @@
     state.over = null;
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
+    state.light = 16;
+    state.ash = 0;
+    state.peril = 0;
+    state.darkSaid = false;
+    state.torchTurns = 0;
+    state.deadline = 60;
+    state.combatHintShown = false;
+    state.variants = {};
+    state.chosen = {};
+    state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
+    state.ending = null;
+    state.deathCause = null;
     state.visited = ["village"];
     state.visitedBefore = { village: true };
     state.monsterHp = {};
@@ -321,7 +333,7 @@
       found: [],
       log: [],
       logVersion: 0,
-      deadline: 40,
+      deadline: 60,
       variants: {},
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
@@ -332,7 +344,7 @@
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
       ash: 0,
-      light: 12,
+      light: 16,
       peril: 0,
       darkSaid: false,
       menu: { classId: "fighter", abilities: null }
@@ -640,7 +652,7 @@
     h.kills += 1;
     if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
     say(fmt(t("slainLine"), pick(m.name)));
-    if (m.gold) gainGold(m.gold);
+    gainGold(2 + Math.floor((m.xp || 0) / 5));
     awardSeal();
     gainXp(m.xp || 0);
     if (r.boss) {
@@ -977,6 +989,7 @@
       var passages = r.secretExits ? Object.keys(r.secretExits) : [];
       var trapSkill = thiefSkill("traps");
       if (!stash && !passages.length) {
+        state.found.push(h.location);
         if (trapSkill && d(100) <= trapSkill) {
           gainGold(d(6) + 1);
           say(t("trapFound"));
@@ -1003,6 +1016,7 @@
       if ((state.peril || 0) >= 2) healBase = Math.ceil(healBase / 2);
       var heal = Math.min(healBase, h.maxHp - h.hp);
       h.hp += heal;
+      state.light = Math.min(30, (state.light || 0) + 4);
       h.slotsUsed = [0, 0, 0, 0, 0];
       h.layUsed = false;
       h.diseased = false;

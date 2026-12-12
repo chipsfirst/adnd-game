@@ -83,7 +83,7 @@
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
       },
       monster: "rat",
-      items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
+      items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }, { type: "torch", n: 2 }],
       stash: [{ type: "potion", n: 2 }],
       exits: { east: "nave", north: "crypt" }
     },
@@ -106,7 +106,7 @@
         en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
       },
       monster: "skeleton",
-      items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }],
+      items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }, { type: "torch", n: 1 }],
       exits: { south: "armory", west: "library", north: "furnace", east: "pen" }
     },
     crypt: {
@@ -129,7 +129,7 @@
         en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
       },
       monster: "orc",
-      items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
+      items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }, { type: "torch", n: 2 }],
       stash: [{ type: "amulet", n: 1 }],
       exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
     },

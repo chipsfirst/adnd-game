@@ -440,7 +440,7 @@
     },
     wight: {
       id: "wight", name: { ru: "Умертвие", en: "Wight" }, weakness: "light",
-      hd: "4+3", hp: 16, ac: 5, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
+      hd: "4+3", hp: 12, ac: 6, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
       undead: true, special: "drain",
       desc: { ru: "Тёмная фигура в лохмотьях; её касание тянет жизнь.", en: "A dark figure in rags; its touch pulls life away." }
     },
@@ -452,13 +452,13 @@
     },
     wraith: {
       id: "wraith", name: { ru: "Призрак", en: "Wraith" },
-      hd: "5+3", hp: 20, ac: 4, thac0: 16, attacks: ["1d6"], xp: 600, morale: 12,
+      hd: "5+3", hp: 15, ac: 6, thac0: 16, attacks: ["1d6"], xp: 600, morale: 12,
       undead: true, special: "drain",
       desc: { ru: "Тень без лица, холодная, как чужая могила.", en: "A faceless shadow, cold as another's grave." }
     },
     mummy: {
       id: "mummy", name: { ru: "Мумия", en: "Mummy" }, weakness: "fire",
-      hd: "6+3", hp: 26, ac: 3, thac0: 14, attacks: ["1d10"], xp: 700, morale: 12,
+      hd: "6+3", hp: 20, ac: 5, thac0: 14, attacks: ["1d8"], xp: 700, morale: 12,
       undead: true, special: "mummyRot",
       desc: { ru: "Пропитанная смолой вечность, идущая на тебя.", en: "Resin-soaked eternity walking toward you." }
     },
@@ -476,7 +476,7 @@
     },
     lich: {
       id: "lich", name: { ru: "Хозяин Дома", en: "Master of the House" },
-      hd: "11", hp: 30, ac: 5, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
+      hd: "11", hp: 24, ac: 6, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
       undead: true, special: "paralysis", boss: true, spells: true,
       desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },

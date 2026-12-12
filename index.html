@@ -5186,6 +5186,9 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
   color: var(--accent);
 }
 
+/* Свет: подсказка в статусе, когда факелы кончились. */
+body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
+
 </style>
 </head>
 <body data-phase="menu">
@@ -5692,7 +5695,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
     },
     wight: {
       id: "wight", name: { ru: "Умертвие", en: "Wight" }, weakness: "light",
-      hd: "4+3", hp: 16, ac: 5, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
+      hd: "4+3", hp: 12, ac: 6, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
       undead: true, special: "drain",
       desc: { ru: "Тёмная фигура в лохмотьях; её касание тянет жизнь.", en: "A dark figure in rags; its touch pulls life away." }
     },
@@ -5704,13 +5707,13 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
     },
     wraith: {
       id: "wraith", name: { ru: "Призрак", en: "Wraith" },
-      hd: "5+3", hp: 20, ac: 4, thac0: 16, attacks: ["1d6"], xp: 600, morale: 12,
+      hd: "5+3", hp: 15, ac: 6, thac0: 16, attacks: ["1d6"], xp: 600, morale: 12,
       undead: true, special: "drain",
       desc: { ru: "Тень без лица, холодная, как чужая могила.", en: "A faceless shadow, cold as another's grave." }
     },
     mummy: {
       id: "mummy", name: { ru: "Мумия", en: "Mummy" }, weakness: "fire",
-      hd: "6+3", hp: 26, ac: 3, thac0: 14, attacks: ["1d10"], xp: 700, morale: 12,
+      hd: "6+3", hp: 20, ac: 5, thac0: 14, attacks: ["1d8"], xp: 700, morale: 12,
       undead: true, special: "mummyRot",
       desc: { ru: "Пропитанная смолой вечность, идущая на тебя.", en: "Resin-soaked eternity walking toward you." }
     },
@@ -5728,7 +5731,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
     },
     lich: {
       id: "lich", name: { ru: "Хозяин Дома", en: "Master of the House" },
-      hd: "11", hp: 30, ac: 5, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
+      hd: "11", hp: 24, ac: 6, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
       undead: true, special: "paralysis", boss: true, spells: true,
       desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
@@ -5930,7 +5933,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
       },
       monster: "rat",
-      items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
+      items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }, { type: "torch", n: 2 }],
       stash: [{ type: "potion", n: 2 }],
       exits: { east: "nave", north: "crypt" }
     },
@@ -5953,7 +5956,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
         en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
       },
       monster: "skeleton",
-      items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }],
+      items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }, { type: "torch", n: 1 }],
       exits: { south: "armory", west: "library", north: "furnace", east: "pen" }
     },
     crypt: {
@@ -5976,7 +5979,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
         en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
       },
       monster: "orc",
-      items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
+      items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }, { type: "torch", n: 2 }],
       stash: [{ type: "amulet", n: 1 }],
       exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
     },
@@ -8850,6 +8853,18 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
     state.over = null;
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
+    state.light = 16;
+    state.ash = 0;
+    state.peril = 0;
+    state.darkSaid = false;
+    state.torchTurns = 0;
+    state.deadline = 60;
+    state.combatHintShown = false;
+    state.variants = {};
+    state.chosen = {};
+    state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
+    state.ending = null;
+    state.deathCause = null;
     state.visited = ["village"];
     state.visitedBefore = { village: true };
     state.monsterHp = {};
@@ -8884,7 +8899,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
       found: [],
       log: [],
       logVersion: 0,
-      deadline: 40,
+      deadline: 60,
       variants: {},
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
@@ -8895,7 +8910,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
       ash: 0,
-      light: 12,
+      light: 16,
       peril: 0,
       darkSaid: false,
       menu: { classId: "fighter", abilities: null }
@@ -9203,7 +9218,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
     h.kills += 1;
     if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
     say(fmt(t("slainLine"), pick(m.name)));
-    if (m.gold) gainGold(m.gold);
+    gainGold(2 + Math.floor((m.xp || 0) / 5));
     awardSeal();
     gainXp(m.xp || 0);
     if (r.boss) {
@@ -9540,6 +9555,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
       var passages = r.secretExits ? Object.keys(r.secretExits) : [];
       var trapSkill = thiefSkill("traps");
       if (!stash && !passages.length) {
+        state.found.push(h.location);
         if (trapSkill && d(100) <= trapSkill) {
           gainGold(d(6) + 1);
           say(t("trapFound"));
@@ -9566,6 +9582,7 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
       if ((state.peril || 0) >= 2) healBase = Math.ceil(healBase / 2);
       var heal = Math.min(healBase, h.maxHp - h.hp);
       h.hp += heal;
+      state.light = Math.min(30, (state.light || 0) + 4);
       h.slotsUsed = [0, 0, 0, 0, 0];
       h.layUsed = false;
       h.diseased = false;
