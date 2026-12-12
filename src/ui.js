@@ -536,6 +536,28 @@
 
     var foe = renderFoe(c);
     if (foe) room.appendChild(foe);
+
+    if (r.choices && r.choices.length && !foe) {
+      var st = E.getState();
+      var chosenId = (st.chosen || {})[r.id];
+      var box = el("section", "choice");
+      if (chosenId) {
+        var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
+        if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
+      } else {
+        box.appendChild(el("p", "choice__title", t("choicePrompt")));
+        var row = el("div", "choice__row");
+        r.choices.forEach(function (ch) {
+          var b = el("button", "choice__btn", pick(ch.label));
+          b.type = "button";
+          b.addEventListener("click", function () { E.act("choose", ch.id); });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      }
+      room.appendChild(box);
+    }
+
     sec.appendChild(room);
 
     sec.appendChild(renderJournal(true));

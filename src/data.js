@@ -324,6 +324,8 @@
       vowAsh: "Пепел · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
+    choicePrompt: "Что вы сделаете?",
+    choiceDone: "Выбор уже сделан.",
       ashOmens: [
         "Пепел поднимается до щиколоток. Твари просыпаются.",
         "Пепел по грудь. Воздух режет горло, а в темноте что-то идёт.",
@@ -495,6 +497,8 @@
       vowAsh: "Ash · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
+    choicePrompt: "What will you do?",
+    choiceDone: "That choice is already made.",
       ashOmens: [
         "Ash reaches your ankles. The beasts are waking.",
         "Ash to your chest. The air cuts your throat, and something walks in the dark.",

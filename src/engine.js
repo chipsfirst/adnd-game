@@ -319,6 +319,7 @@
       manualRolls: false,
       pending: null,
       pendingVow: null,
+      chosen: {},
       ash: 0,
       light: 12,
       peril: 0,
@@ -876,6 +877,28 @@
       say(t("offered"));
     },
 
+    choose: function (id) {
+      if (!playing()) return;
+      var h = hero();
+      var r = currentRoom();
+      if (!r.choices || !r.choices.length) return;
+      if (monsterAlive()) return;
+      state.chosen = state.chosen || {};
+      if (state.chosen[h.location]) { say(t("choiceDone")); return; }
+      var ch = r.choices.filter(function (c) { return c.id === id; })[0];
+      if (!ch) return;
+      state.chosen[h.location] = id;
+      var e = ch.effect || {};
+      if (e.gold) gainGold(e.gold);
+      if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
+      if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
+      if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
+      if (e.potions) h.potions += e.potions;
+      if (e.ash) addAsh(e.ash);
+      say(pick(ch.outcome));
+      tick();
+    },
+
     vow: function (which) {
       if (!playing() || !state.pendingVow) return;
       if (["bone", "ash", "ember"].indexOf(which) === -1) return;
@@ -1079,6 +1102,7 @@
       if (typeof s.peril !== "number") s.peril = 0;
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
+      if (!s.chosen) s.chosen = {};
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;

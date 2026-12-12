@@ -4003,6 +4003,34 @@ body[data-phase="menu"] .footer { display: none; }
 .dicetray > summary { font-size: 0.6rem; letter-spacing: 0.12em; }
 .dicetray > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
+/* --- Выбор в комнате -------------------------------------------------- */
+.choice {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.choice__title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.choice__row { display: flex; flex-wrap: wrap; gap: 7px; }
+.choice__btn {
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background .13s, color .13s, border-color .13s;
+}
+.choice__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.choice__done { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+
 </style>
 </head>
 <body data-phase="menu">
@@ -4984,6 +5012,8 @@ body[data-phase="menu"] .footer { display: none; }
       vowAsh: "Пепел · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
+    choicePrompt: "Что вы сделаете?",
+    choiceDone: "Выбор уже сделан.",
       ashOmens: [
         "Пепел поднимается до щиколоток. Твари просыпаются.",
         "Пепел по грудь. Воздух режет горло, а в темноте что-то идёт.",
@@ -5155,6 +5185,8 @@ body[data-phase="menu"] .footer { display: none; }
       vowAsh: "Ash · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
+    choicePrompt: "What will you do?",
+    choiceDone: "That choice is already made.",
       ashOmens: [
         "Ash reaches your ankles. The beasts are waking.",
         "Ash to your chest. The air cuts your throat, and something walks in the dark.",
@@ -5573,10 +5605,38 @@ body[data-phase="menu"] .footer { display: none; }
       omen: { ru: "Фонарь старухи гаснет, как только вы отходите.", en: "The old woman's lantern goes out the moment you step away." }
     },
     chapel: {
+      choices: [
+        {
+          id: "coins",
+          label: { ru: "Взять три монеты", en: "Take the three coins" },
+          outcome: { ru: "Монеты холодные. Алтарь не возражает — он вообще не отвечает.", en: "The coins are cold. The altar does not object — it does not answer at all." },
+          effect: { gold: 10 }
+        },
+        {
+          id: "leave",
+          label: { ru: "Оставить монеты как обет", en: "Leave the coins as a vow" },
+          outcome: { ru: "Вы кладёте монеты обратно. Дышать становится легче.", en: "You put the coins back. Breathing comes easier." },
+          effect: { maxHp: 2, hp: 2 }
+        }
+      ],
       glyph: "✟",
       omen: { ru: "На алтаре три монеты — по одной за каждый обет.", en: "Three coins on the altar — one for each vow." }
     },
     graveyard: {
+      choices: [
+        {
+          id: "dig",
+          label: { ru: "Раскопать свежую могилу", en: "Dig up the fresh grave" },
+          outcome: { ru: "В яме — кошель и чьи-то ногти. Земля не хочет отпускать лопату.", en: "In the pit lie a purse and someone's fingernails. The earth does not want to let the spade go." },
+          effect: { gold: 14, hp: -3 }
+        },
+        {
+          id: "pray",
+          label: { ru: "Постоять над плитами", en: "Stand over the slabs" },
+          outcome: { ru: "Вы стоите молча, пока не перестаёт звенеть в ушах.", en: "You stand in silence until the ringing in your ears stops." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "⚰",
       omen: { ru: "Плиты тёплые, будто под ними ещё дышат.", en: "The slabs are warm, as if something still breathed beneath them." }
     },
@@ -5594,6 +5654,20 @@ body[data-phase="menu"] .footer { display: none; }
     },
 
     courtyard: {
+      choices: [
+        {
+          id: "grass",
+          label: { ru: "Собрать чёрную траву", en: "Gather the black grass" },
+          outcome: { ru: "Трава хрустит и липнет к пальцам. Пахнет лекарством.", en: "The grass crunches and sticks to your fingers. It smells of medicine." },
+          effect: { potions: 1 }
+        },
+        {
+          id: "circle",
+          label: { ru: "Обойти кольцо следов", en: "Walk the ring of tracks" },
+          outcome: { ru: "Круг замыкается. Тот, кто ходил здесь, ходил до конца.", en: "The circle closes. Whoever walked here walked it to the end." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "⚱",
       desc: {
         ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой безликого монаха; из его рта тонкой струйкой сыплется пепел.\n\nВ траве видны следы: кто-то ходил здесь кругами, пока не вытоптал кольцо. У края кольца лежит оброненное копьё — древко обглодано.",
@@ -5644,6 +5718,20 @@ body[data-phase="menu"] .footer { display: none; }
     },
 
     crypt: {
+      choices: [
+        {
+          id: "open",
+          label: { ru: "Открыть саркофаг", en: "Open the sarcophagus" },
+          outcome: { ru: "Крышка сдвигается легко. Внутри золото и проволока, натянутая от края.", en: "The lid slides easily. Inside lie gold and a wire stretched from the rim." },
+          effect: { gold: 18, hp: -4 }
+        },
+        {
+          id: "leave",
+          label: { ru: "Оставить усыпальницу в покое", en: "Leave the tomb alone" },
+          outcome: { ru: "Вы отходите. Холод остаётся позади, но не исчезает.", en: "You step back. The cold stays behind — but it does not go away." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "✝",
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову.\n\nНад ней, в трещине, светится печать. Свет холодный, и от него ноют зубы.",
@@ -5654,6 +5742,20 @@ body[data-phase="menu"] .footer { display: none; }
     },
 
     library: {
+      choices: [
+        {
+          id: "candles",
+          label: { ru: "Забрать свечи из шкафа", en: "Take the candles from the cabinet" },
+          outcome: { ru: "Свечи сухие, фитили целые. В библиотеке стало светлее, чем было.", en: "The candles are dry and the wicks whole. The library is brighter than it was." },
+          effect: { light: 8 }
+        },
+        {
+          id: "shelves",
+          label: { ru: "Обыскать полки", en: "Search the shelves" },
+          outcome: { ru: "За корешками — тайник с монетами. Пыль оседает на плечи, как годы.", en: "Behind the spines is a cache of coins. Dust settles on your shoulders like years." },
+          effect: { gold: 10, ash: 2 }
+        }
+      ],
       glyph: "✎",
       desc: {
         ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На пюпитре уцелел дневник: «Печати не запирают его. Они держат нас внутри».\n\nЗа корешками что-то блестит. Пыль на полках лежит ровно — кроме одной, где её стёрли.",
@@ -5674,6 +5776,20 @@ body[data-phase="menu"] .footer { display: none; }
     },
 
     scriptorium: {
+      choices: [
+        {
+          id: "ink",
+          label: { ru: "Забрать чернила и перья", en: "Take the ink and quills" },
+          outcome: { ru: "Чернила ещё не высохли. Кто-то писал здесь совсем недавно.", en: "The ink has not dried. Someone wrote here very recently." },
+          effect: { gold: 6 }
+        },
+        {
+          id: "burn",
+          label: { ru: "Сжечь бумаги", en: "Burn the papers" },
+          outcome: { ru: "Огонь идёт по стопкам ровно, как по свечам. Пепел поднимается.", en: "The fire walks the stacks evenly, as if along candles. Ash rises." },
+          effect: { light: 6, ash: 4 }
+        }
+      ],
       glyph: "✒",
       desc: {
         ru: "Пюпитры стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх — его не заметали.\n\nВ шкафу уцелела склянка с зельем. Рядом пустые чернильницы, все до одной.",
@@ -7149,6 +7265,7 @@ body[data-phase="menu"] .footer { display: none; }
       manualRolls: false,
       pending: null,
       pendingVow: null,
+      chosen: {},
       ash: 0,
       light: 12,
       peril: 0,
@@ -7706,6 +7823,28 @@ body[data-phase="menu"] .footer { display: none; }
       say(t("offered"));
     },
 
+    choose: function (id) {
+      if (!playing()) return;
+      var h = hero();
+      var r = currentRoom();
+      if (!r.choices || !r.choices.length) return;
+      if (monsterAlive()) return;
+      state.chosen = state.chosen || {};
+      if (state.chosen[h.location]) { say(t("choiceDone")); return; }
+      var ch = r.choices.filter(function (c) { return c.id === id; })[0];
+      if (!ch) return;
+      state.chosen[h.location] = id;
+      var e = ch.effect || {};
+      if (e.gold) gainGold(e.gold);
+      if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
+      if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
+      if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
+      if (e.potions) h.potions += e.potions;
+      if (e.ash) addAsh(e.ash);
+      say(pick(ch.outcome));
+      tick();
+    },
+
     vow: function (which) {
       if (!playing() || !state.pendingVow) return;
       if (["bone", "ash", "ember"].indexOf(which) === -1) return;
@@ -7909,6 +8048,7 @@ body[data-phase="menu"] .footer { display: none; }
       if (typeof s.peril !== "number") s.peril = 0;
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
+      if (!s.chosen) s.chosen = {};
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -8579,6 +8719,28 @@ body[data-phase="menu"] .footer { display: none; }
 
     var foe = renderFoe(c);
     if (foe) room.appendChild(foe);
+
+    if (r.choices && r.choices.length && !foe) {
+      var st = E.getState();
+      var chosenId = (st.chosen || {})[r.id];
+      var box = el("section", "choice");
+      if (chosenId) {
+        var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
+        if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
+      } else {
+        box.appendChild(el("p", "choice__title", t("choicePrompt")));
+        var row = el("div", "choice__row");
+        r.choices.forEach(function (ch) {
+          var b = el("button", "choice__btn", pick(ch.label));
+          b.type = "button";
+          b.addEventListener("click", function () { E.act("choose", ch.id); });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      }
+      room.appendChild(box);
+    }
+
     sec.appendChild(room);
 
     sec.appendChild(renderJournal(true));

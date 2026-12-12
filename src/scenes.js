@@ -9,10 +9,38 @@
       omen: { ru: "Фонарь старухи гаснет, как только вы отходите.", en: "The old woman's lantern goes out the moment you step away." }
     },
     chapel: {
+      choices: [
+        {
+          id: "coins",
+          label: { ru: "Взять три монеты", en: "Take the three coins" },
+          outcome: { ru: "Монеты холодные. Алтарь не возражает — он вообще не отвечает.", en: "The coins are cold. The altar does not object — it does not answer at all." },
+          effect: { gold: 10 }
+        },
+        {
+          id: "leave",
+          label: { ru: "Оставить монеты как обет", en: "Leave the coins as a vow" },
+          outcome: { ru: "Вы кладёте монеты обратно. Дышать становится легче.", en: "You put the coins back. Breathing comes easier." },
+          effect: { maxHp: 2, hp: 2 }
+        }
+      ],
       glyph: "✟",
       omen: { ru: "На алтаре три монеты — по одной за каждый обет.", en: "Three coins on the altar — one for each vow." }
     },
     graveyard: {
+      choices: [
+        {
+          id: "dig",
+          label: { ru: "Раскопать свежую могилу", en: "Dig up the fresh grave" },
+          outcome: { ru: "В яме — кошель и чьи-то ногти. Земля не хочет отпускать лопату.", en: "In the pit lie a purse and someone's fingernails. The earth does not want to let the spade go." },
+          effect: { gold: 14, hp: -3 }
+        },
+        {
+          id: "pray",
+          label: { ru: "Постоять над плитами", en: "Stand over the slabs" },
+          outcome: { ru: "Вы стоите молча, пока не перестаёт звенеть в ушах.", en: "You stand in silence until the ringing in your ears stops." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "⚰",
       omen: { ru: "Плиты тёплые, будто под ними ещё дышат.", en: "The slabs are warm, as if something still breathed beneath them." }
     },
@@ -30,6 +58,20 @@
     },
 
     courtyard: {
+      choices: [
+        {
+          id: "grass",
+          label: { ru: "Собрать чёрную траву", en: "Gather the black grass" },
+          outcome: { ru: "Трава хрустит и липнет к пальцам. Пахнет лекарством.", en: "The grass crunches and sticks to your fingers. It smells of medicine." },
+          effect: { potions: 1 }
+        },
+        {
+          id: "circle",
+          label: { ru: "Обойти кольцо следов", en: "Walk the ring of tracks" },
+          outcome: { ru: "Круг замыкается. Тот, кто ходил здесь, ходил до конца.", en: "The circle closes. Whoever walked here walked it to the end." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "⚱",
       desc: {
         ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой безликого монаха; из его рта тонкой струйкой сыплется пепел.\n\nВ траве видны следы: кто-то ходил здесь кругами, пока не вытоптал кольцо. У края кольца лежит оброненное копьё — древко обглодано.",
@@ -80,6 +122,20 @@
     },
 
     crypt: {
+      choices: [
+        {
+          id: "open",
+          label: { ru: "Открыть саркофаг", en: "Open the sarcophagus" },
+          outcome: { ru: "Крышка сдвигается легко. Внутри золото и проволока, натянутая от края.", en: "The lid slides easily. Inside lie gold and a wire stretched from the rim." },
+          effect: { gold: 18, hp: -4 }
+        },
+        {
+          id: "leave",
+          label: { ru: "Оставить усыпальницу в покое", en: "Leave the tomb alone" },
+          outcome: { ru: "Вы отходите. Холод остаётся позади, но не исчезает.", en: "You step back. The cold stays behind — but it does not go away." },
+          effect: { hp: 2 }
+        }
+      ],
       glyph: "✝",
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову.\n\nНад ней, в трещине, светится печать. Свет холодный, и от него ноют зубы.",
@@ -90,6 +146,20 @@
     },
 
     library: {
+      choices: [
+        {
+          id: "candles",
+          label: { ru: "Забрать свечи из шкафа", en: "Take the candles from the cabinet" },
+          outcome: { ru: "Свечи сухие, фитили целые. В библиотеке стало светлее, чем было.", en: "The candles are dry and the wicks whole. The library is brighter than it was." },
+          effect: { light: 8 }
+        },
+        {
+          id: "shelves",
+          label: { ru: "Обыскать полки", en: "Search the shelves" },
+          outcome: { ru: "За корешками — тайник с монетами. Пыль оседает на плечи, как годы.", en: "Behind the spines is a cache of coins. Dust settles on your shoulders like years." },
+          effect: { gold: 10, ash: 2 }
+        }
+      ],
       glyph: "✎",
       desc: {
         ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На пюпитре уцелел дневник: «Печати не запирают его. Они держат нас внутри».\n\nЗа корешками что-то блестит. Пыль на полках лежит ровно — кроме одной, где её стёрли.",
@@ -110,6 +180,20 @@
     },
 
     scriptorium: {
+      choices: [
+        {
+          id: "ink",
+          label: { ru: "Забрать чернила и перья", en: "Take the ink and quills" },
+          outcome: { ru: "Чернила ещё не высохли. Кто-то писал здесь совсем недавно.", en: "The ink has not dried. Someone wrote here very recently." },
+          effect: { gold: 6 }
+        },
+        {
+          id: "burn",
+          label: { ru: "Сжечь бумаги", en: "Burn the papers" },
+          outcome: { ru: "Огонь идёт по стопкам ровно, как по свечам. Пепел поднимается.", en: "The fire walks the stacks evenly, as if along candles. Ash rises." },
+          effect: { light: 6, ash: 4 }
+        }
+      ],
       glyph: "✒",
       desc: {
         ru: "Пюпитры стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх — его не заметали.\n\nВ шкафу уцелела склянка с зельем. Рядом пустые чернильницы, все до одной.",
