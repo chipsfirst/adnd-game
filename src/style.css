@@ -5177,3 +5177,18 @@ body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
 
 /* Свет: подсказка в статусе, когда факелы кончились. */
 body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
+
+/* --- На широком экране карта снова стоит в раскладке ------------------- */
+@media (min-width: 1361px) {
+  body[data-phase="play"] .board {
+    grid-template-columns: minmax(0, 1fr) 300px 300px;
+    max-width: 1408px;
+    column-gap: 16px;
+  }
+  body[data-phase="play"] .col--center {
+    display: flex !important;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  body[data-phase="play"] .col--center #map { display: block; }
+}

@@ -1747,6 +1747,10 @@
       renderFinal();
     } else {
       renderGame();
+      /* Живая карта справа: на узких экранах её прячет CSS, на широких она
+         всегда развёрнута и обновляется вместе с комнатой. */
+      renderMap();
+      if (nodes.map) nodes.map.hidden = false;
     }
 
     renderTools(st);
