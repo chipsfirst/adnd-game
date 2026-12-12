@@ -401,7 +401,7 @@
       desc: { ru: "Кожистый комар величиной с кошку, пьёт кровь.", en: "A leathery mosquito the size of a cat, drinking blood." }
     },
     skeleton: {
-      id: "skeleton", name: { ru: "Скелет", en: "Skeleton" },
+      id: "skeleton", name: { ru: "Скелет", en: "Skeleton" }, weakness: "blunt",
       hd: "1", hp: 6, ac: 7, thac0: 19, attacks: ["1d6"], xp: 30, morale: 12,
       undead: true, halfFromEdged: true,
       desc: { ru: "Кости, собранные чужой волей; не спит и не отступает.", en: "Bones assembled by another's will; it neither sleeps nor retreats." }
@@ -417,7 +417,7 @@
       desc: { ru: "Дисциплинированный и злой: война у него ремесло.", en: "Disciplined and cruel: war is his trade." }
     },
     ghoul: {
-      id: "ghoul", name: { ru: "Упырь", en: "Ghoul" },
+      id: "ghoul", name: { ru: "Упырь", en: "Ghoul" }, weakness: "light",
       hd: "2", hp: 10, ac: 6, thac0: 18, attacks: ["1d4", "1d4"], xp: 90, morale: 9,
       undead: true, special: "paralysis",
       desc: { ru: "Пахнет землёй и мясом; его прикосновение отнимает движение.", en: "Smells of earth and meat; its touch takes away movement." }
@@ -433,13 +433,13 @@
       desc: { ru: "Дубина, шкуры и аппетит без меры.", en: "A club, hides and an appetite without measure." }
     },
     owlbear: {
-      id: "owlbear", name: { ru: "Совомедведь", en: "Owlbear" },
+      id: "owlbear", name: { ru: "Совомедведь", en: "Owlbear" }, weakness: "fire",
       hd: "5", hp: 20, ac: 5, thac0: 15, attacks: ["1d6", "1d6"], xp: 350, morale: 10,
       special: "hug",
       desc: { ru: "Клюв, перья и медвежья злость; обнимает так, что трещат рёбра.", en: "Beak, feathers and a bear's rage; its hug cracks ribs." }
     },
     wight: {
-      id: "wight", name: { ru: "Умертвие", en: "Wight" },
+      id: "wight", name: { ru: "Умертвие", en: "Wight" }, weakness: "light",
       hd: "4+3", hp: 16, ac: 5, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
       undead: true, special: "drain",
       desc: { ru: "Тёмная фигура в лохмотьях; её касание тянет жизнь.", en: "A dark figure in rags; its touch pulls life away." }
@@ -457,13 +457,13 @@
       desc: { ru: "Тень без лица, холодная, как чужая могила.", en: "A faceless shadow, cold as another's grave." }
     },
     mummy: {
-      id: "mummy", name: { ru: "Мумия", en: "Mummy" },
+      id: "mummy", name: { ru: "Мумия", en: "Mummy" }, weakness: "fire",
       hd: "6+3", hp: 26, ac: 3, thac0: 14, attacks: ["1d10"], xp: 700, morale: 12,
       undead: true, special: "mummyRot",
       desc: { ru: "Пропитанная смолой вечность, идущая на тебя.", en: "Resin-soaked eternity walking toward you." }
     },
     troll: {
-      id: "troll", name: { ru: "Тролль", en: "Troll" },
+      id: "troll", name: { ru: "Тролль", en: "Troll" }, weakness: "fire",
       hd: "6+6", hp: 28, ac: 4, thac0: 14, attacks: ["1d4+3", "1d4+3"], xp: 900, morale: 11,
       special: "regeneration",
       desc: { ru: "Регенерирует и не понимает, почему вы ещё живы.", en: "Regenerates, and cannot see why you are still alive." }
@@ -481,7 +481,7 @@
       desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
     zombie: {
-      id: "zombie", name: { ru: "Зомби", en: "Zombie" },
+      id: "zombie", name: { ru: "Зомби", en: "Zombie" }, weakness: "blunt",
       hd: "2", hp: 9, ac: 8, thac0: 18, attacks: ["1d8"], xp: 20, morale: 12,
       undead: true,
       desc: { ru: "Мёртвый крестьянин, которого подняли без спешки и без воли. Идёт, пока держат ноги.", en: "A dead peasant raised without haste or will. It walks as long as its legs hold." }

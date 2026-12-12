@@ -5171,6 +5171,21 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
 .menu-slots__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .menu-slots__btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
+
+.final__epitaph {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--faint);
+}
+.final__best {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
 </style>
 </head>
 <body data-phase="menu">
@@ -5638,7 +5653,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       desc: { ru: "Кожистый комар величиной с кошку, пьёт кровь.", en: "A leathery mosquito the size of a cat, drinking blood." }
     },
     skeleton: {
-      id: "skeleton", name: { ru: "Скелет", en: "Skeleton" },
+      id: "skeleton", name: { ru: "Скелет", en: "Skeleton" }, weakness: "blunt",
       hd: "1", hp: 6, ac: 7, thac0: 19, attacks: ["1d6"], xp: 30, morale: 12,
       undead: true, halfFromEdged: true,
       desc: { ru: "Кости, собранные чужой волей; не спит и не отступает.", en: "Bones assembled by another's will; it neither sleeps nor retreats." }
@@ -5654,7 +5669,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       desc: { ru: "Дисциплинированный и злой: война у него ремесло.", en: "Disciplined and cruel: war is his trade." }
     },
     ghoul: {
-      id: "ghoul", name: { ru: "Упырь", en: "Ghoul" },
+      id: "ghoul", name: { ru: "Упырь", en: "Ghoul" }, weakness: "light",
       hd: "2", hp: 10, ac: 6, thac0: 18, attacks: ["1d4", "1d4"], xp: 90, morale: 9,
       undead: true, special: "paralysis",
       desc: { ru: "Пахнет землёй и мясом; его прикосновение отнимает движение.", en: "Smells of earth and meat; its touch takes away movement." }
@@ -5670,13 +5685,13 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       desc: { ru: "Дубина, шкуры и аппетит без меры.", en: "A club, hides and an appetite without measure." }
     },
     owlbear: {
-      id: "owlbear", name: { ru: "Совомедведь", en: "Owlbear" },
+      id: "owlbear", name: { ru: "Совомедведь", en: "Owlbear" }, weakness: "fire",
       hd: "5", hp: 20, ac: 5, thac0: 15, attacks: ["1d6", "1d6"], xp: 350, morale: 10,
       special: "hug",
       desc: { ru: "Клюв, перья и медвежья злость; обнимает так, что трещат рёбра.", en: "Beak, feathers and a bear's rage; its hug cracks ribs." }
     },
     wight: {
-      id: "wight", name: { ru: "Умертвие", en: "Wight" },
+      id: "wight", name: { ru: "Умертвие", en: "Wight" }, weakness: "light",
       hd: "4+3", hp: 16, ac: 5, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
       undead: true, special: "drain",
       desc: { ru: "Тёмная фигура в лохмотьях; её касание тянет жизнь.", en: "A dark figure in rags; its touch pulls life away." }
@@ -5694,13 +5709,13 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       desc: { ru: "Тень без лица, холодная, как чужая могила.", en: "A faceless shadow, cold as another's grave." }
     },
     mummy: {
-      id: "mummy", name: { ru: "Мумия", en: "Mummy" },
+      id: "mummy", name: { ru: "Мумия", en: "Mummy" }, weakness: "fire",
       hd: "6+3", hp: 26, ac: 3, thac0: 14, attacks: ["1d10"], xp: 700, morale: 12,
       undead: true, special: "mummyRot",
       desc: { ru: "Пропитанная смолой вечность, идущая на тебя.", en: "Resin-soaked eternity walking toward you." }
     },
     troll: {
-      id: "troll", name: { ru: "Тролль", en: "Troll" },
+      id: "troll", name: { ru: "Тролль", en: "Troll" }, weakness: "fire",
       hd: "6+6", hp: 28, ac: 4, thac0: 14, attacks: ["1d4+3", "1d4+3"], xp: 900, morale: 11,
       special: "regeneration",
       desc: { ru: "Регенерирует и не понимает, почему вы ещё живы.", en: "Regenerates, and cannot see why you are still alive." }
@@ -5718,7 +5733,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
     zombie: {
-      id: "zombie", name: { ru: "Зомби", en: "Zombie" },
+      id: "zombie", name: { ru: "Зомби", en: "Zombie" }, weakness: "blunt",
       hd: "2", hp: 9, ac: 8, thac0: 18, attacks: ["1d8"], xp: 20, morale: 12,
       undead: true,
       desc: { ru: "Мёртвый крестьянин, которого подняли без спешки и без воли. Идёт, пока держат ноги.", en: "A dead peasant raised without haste or will. It walks as long as its legs hold." }
@@ -6170,6 +6185,58 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     }
   };
 
+  /* Второй набор деталей: выбирается при первом входе, чтобы забеги отличались. */
+  var EXTRA_ALT = {
+    village: {
+      ru: "Над крышами висит дым, который никуда не уходит. Пахнет мокрой шерстью и остывшей золой. В одном окне горит свет, и он не дрожит.",
+      en: "Smoke hangs over the roofs and will not drift away. It smells of wet wool and cold ash. One window is lit, and the flame does not waver."
+    },
+    courtyard: {
+      ru: "Фонтан сухой, но камень вокруг мокрый. По краю двора стоит ряд пустых ведер, и все они обращены вверх дном. Где-то скрипит ставня.",
+      en: "The fountain is dry, yet the stone around it is wet. A row of empty buckets lines the yard, all turned upside down. A shutter creaks somewhere."
+    },
+    nave: {
+      ru: "Под потолком висит пыль, и в ней видно, как что-то медленно движется. Вода у стен стоит неподвижно, а на середине зала — рябь без причины.",
+      en: "Dust hangs under the ceiling, and something moves slowly within it. The water by the walls is still, but in the middle of the hall it ripples for no reason."
+    },
+    hall: {
+      ru: "Свечи стоят ровно, но фитили у всех срезаны. На одном стуле лежит сложенная салфетка, и на ней — отпечаток ладони.",
+      en: "The candles stand straight, but every wick has been cut. On one chair lies a folded napkin, and on it the print of a palm."
+    },
+    armory: {
+      ru: "Доспех на подставке зарос ржавчиной изнутри, а снаружи блестит. На полу — вмятины от сапог, и все они ведут к выходу.",
+      en: "The armour on its stand has rusted from the inside but shines without. Boot prints mark the floor, and every one leads to the door."
+    },
+    cell: {
+      ru: "На стене — зарубки, но их считали не днями, а людьми. Койка пахнет свежим сеном, хотя снаружи всё гниёт.",
+      en: "Notches score the wall, but they counted people, not days. The cot smells of fresh straw, though everything outside is rotting."
+    },
+    crypt: {
+      ru: "В нишах лежат не кости, а свёрнутые одеяла. Одно развёрнуто, и в нём — тёплое пятно. На полу просыпан песок.",
+      en: "The niches hold rolled blankets, not bones. One lies open, and a warm patch remains in it. Sand is spilled across the floor."
+    },
+    library: {
+      ru: "Книги стоят корешками внутрь — так их ставят, чтобы не читали. Одна лежит открытой, и страница ещё сырая.",
+      en: "The books stand with their spines inward — the way they are shelved so no one reads them. One lies open, its page still damp."
+    },
+    ossuary: {
+      ru: "Черепа сложены в узор, и узор повторяется на потолке. В центре — пустой постамент, и пыль вокруг него не тронута.",
+      en: "The skulls are stacked in a pattern, and the pattern repeats on the ceiling. At the centre stands an empty pedestal, its dust undisturbed."
+    },
+    choir: {
+      ru: "Скамьи расставлены кругом, лицом друг к другу. В центре — сухой круг на полу, и в нём стоит запах ладана.",
+      en: "The benches are set in a circle, facing one another. At the centre a dry ring marks the floor, and incense hangs in it."
+    },
+    throne: {
+      ru: "За троном — занавес, и он шевелится без ветра. На ступенях лежат перчатки, аккуратно, пара к паре.",
+      en: "A curtain hangs behind the throne and stirs without wind. Gloves lie on the steps, neatly, pair by pair."
+    },
+    furnace: {
+      ru: "Печь остыла, но кочерга раскалена до красного. На полке — ряд пустых горшков, и в каждом ложка.",
+      en: "The oven is cold, yet the poker glows red. A row of empty pots stands on the shelf, each with a spoon."
+    }
+  };
+
   var ITEMS = {
     potion: {
       id: "potion", type: "potion",
@@ -6279,6 +6346,51 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       goalLine: "Цель: вернуть три печати. У вас %d из 3.",
       goalHint: "Печать ждёт: %s.",
       goalDone: "Все три печати собраны. Тронный зал открыт.",
+      fleeBtn: "Отступить",
+      fleeHint: "Попытаться уйти в соседнюю комнату",
+      fled: "Вы отступаете, не оборачиваясь.",
+      fleeFail: "Уйти не вышло — дорогу перекрыли.",
+      noEscape: "Отступать некуда: выходов нет.",
+      torchBtn: "Бросить факел",
+      torchHint: "Потратить 4 света, чтобы ослепить врага на два хода",
+      torchThrown: "Факел летит в темноту и вспыхивает.",
+      noTorch: "Света не хватит на бросок.",
+      beenHere: "Вы уже были здесь.",
+      combatHint: "Подсказка: в бою доступны атака, защита, зелье, факел и отступление.",
+      dawnLeft: "До рассвета %d",
+      dawnWarn10: "Небо светлеет. Дом начнёт уходить.",
+      dawnWarn5: "Совсем скоро рассвет. Осталось пять ходов.",
+      dawnLine: "Багровая луна гаснет. Дом растворяется вместе с ней, и вы остаётесь стоять на пустом склоне.",
+      dawnDeath: "Вы не успели. Дом ушёл с рассветом.",
+      shopBtn: "Торговец",
+      shopIntro: "У моста стоит человек с фонарём и ящиком. «Плачу вперёд», — говорит он.",
+      shopList: "Зелье — 10 золота. Факел — 5 золота.",
+      shopBought: "Куплено: %s.",
+      noGold: "Не хватает золота.",
+      shopUnknown: "Он такого не продаёт.",
+      whereHere: "Вы в: %s.",
+      whereSeen: "Уже видели: %s.",
+      whereNew: "Не исследовано: %s.",
+      weakBlunt: "Тупая сталь ломает кости: +2 урона.",
+      weakLight: "Свет обжигает тварь: +2 урона.",
+      weakFire: "Огонь жжёт её сильнее: +3 урона.",
+      enemyWeak: "%s. Слабость: %s.",
+      enemyNoWeak: "%s. Особой слабости нет.",
+      weakNameBlunt: "дробящее оружие",
+      weakNameLight: "яркий свет",
+      weakNameFire: "огонь",
+      weakNameNone: "нет особой слабости",
+      examineBtn: "Осмотреть",
+      examineHint: "Присмотреться к твари, чтобы найти слабость",
+      bestLine: "Лучший забег: %d очков.",
+      newRecord: "Новый рекорд.",
+      epitaphDawn: "Здесь стоял тот, кто не успел.",
+      epitaphMonster: "Здесь пал тот, кого одолел %s.",
+      pro1: "Впереди мост и аллея. Команда «идти вперёд» — или стрелка ↑.",
+      pro2: "Осмотритесь: «осмотреться» повторит описание и покажет выходы.",
+      pro3: "В бою есть атака, защита, зелье, факел и отступление.",
+      buyPotion: "купить зелье",
+      buyTorch: "купить факел",
       saveShort: "записать",
       loadShort: "загрузить",
       roomHere: "Здесь: %s.",
@@ -6288,6 +6400,8 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       invEmpty: "У вас ничего нет, кроме собственных рук.",
       invGold: "Золото: %d",
       invPotion: "Зелья лечения: %d",
+      invPotion2: "зелье лечения",
+      invTorch2: "факел",
       invTorch: "Факелы: %d",
       invSword: "Меч +1",
       invArmor: "Кольчуга",
@@ -6539,6 +6653,51 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       goalLine: "Goal: bring back three seals. You have %d of 3.",
       goalHint: "A seal waits in: %s.",
       goalDone: "All three seals are yours. The throne hall is open.",
+      fleeBtn: "Retreat",
+      fleeHint: "Try to slip into a neighbouring room",
+      fled: "You retreat without looking back.",
+      fleeFail: "You cannot get away — the way is blocked.",
+      noEscape: "Nowhere to retreat: no exits.",
+      torchBtn: "Throw a torch",
+      torchHint: "Spend 4 light to blind the enemy for two turns",
+      torchThrown: "The torch sails into the dark and flares.",
+      noTorch: "Not enough light for a throw.",
+      beenHere: "You have been here before.",
+      combatHint: "Hint: in combat you can attack, parry, drink, throw a torch or retreat.",
+      dawnLeft: "Until dawn: %d",
+      dawnWarn10: "The sky is paling. The House will begin to leave.",
+      dawnWarn5: "Dawn is close. Five turns left.",
+      dawnLine: "The crimson moon goes out. The House dissolves with it, and you are left standing on an empty slope.",
+      dawnDeath: "You were too late. The House left with the dawn.",
+      shopBtn: "Trader",
+      shopIntro: "A man with a lantern and a crate stands by the bridge. 'Payment first,' he says.",
+      shopList: "Potion — 10 gold. Torch — 5 gold.",
+      shopBought: "Bought: %s.",
+      noGold: "Not enough gold.",
+      shopUnknown: "He does not sell that.",
+      whereHere: "You are in: %s.",
+      whereSeen: "Already seen: %s.",
+      whereNew: "Unvisited: %s.",
+      weakBlunt: "Blunt steel breaks bone: +2 damage.",
+      weakLight: "The light sears it: +2 damage.",
+      weakFire: "Fire bites deeper: +3 damage.",
+      enemyWeak: "%s. Weakness: %s.",
+      enemyNoWeak: "%s. No particular weakness.",
+      weakNameBlunt: "blunt weapons",
+      weakNameLight: "bright light",
+      weakNameFire: "fire",
+      weakNameNone: "no particular weakness",
+      examineBtn: "Examine",
+      examineHint: "Study the creature to find its weakness",
+      bestLine: "Best run: %d points.",
+      newRecord: "New record.",
+      epitaphDawn: "Here stood one who was too late.",
+      epitaphMonster: "Here fell one overcome by %s.",
+      pro1: "The bridge and the drive lie ahead. Type 'go forward' — or tap ↑.",
+      pro2: "Look around: 'look' repeats the description and lists exits.",
+      pro3: "In combat you can attack, parry, drink, throw a torch or retreat.",
+      buyPotion: "buy potion",
+      buyTorch: "buy torch",
       saveShort: "save",
       loadShort: "load",
       roomHere: "Here: %s.",
@@ -6548,6 +6707,8 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       invEmpty: "You carry nothing but your own hands.",
       invGold: "Gold: %d",
       invPotion: "Potions of healing: %d",
+      invPotion2: "a potion of healing",
+      invTorch2: "a torch",
       invTorch: "Torches: %d",
       invSword: "Sword +1",
       invArmor: "Chain mail",
@@ -7014,6 +7175,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
   root.DATA = {
     ROOMS: ROOMS,
     EXTRA: EXTRA,
+    EXTRA_ALT: EXTRA_ALT,
     ITEMS: ITEMS,
     UI: UI
   };
@@ -8722,6 +8884,8 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       found: [],
       log: [],
       logVersion: 0,
+      deadline: 40,
+      variants: {},
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
       verbose: false,
@@ -8971,6 +9135,20 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
   function tick() {
     var h = hero();
     h.turn = (h.turn || 0) + 1;
+    if (state.deadline) {
+      var left = state.deadline - h.turn;
+      if (left === 10) say(t("dawnWarn10"));
+      if (left === 5) say(t("dawnWarn5"));
+      if (left <= 0 && playing()) {
+        state.over = "dawn";
+        state.phase = "end";
+        state.deathCause = { name: null, room: h.location, dawn: true };
+        say(t("dawnLine"));
+        notify();
+        return;
+      }
+    }
+    if (state.torchTurns > 0) state.torchTurns -= 1;
     addAsh(1);
     if ((state.light || 0) > 0) {
       state.light -= 1;
@@ -8980,6 +9158,9 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       }
     }
     if (d(6) === 1) runHappening();
+    if (h.turn === 1) say(t("pro1"));
+    if (h.turn === 2) say(t("pro2"));
+    if (h.turn === 3) say(t("pro3"));
   }
 
   function addFaction(key, amount) {
@@ -9020,6 +9201,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     state.monsterHp[h.location] = 0;
     state.monsterStatus[h.location] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: true };
     h.kills += 1;
+    if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
     say(fmt(t("slainLine"), pick(m.name)));
     if (m.gold) gainGold(m.gold);
     awardSeal();
@@ -9100,6 +9282,9 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       say(t("magicToHit"));
       return false;
     }
+    if (m.weakness === "blunt" && opts.blunt) { dmg += 2; say(t("weakBlunt")); }
+    if (m.weakness === "light" && (state.light || 0) >= 6) { dmg += 2; say(t("weakLight")); }
+    if (m.weakness === "fire" && (state.torchTurns || 0) > 0) { dmg += 3; say(t("weakFire")); }
     if (m.halfFromEdged && !opts.blunt) dmg = Math.max(0, Math.floor(dmg / 2));
     dmg = Math.max(0, dmg);
     state.monsterHp[h.location] = Math.max(0, monsterHp(h.location) - dmg);
@@ -9154,10 +9339,60 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       say(state.manualRolls ? t("manualOn") : t("manualOff"));
     },
 
+    examine: function () {
+      if (!playing()) return;
+      var m = monsterHere();
+      if (!m || monsterHp(hero().location) <= 0) { say(t("noEnemy")); return; }
+      var w = m.weakness;
+      if (!w) { say(fmt(t("enemyNoWeak"), pick(m.name))); return; }
+      var name = w === "blunt" ? t("weakNameBlunt") : w === "light" ? t("weakNameLight") : t("weakNameFire");
+      say(fmt(t("enemyWeak"), pick(m.name), name));
+      notify();
+    },
+
+    shop: function () {
+      if (!playing()) return;
+      say(t("shopIntro"));
+      say(t("shopList"));
+      notify();
+    },
+
+    buy: function (kind) {
+      if (!playing()) return;
+      var h = hero();
+      var price = kind === "potion" ? 10 : kind === "torch" ? 5 : 0;
+      if (!price) { say(t("shopUnknown")); return; }
+      if ((h.gold || 0) < price) { say(t("noGold")); return; }
+      h.gold -= price;
+      if (kind === "potion") h.potions += 1;
+      if (kind === "torch") state.light = Math.min(30, (state.light || 0) + 6);
+      say(fmt(t("shopBought"), kind === "potion" ? t("invPotion2") : t("invTorch2")));
+      notify();
+      save(true);
+    },
+
     wait: function () {
       if (!playing()) return;
       tick();
       say(t("youWait"));
+    },
+
+    where: function () {
+      if (!playing()) return;
+      var h = hero();
+      say(fmt(t("whereHere"), pick(currentRoom().name)));
+      var seen = (state.visited || []).map(function (id) {
+        return D.ROOMS[id] ? pick(D.ROOMS[id].name) : id;
+      });
+      if (seen.length) say(fmt(t("whereSeen"), seen.join(", ")));
+      var fresh = roomExits(h.location).filter(function (e) {
+        return !state.visitedBefore || !state.visitedBefore[e.to];
+      }).map(function (e) {
+        var dir = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+        return (dir ? pick(dir) : e.dir) + " \u2192 " + pick(D.ROOMS[e.to].name);
+      });
+      if (fresh.length) say(fmt(t("whereNew"), fresh.join("; ")));
+      notify();
     },
 
     goal: function () {
@@ -9231,6 +9466,37 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
         if (hd > 4) { say(t("tooStrong")); return; }
       }
       round(function () { castSpell(spell); });
+    },
+
+    flee: function () {
+      if (!playing()) return;
+      if (!monsterAlive()) { say(t("noEnemy")); return; }
+      var h = hero();
+      var exits = roomExits(h.location);
+      if (!exits.length) { say(t("noEscape")); return; }
+      var roll = d(6) + (h.raceId === "halfling" ? 1 : 0);
+      if (roll >= 4) {
+        var exit = exits[d(exits.length) - 1];
+        say(t("fled"));
+        enter(exit.to);
+      } else {
+        say(t("fleeFail"));
+        monsterAttack();
+        if (!state.over) tick();
+      }
+    },
+
+    throwTorch: function () {
+      if (!playing()) return;
+      if (!monsterAlive()) { say(t("noEnemy")); return; }
+      if ((state.light || 0) < 4) { say(t("noTorch")); return; }
+      round(function () {
+        state.light = Math.max(0, (state.light || 0) - 4);
+        say(t("torchThrown"));
+        monsterStatus().daze = 2;
+        state.torchTurns = 2;
+        say(fmt(t("dazed"), pick(monsterHere().name)));
+      });
     },
 
     parry: function () {
@@ -9525,7 +9791,8 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       if (d) names.push(pick(d));
     });
     var tail = names.length ? fmt(t("cmdExits"), names.join(", ")) : t("cmdNoExits");
-    return pick(r.name) + ". " + tail;
+    var seen = state.visitedBefore && state.visitedBefore[r.id];
+    return pick(r.name) + ". " + tail + (seen ? " " + t("beenHere") : "");
   }
 
   function roomObjects(r) {
@@ -9564,7 +9831,10 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     if (firstVisit) {
       var objs = roomObjects(here);
       if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
-      var extra = D.EXTRA && D.EXTRA[id];
+      state.variants = state.variants || {};
+      if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
+      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+      var extra = alt || (D.EXTRA && D.EXTRA[id]);
       if (extra) say(pick(extra));
     }
     if (firstVisit && here.omen) say(pick(here.omen));
@@ -10326,6 +10596,9 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
   var CMD_VERBS = [
     [/^(атак|бей|бить|удар|напад|fight|attack|hit)/, "attack"],
     [/^(защ|парир|блок|defend|parry|block)/, "parry"],
+    [/^(осмотр.*враг|присмотр|изуч|examine)/, "examine"],
+    [/^(отступ|беж|беги|уйти|убеж|flee|retreat)/, "flee"],
+    [/^(факел|кинуть факел|швырн|throw)/, "throwTorch"],
     [/^(зел|пить|выпи|drink|potion)/, "drink"],
     [/^(взят|подня|подобр|забра|take|pick|loot|get)/, "pickup"],
     [/^(обыск|искать|поиск|search)/, "search"],
@@ -10414,6 +10687,15 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
     if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
     if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
+    if (/^(где|where)/.test(tokens[0])) { E.act("where"); return; }
+    if (/^(торгов|shop|магазин|лавоч)/.test(tokens[0])) { E.act("shop"); return; }
+    if (/^(куп|buy)/.test(tokens[0])) {
+      var goods = tokens.slice(1).join(" ");
+      if (/зел|potion/.test(goods)) { E.act("buy", "potion"); return; }
+      if (/факел|torch/.test(goods)) { E.act("buy", "torch"); return; }
+      E.act("shop");
+      return;
+    }
     if (/^(ждать|жду|wait|z)$/.test(tokens[0])) { E.act("wait"); return; }
     if (/^(кратко|brief|verbose|подробно)/.test(tokens[0])) { E.act("toggleVerbose"); return; }
     if (/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) {
@@ -10440,6 +10722,9 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     }
     if (/^(справк|помощ|help)/.test(tokens[0])) { showHelp(); return; }
     if (/^(язык|language|lang)/.test(tokens[0])) { E.toggleLang(); return; }
+
+    /* Бросок факела — раньше общего броска кубика. */
+    if (/факел/.test(norm) && /(брос|кинь|швырн|throw)/.test(norm)) { E.act("throwTorch"); return; }
 
     /* Бросок. */
     if (/^(брос|кинь|roll)/.test(tokens[0])) {
@@ -10497,7 +10782,7 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
     "изгнать", "спрятаться", "подношение", "заклинание",
     "карта", "лист", "кости", "справка", "язык",
-    "счёт", "цели", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+    "счёт", "цели", "где", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
   ];
 
   function buildCmdBar() {
@@ -10923,6 +11208,13 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     if (alive) {
       combat.push(actionButton(t("attackBtn"), "F", "attack", { variant: "danger", title: t("attackHint") }));
       combat.push(actionButton(t("parryBtn"), "D", "parry", { variant: "guard", title: t("parryHint") }));
+      if ((st.light || 0) >= 4) {
+        combat.push(actionButton(t("torchBtn"), null, "throwTorch", { title: t("torchHint") }));
+      }
+      combat.push(actionButton(t("examineBtn"), null, "examine", { title: t("examineHint") }));
+      if (H.roomExits(c.location).length) {
+        combat.push(actionButton(t("fleeBtn"), null, "flee", { title: t("fleeHint") }));
+      }
     }
     if (abilities.indexOf("turnUndead") !== -1) {
       var undeadHere = alive && H.monsterHere() && H.monsterHere().undead && !H.monsterHere().boss;
@@ -10938,6 +11230,10 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     }
     var combatGroup = group(t("combatGroup"), combat);
     if (combatGroup) groups.appendChild(combatGroup);
+
+    if (c.location === "village") {
+      groups.appendChild(group(t("shopBtn"), [actionButton(t("shopBtn"), null, "shop")]));
+    }
 
     var travel = [];
     if (r.items && r.items.length && st.loot.indexOf(c.location) === -1) {
@@ -11198,8 +11494,24 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     if (!won && st.deathCause) {
       var cause = st.deathCause;
       var roomName = cause.room && D.ROOMS[cause.room] ? pick(D.ROOMS[cause.room].name) : "?";
-      inner.appendChild(el("p", "final__cause",
-        cause.name ? fmt(t("deathBy"), cause.name, roomName) : t("deathUnknown")));
+      var causeText = cause.dawn ? t("dawnDeath")
+        : cause.name ? fmt(t("deathBy"), cause.name, roomName)
+        : t("deathUnknown");
+      inner.appendChild(el("p", "final__cause", causeText));
+      var epitaph = cause.dawn ? t("epitaphDawn")
+        : cause.name ? fmt(t("epitaphMonster"), cause.name)
+        : null;
+      if (epitaph) inner.appendChild(el("p", "final__epitaph", epitaph));
+    }
+
+    var score = (c.gold || 0) + (c.seals || 0) * 50 + (c.kills || 0) * 10;
+    var best = 0;
+    try { best = Number(localStorage.getItem("ashen-best") || 0) || 0; } catch (e) { best = 0; }
+    if (score > best) {
+      try { localStorage.setItem("ashen-best", String(score)); } catch (e) { /* ignore */ }
+      inner.appendChild(el("p", "final__best", t("newRecord") + " " + score));
+    } else if (best) {
+      inner.appendChild(el("p", "final__best", fmt(t("bestLine"), best)));
     }
 
     var stats = el("div", "final__stats");
@@ -11397,6 +11709,11 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
     var ashEl = el("span", "statusbar__ash", "\u263e " + (st.ash || 0));
     ashEl.title = t("ashLabel");
     pieces.push(ashEl);
+    if (st.deadline) {
+      var leftEl = el("span", "statusbar__dawn", "\u263c " + fmt(t("dawnLeft"), Math.max(0, st.deadline - c.turn)));
+      leftEl.title = t("dawnLeft");
+      pieces.push(leftEl);
+    }
     var turnEl = el("span", null, "\u00b7 " + c.turn);
     turnEl.title = t("turn");
     pieces.push(turnEl);
@@ -11732,6 +12049,28 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
       }
     }, 160);
   });
+
+  var touchX = 0, touchY = 0, touchOn = false;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { touchOn = false; return; }
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "BUTTON" || tag === "A") { touchOn = false; return; }
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+    touchOn = true;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!touchOn) return;
+    touchOn = false;
+    var st = E.getState();
+    if (!st || st.phase !== "play" || !nodes.modal.hidden) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    var dx = t.clientX - touchX;
+    var dy = t.clientY - touchY;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    E.act("move", dx > 0 ? "north" : "south");
+  }, { passive: true });
 
   applyTheme();
   applyScan();

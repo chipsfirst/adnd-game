@@ -321,6 +321,8 @@
       found: [],
       log: [],
       logVersion: 0,
+      deadline: 40,
+      variants: {},
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
       verbose: false,
@@ -570,6 +572,20 @@
   function tick() {
     var h = hero();
     h.turn = (h.turn || 0) + 1;
+    if (state.deadline) {
+      var left = state.deadline - h.turn;
+      if (left === 10) say(t("dawnWarn10"));
+      if (left === 5) say(t("dawnWarn5"));
+      if (left <= 0 && playing()) {
+        state.over = "dawn";
+        state.phase = "end";
+        state.deathCause = { name: null, room: h.location, dawn: true };
+        say(t("dawnLine"));
+        notify();
+        return;
+      }
+    }
+    if (state.torchTurns > 0) state.torchTurns -= 1;
     addAsh(1);
     if ((state.light || 0) > 0) {
       state.light -= 1;
@@ -579,6 +595,9 @@
       }
     }
     if (d(6) === 1) runHappening();
+    if (h.turn === 1) say(t("pro1"));
+    if (h.turn === 2) say(t("pro2"));
+    if (h.turn === 3) say(t("pro3"));
   }
 
   function addFaction(key, amount) {
@@ -619,6 +638,7 @@
     state.monsterHp[h.location] = 0;
     state.monsterStatus[h.location] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: true };
     h.kills += 1;
+    if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
     say(fmt(t("slainLine"), pick(m.name)));
     if (m.gold) gainGold(m.gold);
     awardSeal();
@@ -699,6 +719,9 @@
       say(t("magicToHit"));
       return false;
     }
+    if (m.weakness === "blunt" && opts.blunt) { dmg += 2; say(t("weakBlunt")); }
+    if (m.weakness === "light" && (state.light || 0) >= 6) { dmg += 2; say(t("weakLight")); }
+    if (m.weakness === "fire" && (state.torchTurns || 0) > 0) { dmg += 3; say(t("weakFire")); }
     if (m.halfFromEdged && !opts.blunt) dmg = Math.max(0, Math.floor(dmg / 2));
     dmg = Math.max(0, dmg);
     state.monsterHp[h.location] = Math.max(0, monsterHp(h.location) - dmg);
@@ -753,10 +776,60 @@
       say(state.manualRolls ? t("manualOn") : t("manualOff"));
     },
 
+    examine: function () {
+      if (!playing()) return;
+      var m = monsterHere();
+      if (!m || monsterHp(hero().location) <= 0) { say(t("noEnemy")); return; }
+      var w = m.weakness;
+      if (!w) { say(fmt(t("enemyNoWeak"), pick(m.name))); return; }
+      var name = w === "blunt" ? t("weakNameBlunt") : w === "light" ? t("weakNameLight") : t("weakNameFire");
+      say(fmt(t("enemyWeak"), pick(m.name), name));
+      notify();
+    },
+
+    shop: function () {
+      if (!playing()) return;
+      say(t("shopIntro"));
+      say(t("shopList"));
+      notify();
+    },
+
+    buy: function (kind) {
+      if (!playing()) return;
+      var h = hero();
+      var price = kind === "potion" ? 10 : kind === "torch" ? 5 : 0;
+      if (!price) { say(t("shopUnknown")); return; }
+      if ((h.gold || 0) < price) { say(t("noGold")); return; }
+      h.gold -= price;
+      if (kind === "potion") h.potions += 1;
+      if (kind === "torch") state.light = Math.min(30, (state.light || 0) + 6);
+      say(fmt(t("shopBought"), kind === "potion" ? t("invPotion2") : t("invTorch2")));
+      notify();
+      save(true);
+    },
+
     wait: function () {
       if (!playing()) return;
       tick();
       say(t("youWait"));
+    },
+
+    where: function () {
+      if (!playing()) return;
+      var h = hero();
+      say(fmt(t("whereHere"), pick(currentRoom().name)));
+      var seen = (state.visited || []).map(function (id) {
+        return D.ROOMS[id] ? pick(D.ROOMS[id].name) : id;
+      });
+      if (seen.length) say(fmt(t("whereSeen"), seen.join(", ")));
+      var fresh = roomExits(h.location).filter(function (e) {
+        return !state.visitedBefore || !state.visitedBefore[e.to];
+      }).map(function (e) {
+        var dir = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+        return (dir ? pick(dir) : e.dir) + " \u2192 " + pick(D.ROOMS[e.to].name);
+      });
+      if (fresh.length) say(fmt(t("whereNew"), fresh.join("; ")));
+      notify();
     },
 
     goal: function () {
@@ -830,6 +903,37 @@
         if (hd > 4) { say(t("tooStrong")); return; }
       }
       round(function () { castSpell(spell); });
+    },
+
+    flee: function () {
+      if (!playing()) return;
+      if (!monsterAlive()) { say(t("noEnemy")); return; }
+      var h = hero();
+      var exits = roomExits(h.location);
+      if (!exits.length) { say(t("noEscape")); return; }
+      var roll = d(6) + (h.raceId === "halfling" ? 1 : 0);
+      if (roll >= 4) {
+        var exit = exits[d(exits.length) - 1];
+        say(t("fled"));
+        enter(exit.to);
+      } else {
+        say(t("fleeFail"));
+        monsterAttack();
+        if (!state.over) tick();
+      }
+    },
+
+    throwTorch: function () {
+      if (!playing()) return;
+      if (!monsterAlive()) { say(t("noEnemy")); return; }
+      if ((state.light || 0) < 4) { say(t("noTorch")); return; }
+      round(function () {
+        state.light = Math.max(0, (state.light || 0) - 4);
+        say(t("torchThrown"));
+        monsterStatus().daze = 2;
+        state.torchTurns = 2;
+        say(fmt(t("dazed"), pick(monsterHere().name)));
+      });
     },
 
     parry: function () {
@@ -1124,7 +1228,8 @@
       if (d) names.push(pick(d));
     });
     var tail = names.length ? fmt(t("cmdExits"), names.join(", ")) : t("cmdNoExits");
-    return pick(r.name) + ". " + tail;
+    var seen = state.visitedBefore && state.visitedBefore[r.id];
+    return pick(r.name) + ". " + tail + (seen ? " " + t("beenHere") : "");
   }
 
   function roomObjects(r) {
@@ -1163,7 +1268,10 @@
     if (firstVisit) {
       var objs = roomObjects(here);
       if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
-      var extra = D.EXTRA && D.EXTRA[id];
+      state.variants = state.variants || {};
+      if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
+      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+      var extra = alt || (D.EXTRA && D.EXTRA[id]);
       if (extra) say(pick(extra));
     }
     if (firstVisit && here.omen) say(pick(here.omen));

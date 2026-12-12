@@ -338,6 +338,58 @@
     }
   };
 
+  /* Второй набор деталей: выбирается при первом входе, чтобы забеги отличались. */
+  var EXTRA_ALT = {
+    village: {
+      ru: "Над крышами висит дым, который никуда не уходит. Пахнет мокрой шерстью и остывшей золой. В одном окне горит свет, и он не дрожит.",
+      en: "Smoke hangs over the roofs and will not drift away. It smells of wet wool and cold ash. One window is lit, and the flame does not waver."
+    },
+    courtyard: {
+      ru: "Фонтан сухой, но камень вокруг мокрый. По краю двора стоит ряд пустых ведер, и все они обращены вверх дном. Где-то скрипит ставня.",
+      en: "The fountain is dry, yet the stone around it is wet. A row of empty buckets lines the yard, all turned upside down. A shutter creaks somewhere."
+    },
+    nave: {
+      ru: "Под потолком висит пыль, и в ней видно, как что-то медленно движется. Вода у стен стоит неподвижно, а на середине зала — рябь без причины.",
+      en: "Dust hangs under the ceiling, and something moves slowly within it. The water by the walls is still, but in the middle of the hall it ripples for no reason."
+    },
+    hall: {
+      ru: "Свечи стоят ровно, но фитили у всех срезаны. На одном стуле лежит сложенная салфетка, и на ней — отпечаток ладони.",
+      en: "The candles stand straight, but every wick has been cut. On one chair lies a folded napkin, and on it the print of a palm."
+    },
+    armory: {
+      ru: "Доспех на подставке зарос ржавчиной изнутри, а снаружи блестит. На полу — вмятины от сапог, и все они ведут к выходу.",
+      en: "The armour on its stand has rusted from the inside but shines without. Boot prints mark the floor, and every one leads to the door."
+    },
+    cell: {
+      ru: "На стене — зарубки, но их считали не днями, а людьми. Койка пахнет свежим сеном, хотя снаружи всё гниёт.",
+      en: "Notches score the wall, but they counted people, not days. The cot smells of fresh straw, though everything outside is rotting."
+    },
+    crypt: {
+      ru: "В нишах лежат не кости, а свёрнутые одеяла. Одно развёрнуто, и в нём — тёплое пятно. На полу просыпан песок.",
+      en: "The niches hold rolled blankets, not bones. One lies open, and a warm patch remains in it. Sand is spilled across the floor."
+    },
+    library: {
+      ru: "Книги стоят корешками внутрь — так их ставят, чтобы не читали. Одна лежит открытой, и страница ещё сырая.",
+      en: "The books stand with their spines inward — the way they are shelved so no one reads them. One lies open, its page still damp."
+    },
+    ossuary: {
+      ru: "Черепа сложены в узор, и узор повторяется на потолке. В центре — пустой постамент, и пыль вокруг него не тронута.",
+      en: "The skulls are stacked in a pattern, and the pattern repeats on the ceiling. At the centre stands an empty pedestal, its dust undisturbed."
+    },
+    choir: {
+      ru: "Скамьи расставлены кругом, лицом друг к другу. В центре — сухой круг на полу, и в нём стоит запах ладана.",
+      en: "The benches are set in a circle, facing one another. At the centre a dry ring marks the floor, and incense hangs in it."
+    },
+    throne: {
+      ru: "За троном — занавес, и он шевелится без ветра. На ступенях лежат перчатки, аккуратно, пара к паре.",
+      en: "A curtain hangs behind the throne and stirs without wind. Gloves lie on the steps, neatly, pair by pair."
+    },
+    furnace: {
+      ru: "Печь остыла, но кочерга раскалена до красного. На полке — ряд пустых горшков, и в каждом ложка.",
+      en: "The oven is cold, yet the poker glows red. A row of empty pots stands on the shelf, each with a spoon."
+    }
+  };
+
   var ITEMS = {
     potion: {
       id: "potion", type: "potion",
@@ -447,6 +499,51 @@
       goalLine: "Цель: вернуть три печати. У вас %d из 3.",
       goalHint: "Печать ждёт: %s.",
       goalDone: "Все три печати собраны. Тронный зал открыт.",
+      fleeBtn: "Отступить",
+      fleeHint: "Попытаться уйти в соседнюю комнату",
+      fled: "Вы отступаете, не оборачиваясь.",
+      fleeFail: "Уйти не вышло — дорогу перекрыли.",
+      noEscape: "Отступать некуда: выходов нет.",
+      torchBtn: "Бросить факел",
+      torchHint: "Потратить 4 света, чтобы ослепить врага на два хода",
+      torchThrown: "Факел летит в темноту и вспыхивает.",
+      noTorch: "Света не хватит на бросок.",
+      beenHere: "Вы уже были здесь.",
+      combatHint: "Подсказка: в бою доступны атака, защита, зелье, факел и отступление.",
+      dawnLeft: "До рассвета %d",
+      dawnWarn10: "Небо светлеет. Дом начнёт уходить.",
+      dawnWarn5: "Совсем скоро рассвет. Осталось пять ходов.",
+      dawnLine: "Багровая луна гаснет. Дом растворяется вместе с ней, и вы остаётесь стоять на пустом склоне.",
+      dawnDeath: "Вы не успели. Дом ушёл с рассветом.",
+      shopBtn: "Торговец",
+      shopIntro: "У моста стоит человек с фонарём и ящиком. «Плачу вперёд», — говорит он.",
+      shopList: "Зелье — 10 золота. Факел — 5 золота.",
+      shopBought: "Куплено: %s.",
+      noGold: "Не хватает золота.",
+      shopUnknown: "Он такого не продаёт.",
+      whereHere: "Вы в: %s.",
+      whereSeen: "Уже видели: %s.",
+      whereNew: "Не исследовано: %s.",
+      weakBlunt: "Тупая сталь ломает кости: +2 урона.",
+      weakLight: "Свет обжигает тварь: +2 урона.",
+      weakFire: "Огонь жжёт её сильнее: +3 урона.",
+      enemyWeak: "%s. Слабость: %s.",
+      enemyNoWeak: "%s. Особой слабости нет.",
+      weakNameBlunt: "дробящее оружие",
+      weakNameLight: "яркий свет",
+      weakNameFire: "огонь",
+      weakNameNone: "нет особой слабости",
+      examineBtn: "Осмотреть",
+      examineHint: "Присмотреться к твари, чтобы найти слабость",
+      bestLine: "Лучший забег: %d очков.",
+      newRecord: "Новый рекорд.",
+      epitaphDawn: "Здесь стоял тот, кто не успел.",
+      epitaphMonster: "Здесь пал тот, кого одолел %s.",
+      pro1: "Впереди мост и аллея. Команда «идти вперёд» — или стрелка ↑.",
+      pro2: "Осмотритесь: «осмотреться» повторит описание и покажет выходы.",
+      pro3: "В бою есть атака, защита, зелье, факел и отступление.",
+      buyPotion: "купить зелье",
+      buyTorch: "купить факел",
       saveShort: "записать",
       loadShort: "загрузить",
       roomHere: "Здесь: %s.",
@@ -456,6 +553,8 @@
       invEmpty: "У вас ничего нет, кроме собственных рук.",
       invGold: "Золото: %d",
       invPotion: "Зелья лечения: %d",
+      invPotion2: "зелье лечения",
+      invTorch2: "факел",
       invTorch: "Факелы: %d",
       invSword: "Меч +1",
       invArmor: "Кольчуга",
@@ -707,6 +806,51 @@
       goalLine: "Goal: bring back three seals. You have %d of 3.",
       goalHint: "A seal waits in: %s.",
       goalDone: "All three seals are yours. The throne hall is open.",
+      fleeBtn: "Retreat",
+      fleeHint: "Try to slip into a neighbouring room",
+      fled: "You retreat without looking back.",
+      fleeFail: "You cannot get away — the way is blocked.",
+      noEscape: "Nowhere to retreat: no exits.",
+      torchBtn: "Throw a torch",
+      torchHint: "Spend 4 light to blind the enemy for two turns",
+      torchThrown: "The torch sails into the dark and flares.",
+      noTorch: "Not enough light for a throw.",
+      beenHere: "You have been here before.",
+      combatHint: "Hint: in combat you can attack, parry, drink, throw a torch or retreat.",
+      dawnLeft: "Until dawn: %d",
+      dawnWarn10: "The sky is paling. The House will begin to leave.",
+      dawnWarn5: "Dawn is close. Five turns left.",
+      dawnLine: "The crimson moon goes out. The House dissolves with it, and you are left standing on an empty slope.",
+      dawnDeath: "You were too late. The House left with the dawn.",
+      shopBtn: "Trader",
+      shopIntro: "A man with a lantern and a crate stands by the bridge. 'Payment first,' he says.",
+      shopList: "Potion — 10 gold. Torch — 5 gold.",
+      shopBought: "Bought: %s.",
+      noGold: "Not enough gold.",
+      shopUnknown: "He does not sell that.",
+      whereHere: "You are in: %s.",
+      whereSeen: "Already seen: %s.",
+      whereNew: "Unvisited: %s.",
+      weakBlunt: "Blunt steel breaks bone: +2 damage.",
+      weakLight: "The light sears it: +2 damage.",
+      weakFire: "Fire bites deeper: +3 damage.",
+      enemyWeak: "%s. Weakness: %s.",
+      enemyNoWeak: "%s. No particular weakness.",
+      weakNameBlunt: "blunt weapons",
+      weakNameLight: "bright light",
+      weakNameFire: "fire",
+      weakNameNone: "no particular weakness",
+      examineBtn: "Examine",
+      examineHint: "Study the creature to find its weakness",
+      bestLine: "Best run: %d points.",
+      newRecord: "New record.",
+      epitaphDawn: "Here stood one who was too late.",
+      epitaphMonster: "Here fell one overcome by %s.",
+      pro1: "The bridge and the drive lie ahead. Type 'go forward' — or tap ↑.",
+      pro2: "Look around: 'look' repeats the description and lists exits.",
+      pro3: "In combat you can attack, parry, drink, throw a torch or retreat.",
+      buyPotion: "buy potion",
+      buyTorch: "buy torch",
       saveShort: "save",
       loadShort: "load",
       roomHere: "Here: %s.",
@@ -716,6 +860,8 @@
       invEmpty: "You carry nothing but your own hands.",
       invGold: "Gold: %d",
       invPotion: "Potions of healing: %d",
+      invPotion2: "a potion of healing",
+      invTorch2: "a torch",
       invTorch: "Torches: %d",
       invSword: "Sword +1",
       invArmor: "Chain mail",
@@ -1182,6 +1328,7 @@
   root.DATA = {
     ROOMS: ROOMS,
     EXTRA: EXTRA,
+    EXTRA_ALT: EXTRA_ALT,
     ITEMS: ITEMS,
     UI: UI
   };

@@ -5159,3 +5159,18 @@ body[data-phase="play"] .journal__item--latest.journal__item--new {
 }
 .menu-slots__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .menu-slots__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+body[data-phase="play"] .statusbar__dawn { color: var(--accent); }
+
+.final__epitaph {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--faint);
+}
+.final__best {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}

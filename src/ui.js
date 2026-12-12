@@ -529,6 +529,9 @@
   var CMD_VERBS = [
     [/^(атак|бей|бить|удар|напад|fight|attack|hit)/, "attack"],
     [/^(защ|парир|блок|defend|parry|block)/, "parry"],
+    [/^(осмотр.*враг|присмотр|изуч|examine)/, "examine"],
+    [/^(отступ|беж|беги|уйти|убеж|flee|retreat)/, "flee"],
+    [/^(факел|кинуть факел|швырн|throw)/, "throwTorch"],
     [/^(зел|пить|выпи|drink|potion)/, "drink"],
     [/^(взят|подня|подобр|забра|take|pick|loot|get)/, "pickup"],
     [/^(обыск|искать|поиск|search)/, "search"],
@@ -617,6 +620,15 @@
     if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
     if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
     if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
+    if (/^(где|where)/.test(tokens[0])) { E.act("where"); return; }
+    if (/^(торгов|shop|магазин|лавоч)/.test(tokens[0])) { E.act("shop"); return; }
+    if (/^(куп|buy)/.test(tokens[0])) {
+      var goods = tokens.slice(1).join(" ");
+      if (/зел|potion/.test(goods)) { E.act("buy", "potion"); return; }
+      if (/факел|torch/.test(goods)) { E.act("buy", "torch"); return; }
+      E.act("shop");
+      return;
+    }
     if (/^(ждать|жду|wait|z)$/.test(tokens[0])) { E.act("wait"); return; }
     if (/^(кратко|brief|verbose|подробно)/.test(tokens[0])) { E.act("toggleVerbose"); return; }
     if (/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) {
@@ -643,6 +655,9 @@
     }
     if (/^(справк|помощ|help)/.test(tokens[0])) { showHelp(); return; }
     if (/^(язык|language|lang)/.test(tokens[0])) { E.toggleLang(); return; }
+
+    /* Бросок факела — раньше общего броска кубика. */
+    if (/факел/.test(norm) && /(брос|кинь|швырн|throw)/.test(norm)) { E.act("throwTorch"); return; }
 
     /* Бросок. */
     if (/^(брос|кинь|roll)/.test(tokens[0])) {
@@ -700,7 +715,7 @@
     "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
     "изгнать", "спрятаться", "подношение", "заклинание",
     "карта", "лист", "кости", "справка", "язык",
-    "счёт", "цели", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+    "счёт", "цели", "где", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
   ];
 
   function buildCmdBar() {
@@ -1126,6 +1141,13 @@
     if (alive) {
       combat.push(actionButton(t("attackBtn"), "F", "attack", { variant: "danger", title: t("attackHint") }));
       combat.push(actionButton(t("parryBtn"), "D", "parry", { variant: "guard", title: t("parryHint") }));
+      if ((st.light || 0) >= 4) {
+        combat.push(actionButton(t("torchBtn"), null, "throwTorch", { title: t("torchHint") }));
+      }
+      combat.push(actionButton(t("examineBtn"), null, "examine", { title: t("examineHint") }));
+      if (H.roomExits(c.location).length) {
+        combat.push(actionButton(t("fleeBtn"), null, "flee", { title: t("fleeHint") }));
+      }
     }
     if (abilities.indexOf("turnUndead") !== -1) {
       var undeadHere = alive && H.monsterHere() && H.monsterHere().undead && !H.monsterHere().boss;
@@ -1141,6 +1163,10 @@
     }
     var combatGroup = group(t("combatGroup"), combat);
     if (combatGroup) groups.appendChild(combatGroup);
+
+    if (c.location === "village") {
+      groups.appendChild(group(t("shopBtn"), [actionButton(t("shopBtn"), null, "shop")]));
+    }
 
     var travel = [];
     if (r.items && r.items.length && st.loot.indexOf(c.location) === -1) {
@@ -1401,8 +1427,24 @@
     if (!won && st.deathCause) {
       var cause = st.deathCause;
       var roomName = cause.room && D.ROOMS[cause.room] ? pick(D.ROOMS[cause.room].name) : "?";
-      inner.appendChild(el("p", "final__cause",
-        cause.name ? fmt(t("deathBy"), cause.name, roomName) : t("deathUnknown")));
+      var causeText = cause.dawn ? t("dawnDeath")
+        : cause.name ? fmt(t("deathBy"), cause.name, roomName)
+        : t("deathUnknown");
+      inner.appendChild(el("p", "final__cause", causeText));
+      var epitaph = cause.dawn ? t("epitaphDawn")
+        : cause.name ? fmt(t("epitaphMonster"), cause.name)
+        : null;
+      if (epitaph) inner.appendChild(el("p", "final__epitaph", epitaph));
+    }
+
+    var score = (c.gold || 0) + (c.seals || 0) * 50 + (c.kills || 0) * 10;
+    var best = 0;
+    try { best = Number(localStorage.getItem("ashen-best") || 0) || 0; } catch (e) { best = 0; }
+    if (score > best) {
+      try { localStorage.setItem("ashen-best", String(score)); } catch (e) { /* ignore */ }
+      inner.appendChild(el("p", "final__best", t("newRecord") + " " + score));
+    } else if (best) {
+      inner.appendChild(el("p", "final__best", fmt(t("bestLine"), best)));
     }
 
     var stats = el("div", "final__stats");
@@ -1600,6 +1642,11 @@
     var ashEl = el("span", "statusbar__ash", "\u263e " + (st.ash || 0));
     ashEl.title = t("ashLabel");
     pieces.push(ashEl);
+    if (st.deadline) {
+      var leftEl = el("span", "statusbar__dawn", "\u263c " + fmt(t("dawnLeft"), Math.max(0, st.deadline - c.turn)));
+      leftEl.title = t("dawnLeft");
+      pieces.push(leftEl);
+    }
     var turnEl = el("span", null, "\u00b7 " + c.turn);
     turnEl.title = t("turn");
     pieces.push(turnEl);
@@ -1935,6 +1982,28 @@
       }
     }, 160);
   });
+
+  var touchX = 0, touchY = 0, touchOn = false;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { touchOn = false; return; }
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "BUTTON" || tag === "A") { touchOn = false; return; }
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+    touchOn = true;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!touchOn) return;
+    touchOn = false;
+    var st = E.getState();
+    if (!st || st.phase !== "play" || !nodes.modal.hidden) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    var dx = t.clientX - touchX;
+    var dy = t.clientY - touchY;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    E.act("move", dx > 0 ? "north" : "south");
+  }, { passive: true });
 
   applyTheme();
   applyScan();
