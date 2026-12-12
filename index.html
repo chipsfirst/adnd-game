@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Пепельный монастырь — текстовая игра</title>
-<meta name="description" content="Пепельный монастырь: текстовый квест на основе OSE SRD. Семь классов, бестиарий, броски d20. Работает офлайн.">
+<title>Дом под Багровой Луной — текстовая игра</title>
+<meta name="description" content="Дом под Багровой Луной: текстовый квест на основе OSE SRD. Семь классов, бестиарий, броски d20. Работает офлайн.">
 <meta name="theme-color" content="#0a0e14">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e14'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23e6bd7d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e39a8c'/%3E%3C/svg%3E">
 <style>
-/* Пепельный монастырь — оформление.
+/* Дом под Багровой Луной — оформление.
    Один набор токенов, три колонки на десктопе, один поток на телефоне. */
 
 :root {
@@ -536,14 +536,24 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
 .room__text { display: grid; gap: 10px; }
 
 .room__desc {
-  margin: 0;
+  margin: 8px 0 0;
   font-family: var(--serif);
-  font-size: 1.01rem;
-  line-height: 1.74;
+  font-size: 0.97rem;
+  line-height: 1.6;
   color: var(--ink-2);
-  text-align: justify;
+  text-align: left;
   text-align-last: left;
   overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.room__desc.is-open {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
 
 /* --- Противник -------------------------------------------------------- */
@@ -4200,6 +4210,335 @@ html[data-theme="parchment"] .btn--primary:disabled {
   color: #7a7261;
 }
 
+/* ======================================================================
+   Новая раскладка: слева комната и команды, в центре карта и журнал.
+   ====================================================================== */
+
+@media (min-width: 1321px) {
+  .board { grid-template-columns: 400px minmax(0, 1fr) 330px; }
+
+  .col--story {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  #storyBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #storyBody > .panel--story {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .col--story #actions { flex: 0 0 auto; }
+
+  .col--center {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  #center #map {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #center #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: clamp(180px, 26vh, 280px);
+  }
+  #center #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+/* Мобильные вкладки под новую структуру. */
+@media (max-width: 1320px) {
+  body[data-view="room"] #story { display: flex; overflow-y: auto; }
+  body[data-view="room"] #story #actions { display: none; }
+  body[data-view="actions"] #story { display: flex; overflow-y: auto; }
+  body[data-view="actions"] #story #storyBody { display: none; }
+  body[data-view="map"] .col--center { display: flex; flex-direction: column; }
+  #center #journal { max-height: 38vh; }
+}
+
+/* Компактнее все панели. */
+.panel { padding: 12px 14px; }
+.panel--story { padding: 15px 16px; }
+.panel--map { padding: 10px 12px 8px; }
+.panel--actions { padding: 9px 11px; gap: 5px; }
+.panel--journal { padding: 9px 12px 6px; }
+.panel--sheet { padding: 12px 14px; }
+.panel__head { margin-bottom: 6px; }
+.room__name { font-size: 1.3rem; }
+.room__desc { font-size: 0.97rem; line-height: 1.6; }
+.journal__item { font-size: 0.85rem; line-height: 1.45; }
+.statgrid { gap: 6px; }
+.vitals { gap: 6px; }
+.abilitygrid { gap: 4px; }
+.act { min-height: 30px; }
+
+/* Мобильный журнал под картой — та же явная высота, чтобы не схлопывался. */
+@media (max-width: 1320px) {
+  #center #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    height: clamp(150px, 26vh, 240px);
+  }
+  #center #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+@media (max-width: 1320px) {
+  /* В режиме действий карта с журналом не нужны. */
+  body[data-view="actions"] .col--center { display: none; }
+  body[data-view="room"] .col--center { display: none; }
+}
+
+/* Легенда на белой панели: линия не должна перечёркивать текст. */
+.panel--map .legend {
+  padding-top: 7px;
+  border-top: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+/* На телефоне заголовок бренда переносится, а не обрезается. */
+@media (max-width: 760px) {
+  .brand__text { min-width: 0; }
+  .brand__title {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Светлая тема: подписи клавиш и кнопки должны читаться. */
+html[data-theme="parchment"] .act { color: #111111; }
+html[data-theme="parchment"] .act kbd {
+  color: #111111;
+  border-color: rgba(0, 0, 0, 0.45);
+  background: transparent;
+}
+html[data-theme="parchment"] .act--danger,
+html[data-theme="parchment"] .act--guard,
+html[data-theme="parchment"] .act--skill,
+html[data-theme="parchment"] .act--loot,
+html[data-theme="parchment"] .act--altar { color: #111111; }
+html[data-theme="parchment"] .act:hover:not(:disabled) {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .act:hover:not(:disabled) kbd { color: #ffffff; border-color: #ffffff; }
+html[data-theme="parchment"] .actgroup__title,
+html[data-theme="parchment"] .eyebrow,
+html[data-theme="parchment"] .panel__meta,
+html[data-theme="parchment"] .footer__key kbd { color: #444444; }
+html[data-theme="parchment"] .choice__btn { color: #111111; border-color: rgba(0, 0, 0, 0.45); }
+html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-color: #111111; color: #ffffff; }
+
+/* --- Журнал — главная лента слева, карта справа от него ---------------- */
+@media (min-width: 1321px) {
+  #storyBody { flex: 0 0 auto; }
+  #storyBody > .panel--story {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .col--story #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .col--story #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .panel--story .room__name { font-size: 1.14rem; }
+  .panel--story .foe { margin-top: 2px; }
+}
+
+@media (max-width: 1320px) {
+  #story #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #story #journal .panel--journal { flex: 1 1 auto; min-height: 0; }
+  body[data-view="room"] #story #journal { display: flex; }
+  body[data-view="actions"] #story #journal { display: none; }
+}
+
+/* --- Кости под листом персонажа --------------------------------------- */
+.panel--dice { padding: 10px 12px; }
+.panel--dice .dicetray { padding-top: 0; border-top: 0; }
+
+/* --- Выбор в журнале -------------------------------------------------- */
+.panel--journal .choice {
+  margin: 0 0 8px;
+  padding: 8px 0 10px;
+  border-top: 0;
+  border-bottom: 1px dashed var(--line);
+}
+.choice__key { color: var(--muted); font-family: var(--mono); }
+.choice__btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* --- Главная: компактнее ---------------------------------------------- */
+.lobby__about {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.lobby__intro,
+.lobby__introInner { min-height: 186px; }
+.lobby__lead { font-size: clamp(1.02rem, 1.6vw, 1.3rem); }
+.preset { padding: 6px 9px; gap: 8px; }
+.preset .avatar { width: 40px; height: 40px; }
+.preset__name { font-size: 0.92rem; }
+.preset__meta { font-size: 0.58rem; }
+.presetgrid { gap: 6px; }
+
+/* «Готовые герои» — свёрнутая вкладка на главной. */
+.panel--presets > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.panel--presets > summary::-webkit-details-marker { display: none; }
+.panel--presets > summary .panel__title { margin: 0; }
+.panel--presets > summary .panel__meta { margin-left: auto; }
+.panel--presets > summary .foldmark::after { content: "▸"; color: var(--muted); }
+.panel--presets[open] > summary .foldmark::after { content: "▾"; }
+.panel--presets > .hint { margin-top: 8px; }
+
+/* --- Очень компактная панель команд на десктопе ----------------------- */
+@media (min-width: 1321px) {
+  .panel--actions { padding: 7px 9px; gap: 4px; }
+  .actgroup__title { display: none; }
+  .actgroups { gap: 4px; }
+  .actions { gap: 4px; }
+  .act {
+    min-height: 26px;
+    padding: 3px 7px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+  .act kbd { font-size: 0.56rem; padding: 0 3px; }
+  .actiontop { gap: 4px; }
+  .compass { width: auto; gap: 4px; margin-left: auto; }
+  .compass__btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+  }
+  .compass__label { display: none; }
+  .compass__arrow { font-size: 0.86rem; }
+}
+
+/* Текущее сообщение журнала — мягкая метка, без рамки и фона. */
+.journal__item--latest {
+  color: var(--ink);
+  animation: entry-in .22s ease-out both;
+  font-size: inherit;
+  line-height: inherit;
+}
+.journal__item--latest::before {
+  color: var(--accent);
+  font-weight: 700;
+  left: -16px;
+}
+html[data-theme="parchment"] .journal__item--latest {
+  color: #111111;
+}
+
+/* --- Строка команд ---------------------------------------------------- */
+#cmdbar { flex: 0 0 auto; }
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+.cmd__prompt { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+.cmd__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  outline: none;
+}
+.cmd__input::placeholder { color: var(--faint); }
+.cmd__send {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.cmd__send:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme="parchment"] .cmd__send { color: #111111; border-color: rgba(0,0,0,.45); }
+html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #ffffff; }
+
+/* --- Фракции ---------------------------------------------------------- */
+.factions { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.factionrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.factionrow__name { color: var(--muted); font-size: 0.72rem; }
+.factionrow__pips { display: inline-flex; gap: 3px; }
+.factionpip {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+.factionpip--on { background: var(--ink); border-color: var(--ink); }
+
+/* Верхнее меню должно быть видно всегда. */
+.topbar { position: relative; z-index: 60; }
+.tools { position: relative; z-index: 2; flex-wrap: nowrap; }
+.statusbar { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tool--more { gap: 6px; padding: 0 12px; }
+@media (max-width: 1240px) {
+  .tool--more { padding: 0; width: 38px; }
+  .tool--more .tool__text { display: none; }
+}
+@media (max-width: 1080px) {
+  .statusbar { display: none; }
+}
+
 </style>
 </head>
 <body data-phase="menu">
@@ -4210,7 +4549,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     <div class="brand">
       <span class="brand__mark" aria-hidden="true"><span></span></span>
       <div class="brand__text">
-        <h1 class="brand__title" id="brand-title">Пепельный монастырь</h1>
+        <h1 class="brand__title" id="brand-title">Дом под Багровой Луной</h1>
         <p class="brand__sub" id="brand-sub">Хроники Терна</p>
       </div>
     </div>
@@ -4219,17 +4558,21 @@ html[data-theme="parchment"] .btn--primary:disabled {
   </header>
 
   <main class="board" id="main">
-    <section class="col col--story" id="story" aria-label="Комната и журнал"></section>
-    <section class="col col--center" id="center" aria-label="Карта и действия">
-      <div id="map"></div>
+    <section class="col col--story" id="story" aria-label="Комната, журнал и действия">
+      <div id="storyBody"></div>
+      <div id="journal"></div>
+      <div id="cmdbar" hidden></div>
       <div id="actions"></div>
+    </section>
+    <section class="col col--center" id="center" aria-label="Карта">
+      <div id="map"></div>
     </section>
     <aside class="col col--sheet" id="sheet" aria-label="Лист персонажа"></aside>
   </main>
 
   <footer class="footer" id="footer">
     <div class="footer__brand">
-      <strong id="footer-title">Пепельный монастырь</strong>
+      <strong id="footer-title">Дом под Багровой Луной</strong>
       <p id="footer-text"></p>
     </div>
     <div class="footer__col">
@@ -4737,10 +5080,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
       desc: { ru: "Взгляд обращает в камень; подходить нужно с закрытыми глазами.", en: "Its gaze turns flesh to stone; you must approach blind." }
     },
     lich: {
-      id: "lich", name: { ru: "Лич", en: "Lich" },
+      id: "lich", name: { ru: "Хозяин Дома", en: "Master of the House" },
       hd: "11", hp: 30, ac: 5, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
       undead: true, special: "paralysis", boss: true, spells: true,
-      desc: { ru: "Маг, который не согласился умирать, и пепел согласился с ним.", en: "A mage who refused to die, and the ash agreed with him." }
+      desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
     zombie: {
       id: "zombie", name: { ru: "Зомби", en: "Zombie" },
@@ -4779,7 +5122,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     cultist: {
       id: "cultist", name: { ru: "Сектант", en: "Cultist" },
       hd: "1", hp: 5, ac: 7, thac0: 19, attacks: ["1d6"], xp: 15, morale: 9,
-      desc: { ru: "Поёт гимн пеплу и верит, что тот отвечает. Иногда действительно отвечает.", en: "Sings a hymn to the ash and believes it answers. Sometimes it does." }
+      desc: { ru: "Поёт гимн луне и верит, что та отвечает. Иногда действительно отвечает.", en: "Sings a hymn to the moon and believes it answers. Sometimes it does." }
     },
     werewolf: {
       id: "werewolf", name: { ru: "Оборотень", en: "Werewolf" },
@@ -4824,9 +5167,9 @@ html[data-theme="parchment"] .btn--primary:disabled {
   ];
 
   var SEALS = {
-    bone: { ru: "Костяная печать", en: "Bone Seal" },
-    ash: { ru: "Пепельная печать", en: "Ash Seal" },
-    ember: { ru: "Угольная печать", en: "Ember Seal" }
+    bone: { ru: "Печать Кости", en: "Bone Seal" },
+    ash: { ru: "Печать Крови", en: "Blood Seal" },
+    ember: { ru: "Печать Стали", en: "Steel Seal" }
   };
 
   root.RULES = {
@@ -4862,20 +5205,20 @@ html[data-theme="parchment"] .btn--primary:disabled {
   var ROOMS = {
     village: {
       id: "village", x: 0, y: -2,
-      name: { ru: "Село Терн", en: "The Village of Thurn" },
+      name: { ru: "Деревня у моста", en: "Village by the Bridge" },
       desc: {
-        ru: "Дома стоят по склону, и над каждым висит пепел — ровным серым слоем, как снег, который не тает. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nУ околицы ждёт старуха с фонарём. Она не спрашивает, кто вы. «Ты пришёл за именем», — говорит она и кивает на дорогу вверх.",
-        en: "Houses climb the slope, each with a grey layer of ash on its roof — like snow that will not melt. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nAn old woman waits at the edge of the village with a lantern. She does not ask who you are. 'You came for a name,' she says, and nods up the road."
+        ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.",
+        en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back."
       },
       items: [{ type: "potion", n: 1 }],
       exits: { north: "road" }
     },
     chapel: {
       id: "chapel", x: -1, y: -1,
-      name: { ru: "Часовня трёх обетов", en: "Chapel of Three Vows" },
+      name: { ru: "Часовня обетов", en: "Chapel of Vows" },
       desc: {
-        ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — пепел, вверху — уголь. Так в Терне запомнили три обета, которыми монастырь держал гору.\n\nАлтарь не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
-        en: "The chapel is small, but its walls are painted in three tiers: bone below, ash in the middle, ember above. That is how Thurn remembered the three vows with which the monastery held the mountain.\n\nThe altar has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
+        ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — кровь, вверху — сталь. Так в Терне запомнили три обета, которыми Дом держал гору.\n\nСтол не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
+        en: "The chapel is small, but its walls are painted in three tiers: bone below, blood in the middle, steel above. That is how Thurn remembered the three vows with which the House held the mountain.\n\nThe table has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
       },
       altar: true,
       exits: { east: "road" }
@@ -4884,8 +5227,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
       id: "graveyard", x: 1, y: -1,
       name: { ru: "Погост", en: "The Graveyard" },
       desc: {
-        ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Кузнец и Певец.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
-        en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Smith and the Singer.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
+        ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Певец и Садовник.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
+        en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Singer and the Gardener.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
       },
       stash: [{ type: "amulet", n: 1 }],
       monster: "zombie",
@@ -4893,16 +5236,16 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     road: {
       id: "road", x: 0, y: -1,
-      name: { ru: "Дорога вверх", en: "The Road Up" },
+      name: { ru: "Аллея к Дому", en: "The House Drive" },
       desc: {
-        ru: "Дорога поднимается серпантином, и с каждым шагом пепла больше. Он не хрустит под сапогом — он дышит, медленно и ровно, как спящий.\n\nВпереди видны врата монастыря. Над ними нет ни птиц, ни облаков — только серая мгла, которая начинается сразу за стеной.",
-        en: "The road climbs in switchbacks, and with every step there is more ash. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe monastery gates are ahead. Above them there are no birds and no clouds — only grey haze that begins right behind the wall."
+        ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной.",
+        en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall."
       },
       exits: { south: "village", west: "chapel", east: "graveyard", north: "gate" }
     },
     gate: {
       id: "gate", x: 0, y: 0,
-      name: { ru: "Ржавые врата", en: "Rusted Gate" },
+      name: { ru: "Врата с пастью", en: "The Maw Gate" },
       desc: {
         ru: "Кованые створки проржавели насквозь, но всё ещё держат туман. За спиной — сырой свет дня, впереди — двор, заросший чёрной травой. На камне выбито: «Кто войдёт — не выйдет тем же».",
         en: "The iron gates have rusted through, yet they still hold back the fog. Daylight glimmers behind you; ahead lies a courtyard choked with black grass. A carving reads: 'Who enters shall not leave the same.'"
@@ -4911,21 +5254,21 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     courtyard: {
       id: "courtyard", x: 0, y: 1,
-      name: { ru: "Заросший двор", en: "Overgrown Courtyard" },
+      name: { ru: "Парадный двор", en: "The Forecourt" },
       desc: {
-        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой безликого монаха; из его рта тонкой струйкой сыплется пепел. У фонтана кто-то копошится.",
-        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a faceless monk; ash trickles in a thin stream from his mouth. Something is moving beside it."
+        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится.",
+        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it."
       },
       monster: "kobold",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
-      exits: { south: "gate", north: "nave" }
+      exits: { south: "gate", north: "great hall" }
     },
     nave: {
-      id: "nave", x: 0, y: 2,
-      name: { ru: "Затопленный неф", en: "Flooded Nave" },
+      id: "great hall", x: 0, y: 2,
+      name: { ru: "Большой зал", en: "The Great Hall" },
       desc: {
-        ru: "Вода стоит по колено и пахнет железом. Своды теряются в темноте. Скамьи прогнили, а на алтаре лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
-        en: "Water stands knee-deep and smells of iron. The vaults dissolve into darkness. The pews have rotted, and a seashell rests on the altar: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
+        ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
+        en: "Water stands knee-deep and smells of iron. The ceiling dissolves into darkness. The chairs have rotted, and a seashell rests on the dais: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
       },
       monster: "goblin",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
@@ -4934,7 +5277,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     hall: {
       id: "hall", x: -1, y: 2,
-      name: { ru: "Трапезный зал", en: "Refectory" },
+      name: { ru: "Столовая", en: "The Dining Hall" },
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит.",
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
@@ -4942,25 +5285,25 @@ html[data-theme="parchment"] .btn--primary:disabled {
       monster: "rat",
       items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
       stash: [{ type: "potion", n: 2 }],
-      exits: { east: "nave", north: "crypt" }
+      exits: { east: "great hall", north: "crypt" }
     },
     armory: {
       id: "armory", x: 1, y: 2,
-      name: { ru: "Оружейная", en: "Armory" },
+      name: { ru: "Оружейная", en: "The Armoury" },
       desc: {
-        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом кузнеца: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
-        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing a smith's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
+        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
+        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
       },
       monster: "stirge",
       items: [{ type: "sword", n: 1 }],
-      exits: { west: "nave", north: "cell" }
+      exits: { west: "great hall", north: "cell" }
     },
     cell: {
       id: "cell", x: 1, y: 3,
-      name: { ru: "Келья", en: "Monk's Cell" },
+      name: { ru: "Комната прислуги", en: "Servants’ Room" },
       desc: {
-        ru: "Узкая келья: продавленная койка, перевёрнутое распятие, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
-        en: "A narrow cell: a sagging cot, an upside-down crucifix, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
+        ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
+        en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
       },
       monster: "skeleton",
       items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }],
@@ -4968,7 +5311,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     crypt: {
       id: "crypt", x: -1, y: 3,
-      name: { ru: "Крипта", en: "Crypt" },
+      name: { ru: "Фамильная крипта", en: "Family Crypt" },
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову. Над ней, в трещине, светится печать.",
         en: "Stone niches recede in rows into the dark. On the far slab sits a figure in armor of bone, slowly turning its head. Above it, in a crack, a seal glimmers."
@@ -4980,19 +5323,19 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     library: {
       id: "library", x: 0, y: 3,
-      name: { ru: "Библиотека", en: "Library" },
+      name: { ru: "Библиотека", en: "The Library" },
       desc: {
-        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На пюпитре уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
-        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on a lectern: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
+        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
+        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
       },
       monster: "orc",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
       stash: [{ type: "amulet", n: 1 }],
-      exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
+      exits: { south: "great hall", west: "crypt", east: "cell", north: "scriptorium" }
     },
     ossuary: {
       id: "ossuary", x: -1, y: 4,
-      name: { ru: "Оссуарий", en: "Ossuary" },
+      name: { ru: "Костехранилище", en: "The Ossuary" },
       desc: {
         ru: "Стены сложены из черепов, и пустые глазницы смотрят в одну точку — вверх. В центре зала парит фигура в лохмотьях, сжимая вторую печать.",
         en: "The walls are stacked from skulls, and every empty socket stares at one point: upward. At the center of the hall drifts a figure in rags, clutching the second seal."
@@ -5003,10 +5346,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     scriptorium: {
       id: "scriptorium", x: 0, y: 4,
-      name: { ru: "Скрипторий", en: "Scriptorium" },
+      name: { ru: "Кабинет", en: "The Study" },
       desc: {
-        ru: "Пюпитры стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
-        en: "Lecterns stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
+        ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
+        en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
       },
       monster: "hobgoblin",
       items: [{ type: "torch", n: 3 }, { type: "gold", n: 3 }],
@@ -5014,9 +5357,9 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     furnace: {
       id: "furnace", x: 1, y: 4,
-      name: { ru: "Печь", en: "Furnace" },
+      name: { ru: "Кухня", en: "The Kitchen" },
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и пепла. За ней, в огне, лежит третья печать.",
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, лежит третья печать.",
         en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Behind it, in the flame, lies the third seal."
       },
       monster: "ogre",
@@ -5024,10 +5367,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     choir: {
       id: "choir", x: 0, y: 5,
-      name: { ru: "Хор", en: "Choir" },
+      name: { ru: "Галерея портретов", en: "Portrait Gallery" },
       desc: {
-        ru: "Своды вздымаются вверх, как рёбра кита. На хорах стоят фигуры в капюшонах — не люди, а столбы пепла. Они поют без звука, и от этого ноют зубы. У ближней скамьи кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
-        en: "The vaults rise like a whale's ribs. Hooded figures stand in the choir — not people, but pillars of ash. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
+        ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы. У ближней банкетки кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
+        en: "The ceiling rises like a whale's ribs. Hooded figures stand along the walls — not people, but pillars of blood. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
       },
       monster: "wraith",
       seal: "ember",
@@ -5036,10 +5379,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     throne: {
       id: "throne", x: 0, y: 6,
-      name: { ru: "Тронный зал", en: "Throne Hall" },
+      name: { ru: "Тронный зал", en: "The Throne Hall" },
       desc: {
-        ru: "Пепел лежит по колено, и в нём угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — тлеющий уголь.",
-        en: "Ash lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a smouldering coal where his heart used to be."
+        ru: "Кровь стоит по колено, и в ней угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — пульсирующий сгусток.",
+        en: "Blood lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a pulsing clot where his heart used to be."
       },
       monster: "lich",
       sealsRequired: 3,
@@ -5048,7 +5391,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     vault: {
       id: "vault", x: 1, y: 5,
-      name: { ru: "Запечатанный тайник", en: "Sealed Vault" },
+      name: { ru: "Тайник", en: "The Sealed Vault" },
       desc: {
         ru: "Пыльная комната без окон. На постаменте — шкатулка с золотом, рядом два зелья и щит. В углу стоит статуя, слишком уж живая на вид — но она не двигается.",
         en: "A dusty windowless room. On a pedestal lies a strongbox of gold, two potions and a shield beside it. In the corner stands a statue that looks far too alive — but it does not move."
@@ -5059,7 +5402,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     tomb: {
       id: "tomb", x: -1, y: 5,
-      name: { ru: "Усыпальница", en: "Burial Hall" },
+      name: { ru: "Усыпальница", en: "The Burial Hall" },
       desc: {
         ru: "Саркофаги стоят вплотную, и на каждом вырезано одно и то же имя. В дальнем конце, в клубах пыли, стоит забинтованная фигура. Она не дышит, но ждёт.",
         en: "Sarcophagi stand shoulder to shoulder, each carved with the same name. At the far end, in a cloud of dust, stands a bandaged figure. It does not breathe, but it waits."
@@ -5070,10 +5413,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     pen: {
       id: "pen", x: 2, y: 3,
-      name: { ru: "Загон", en: "Beast Pen" },
+      name: { ru: "Псарня", en: "The Kennels" },
       desc: {
-        ru: "Загон для скота, разломанный изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
-        en: "A cattle pen broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
+        ru: "Псарня для скота, разломанная изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
+        en: "A kennel broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
       },
       monster: "owlbear",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 8 }],
@@ -5081,10 +5424,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     tower: {
       id: "tower", x: 2, y: 4,
-      name: { ru: "Колокольня", en: "Bell Tower" },
+      name: { ru: "Обсерватория", en: "The Observatory" },
       desc: {
         ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет.",
-        en: "The bell fell long ago and cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
+        en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
       },
       monster: "gargoyle",
       items: [{ type: "gold", n: 12 }],
@@ -5092,10 +5435,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     pit: {
       id: "pit", x: 1, y: 6,
-      name: { ru: "Нижний склеп", en: "Lower Crypt" },
+      name: { ru: "Тюремный подвал", en: "The Cells" },
       desc: {
-        ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.",
-        en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating."
+        ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.\n\nВ темноте у стены шевелятся цепи: кто-то сидел тут добровольно, судя по тому, как аккуратно сложены ключи.",
+        en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating.\n\nChains stir against the far wall: someone sat here willingly, judging by how neatly the keys were stacked."
       },
       monster: "troll",
       items: [{ type: "gold", n: 20 }],
@@ -5129,7 +5472,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     amulet: {
       id: "amulet", type: "amulet",
-      name: { ru: "Пепельный амулет", en: "Ashen Amulet" },
+      name: { ru: "Амулет Дома", en: "House Amulet" },
       save: 1,
       desc: { ru: "+1 ко всем спасброскам.", en: "+1 to all saving throws." }
     },
@@ -5146,7 +5489,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   var UI = {
     ru: {
-      title: "Пепельный монастырь",
+      title: "Дом под Багровой Луной",
       subtitle: "Хроники Терна",
       start: "Начать",
       continueGame: "Продолжить",
@@ -5159,7 +5502,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       roll: "Бросить 4d6",
       reroll: "Перебросить",
       rollHint: "4d6 без меньшего: получится от 3 до 18. Класс задаёт расу.",
-      begin: "Войти в монастырь",
+      begin: "Войти в Дом",
       beginHint: "Выберите класс, бросьте характеристики и войдите.",
       humanOnly: "только человек",
       levelLimit: "предел %d",
@@ -5168,17 +5511,17 @@ html[data-theme="parchment"] .btn--primary:disabled {
       hp: "HP", ac: "AC", thac0: "Атака (AC 0)", xp: "XP", level: "Ур.",
       attackLabel: "Атака (AC 0)", attackAC0: "Атака",
       atk: "Атака", gold: "Золото", potions: "Зелья", turn: "Ход", kills: "Убито",
-      lightLabel: "Свет", ashLabel: "Пепел",
+      lightLabel: "Свет", ashLabel: "Луна",
       mapFoe: "Враг", mapDark: "Темно", mapLoot: "Добыча", mapVow: "Обет", mapClear: "Тихо",
       lightHint: "Свет убывает с каждым ходом. Факелы в луте возвращают его.",
-      ashHint: "Пепел растёт с каждым ходом. Чем его больше, тем злее подземелье.",
+      ashHint: "Луна поднимается с каждым ходом. Чем она выше, тем злее Дом.",
       lightOut: "Последний факел гаснет. В темноте вы бьёте вслепую.",
       searchDark: "В темноте ничего не разобрать. Нужен свет.",
-      restRoused: "Отдых тянется, а пепел всё растёт.",
+      restRoused: "Отдых тянется, а луна всё выше.",
       foundTorch: "Факелы: +%d к свету.",
       vowPrompt: "В руке печать. Какой обет вы примете?",
       vowBone: "Кость · жизнь",
-      vowAsh: "Пепел · знание",
+      vowAsh: "Кровь · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
     stepOf: "Шаг %d из 3",
@@ -5187,11 +5530,55 @@ html[data-theme="parchment"] .btn--primary:disabled {
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
       ashOmens: [
-        "Пепел поднимается до щиколоток. Твари просыпаются.",
-        "Пепел по грудь. Воздух режет горло, а в темноте что-то идёт.",
-        "Пепел накрывает с головой. Монастырь уже дышит вам в затылок."
+        "Багровая луна встаёт над кровлей. Твари просыпаются.",
+        "Луна в зените. Свет густеет, а в темноте что-то идёт.",
+        "Полная луна. Дом уже дышит вам в затылок."
       ],
       winVows: "Печати в ваших руках помнят обеты: %s.",
+      rumors: [
+        "Говорят, печати не запирают его — они держат нас внутри.",
+        "Смотритель у ворот клянётся: кто вернёт имена, тот и выйдет.",
+        "Конюх божится, что в обсерватории спит то, что боится света.",
+        "Мальчишка видел, как кровь на стенах шла против ветра — значит, хозяин ещё дышит.",
+        "Лгут, будто Хозяина можно взять простой сталью."
+      ],
+      happenings: [
+        { text: "Тьма тянется к огню: пламя проседает.", light: -2 },
+        { text: "Стены сочатся тёплой кровью, дышать тяжелее.", ash: 2 },
+        { text: "На миг вы видите себя со стороны — и седину на висках.", hp: -1 },
+        { text: "Где-то поёт женский голос. Через миг он обрывается." }
+      ],
+      cmdPlaceholder: "команда: осмотреться, идти на север, атаковать…",
+      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти на север, атаковать, взять, обыскать.",
+      cmdNoChoice: "Сейчас выбирать нечего.",
+      cmdExits: "Выходы: %s.",
+      factionsTitle: "Фракции",
+      faction_court: "Двор",
+      faction_rebels: "Мятежники",
+      faction_hunters: "Охотники",
+      faction_servants: "Слуги",
+      factionNote_court: "Двор запомнит это.",
+      factionNote_rebels: "Мятежники это запомнят.",
+      factionNote_hunters: "Охотники это запомнят.",
+      factionNote_servants: "Слуги это запомнят.",
+      endings: {
+        throne: {
+          title: "Наследница на троне",
+          text: "Вы отдали Дом той, кто ждала этого дольше всех. Она держит слово: вас выпускают с золотом и с меткой на шее. Через год в Терне снова начнут пропадать имена — но это уже не ваша история."
+        },
+        burn: {
+          title: "Очищение",
+          text: "Вы открыли ставни и впустили рассвет. Дом горит до фундамента; охотники уходят первыми, не оглядываясь. Сокровища остаются в золе, и вы выходите с пустыми руками — насколько у вас вообще есть совесть."
+        },
+        freedom: {
+          title: "Свобода",
+          text: "Вы выломали замки и вывели слуг через ворота. Хозяин остаётся в пустом доме, и его сила уходит вместе с теми, кто его кормил. В Терне вас встречают как чужого — но живого."
+        },
+        keeper: {
+          title: "Новый Хозяин",
+          text: "Вы вырезали сердце и заняли трон. Дом принимает вас так же, как принимал его: без любви, но навсегда. К утру вы уже не помните, зачем пришли."
+        }
+      },
       saves: "Спасброски",
       saveNames: {
         ppd: "Смерть, яд",
@@ -5204,6 +5591,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       characterTitle: "Персонаж",
       journal: "Журнал",
       silence: "тишина",
+      roomDescOpen: "Нажмите, чтобы прочитать описание целиком.",
       mapTitle: "Карта",
       legendYou: "ты", legendEnemy: "враг", legendLoot: "добыча", legendExit: "выход",
       legendUnknown: "не разведано", legendLocked: "заперто", legendClear: "чисто",
@@ -5235,8 +5623,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
       youDie: "Вы падаете.",
       winTitle: "ПОБЕДА",
       loseTitle: "ВЫ ПАЛИ",
-      winText: "Уголь гаснет. Пепел оседает, и в тишине вы слышите своё имя — впервые за три ночи. Монастырь отпускает вас. Или вы отпускаете его.",
-      loseText: "Пепел ложится на плечи и запоминает ваше имя. Теперь его будут шептать в Терне — вместо вашего.",
+      winText: "Багровая луна садится. Дом затихает, и в тишине вы слышите своё имя — впервые за три ночи. Он отпускает вас. Или вы отпускаете его.",
+      loseText: "Багровый свет ложится на плечи и запоминает ваше имя. Теперь его будут шептать в Терне — вместо вашего.",
       restart: "Заново", menu: "В меню", help: "Помощь",
       save: "Сохранить", load: "Загрузить", saved: "Сохранено", loaded: "Загружено",
       noSave: "Сохранения нет.", corrupt: "Сохранение повреждено.",
@@ -5282,7 +5670,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       trapFound: "Ловушка обезврежена.",
       lockOpen: "Замок поддался.",
       lockFail: "Замок не поддался.",
-      noAltar: "Здесь нет алтаря.",
+      noAltar: "Здесь нечему подносить дары.",
       needGold: "Нужно %d золота.",
       offered: "Подношение принято: +1 к максимуму хитов.",
       noWay: "Туда пути нет.",
@@ -5303,7 +5691,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       spReward: "Печать: %s.",
       keyHints: "клавиши: h j k l / стрелки — идти · f — бой · d — защита · c — заклинание · g — поднять · x — обыскать · p — зелье · r — отдых",
       helpTitle: "Как играть",
-      helpBody: "<p>Слева — описание комнаты и журнал одной панелью, сверху — полоса команд, в центре — карта текущей комнаты с вашим токеном, справа — лист персонажа. Создание героя: класс (он же раса) и характеристики 4d6.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход растёт <b>пепел</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, пепел — защиту спасбросков, уголь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
+      helpBody: "<p>Слева — описание комнаты и журнал одной панелью, сверху — полоса команд, в центре — карта текущей комнаты с вашим токеном, справа — лист персонажа. Создание героя: класс (он же раса) и характеристики 4d6.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>Горячие клавиши понимают и латиницу, и кириллицу: <b>ф</b> или <b>f</b> — атака; раскладка не важна.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход поднимается <b>луна</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, кровь — защиту спасбросков, сталь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
       close: "Закрыть",
       bestiaryOpen: "Бестиарий",
       bestiaryTitle: "Бестиарий",
@@ -5322,7 +5710,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       noWeapon: "Нечем бить."
     },
     en: {
-      title: "The Ashen Monastery",
+      title: "House under the Crimson Moon",
       subtitle: "Chronicles of Thurn",
       start: "Begin",
       continueGame: "Continue",
@@ -5335,7 +5723,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       roll: "Roll 4d6",
       reroll: "Reroll",
       rollHint: "4d6 drop lowest: 3 to 18. Class sets the race.",
-      begin: "Enter the monastery",
+      begin: "Enter the House",
       beginHint: "Pick a class, roll abilities, then enter.",
       humanOnly: "human only",
       levelLimit: "limit %d",
@@ -5344,17 +5732,17 @@ html[data-theme="parchment"] .btn--primary:disabled {
       hp: "HP", ac: "AC", thac0: "Attack (AC 0)", xp: "XP", level: "Lv.",
       attackLabel: "Attack (AC 0)", attackAC0: "Attack",
       atk: "Attack", gold: "Gold", potions: "Potions", turn: "Turn", kills: "Slain",
-      lightLabel: "Light", ashLabel: "Ash",
+      lightLabel: "Light", ashLabel: "Moon",
       mapFoe: "Enemy", mapDark: "Dark", mapLoot: "Loot", mapVow: "Vow", mapClear: "Clear",
       lightHint: "Light burns down every turn. Torches in loot restore it.",
-      ashHint: "Ash rises every turn. The thicker it grows, the crueller the dungeon.",
+      ashHint: "The moon rises every turn. The higher it climbs, the crueller the House.",
       lightOut: "The last torch dies. In the dark you swing blind.",
       searchDark: "Nothing can be made out in the dark. You need light.",
-      restRoused: "The rest drags on, and the ash keeps rising.",
+      restRoused: "The rest drags on, and the moon keeps rising.",
       foundTorch: "Torches: +%d light.",
       vowPrompt: "A seal is in your hand. Which vow will you take?",
       vowBone: "Bone · life",
-      vowAsh: "Ash · knowledge",
+      vowAsh: "Blood · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
     stepOf: "Step %d of 3",
@@ -5363,11 +5751,55 @@ html[data-theme="parchment"] .btn--primary:disabled {
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
       ashOmens: [
-        "Ash reaches your ankles. The beasts are waking.",
-        "Ash to your chest. The air cuts your throat, and something walks in the dark.",
-        "Ash closes overhead. The monastery already breathes down your neck."
+        "The crimson moon rises over the roof. The beasts are waking.",
+        "The moon stands overhead. The light thickens, and something walks in the dark.",
+        "The moon is full. The House already breathes down your neck."
       ],
       winVows: "The seals in your hands remember your vows: %s.",
+      rumors: [
+        "They say the seals do not lock him in — they keep us inside.",
+        "The gatekeeper swears: whoever brings the names back will walk out.",
+        "A groom insists something in the observatory fears the light.",
+        "A boy saw blood on the walls drift against the wind — the master still breathes.",
+        "A lie: that the master can be taken with plain steel."
+      ],
+      happenings: [
+        { text: "Darkness reaches for the fire: the flame sinks.", light: -2 },
+        { text: "The walls seep warm blood; breathing is harder.", ash: 2 },
+        { text: "For a moment you see yourself from outside — and the grey at your temples.", hp: -1 },
+        { text: "Somewhere a woman is singing. A moment later it stops." }
+      ],
+      cmdPlaceholder: "command: look, go north, attack…",
+      cmdUnknown: "I don't understand. Try: look, go north, attack, take, search.",
+      cmdNoChoice: "There is nothing to choose right now.",
+      cmdExits: "Exits: %s.",
+      factionsTitle: "Factions",
+      faction_court: "The Court",
+      faction_rebels: "The Rebels",
+      faction_hunters: "The Hunters",
+      faction_servants: "The Servants",
+      factionNote_court: "The Court will remember this.",
+      factionNote_rebels: "The Rebels will remember this.",
+      factionNote_hunters: "The Hunters will remember this.",
+      factionNote_servants: "The Servants will remember this.",
+      endings: {
+        throne: {
+          title: "The Heir upon the Throne",
+          text: "You gave the House to the one who waited longest for it. She keeps her word: you leave with gold and a mark on your neck. In a year, names will start to vanish in Thurn again — but that is no longer your story."
+        },
+        burn: {
+          title: "Cleansing",
+          text: "You opened the shutters and let the dawn in. The House burns to its foundation; the hunters leave first, without looking back. The treasure stays in the embers, and you walk out empty-handed — as far as your conscience goes."
+        },
+        freedom: {
+          title: "Freedom",
+          text: "You broke the locks and led the servants out through the gate. The Master remains in an empty house, and his power leaves with those who fed him. In Thurn they greet you as a stranger — but a living one."
+        },
+        keeper: {
+          title: "The New Master",
+          text: "You cut out the heart and took the throne. The House accepts you as it accepted him: without love, but forever. By morning you no longer remember why you came."
+        }
+      },
       saves: "Saving throws",
       saveNames: {
         ppd: "Death, poison",
@@ -5380,6 +5812,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       characterTitle: "Character",
       journal: "Journal",
       silence: "silence",
+      roomDescOpen: "Click to read the full description.",
       mapTitle: "Map",
       legendYou: "you", legendEnemy: "enemy", legendLoot: "loot", legendExit: "exit",
       legendUnknown: "unexplored", legendLocked: "locked", legendClear: "clear",
@@ -5411,7 +5844,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       youDie: "You fall.",
       winTitle: "VICTORY",
       loseTitle: "YOU HAVE FALLEN",
-      winText: "The coal goes dark. The ash settles, and in the silence you hear your own name — for the first time in three nights. The monastery lets you go. Or you let it go.",
+      winText: "The crimson moon sets. The House falls still, and in the silence you hear your own name — for the first time in three nights. It lets you go. Or you let it go.",
       loseText: "Ash settles on your shoulders and remembers your name. Now they will whisper it in Thurn — instead of yours.",
       restart: "Restart", menu: "Menu", help: "Help",
       save: "Save", load: "Load", saved: "Saved", loaded: "Loaded",
@@ -5478,7 +5911,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       spReward: "Seal: %s.",
       keyHints: "keys: h j k l / arrows — move · f — fight · d — parry · c — spell · g — take · x — search · p — potion · r — rest",
       helpTitle: "How to play",
-      helpBody: "<p>The left panel holds the room text and the journal together, the command strip runs along the top, the centre shows the map of the current room with your token, and the right panel is the character sheet. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>ash</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, ash wards your saves, ember sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
+      helpBody: "<p>The left panel holds the room text and the journal together, the command strip runs along the top, the centre shows the map of the current room with your token, and the right panel is the character sheet. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>Hotkeys work in either layout — Latin or Cyrillic: <b>ф</b> or <b>f</b> attacks alike.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>moon</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, blood wards your saves, steel sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
       close: "Close",
       bestiaryOpen: "Bestiary",
       bestiaryTitle: "Bestiary",
@@ -5523,8 +5956,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     pendingNote: "Дождитесь броска — остальные действия недоступны.",
     manualRoll: "%s: вы ввели %d.",
     actPrologue: "Пролог · Терн",
-    actMonastery: "Монастырь",
-    actDepths: "Глубины",
+    actMonastery: "Дом",
+    actDepths: "Подземелья",
     presetsHint: "Готовый герой — один клик. Или соберите своего справа.",
     customTitle: "Свой герой",
     classAbout: "О классе",
@@ -5540,14 +5973,15 @@ html[data-theme="parchment"] .btn--primary:disabled {
     footerKeys: [["h j k l / ←↑↓→", "идти"], ["f", "атаковать"], ["d", "защита"], ["c", "заклинание"], ["p", "зелье"], ["g", "поднять"], ["x", "обыскать"], ["r", "отдых"], ["u", "изгнать нежить"], ["b", "скрыться"], ["t", "язык"], ["?", "справка"]],
     petrifying: "Камень ползёт по коже — ещё один провал, и вы окаменеете.",
     introLine: "Вы — %s, %s. Вы пришли в Терн с туманом и не помните, кто вас позвал.",
-    introLine2: "Пепел идёт третью ночь. Он поднимается из-под монастыря, и вместе с ним — тишина: в селе перестали называть имена.",
+    introLine2: "Багровая луна идёт третью ночь. Она встаёт над Домом, и вместе с ней — тишина: в селе перестали называть имена.",
     enterLine: "Вы входите: %s.",
     blocksLine: "%s преграждает путь!",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
     tooStrong: "Слишком сильное существо для этого заклинания.",
     layHeal: "Возложение рук: +%d HP.",
-    lead: "Три ночи пепла. Три печати. Монастырь ждёт того, кто вернёт имена.",
+    lead: "Три ночи багровой луны. Три печати. Дом ждёт того, кто вернёт имена.",
+    aboutGame: "Короткая текстовая ролевая игра по правилам Old-School Essentials. Один герой входит в Дом под Багровой Луной, чтобы вернуть три печати: сражайтесь, обыскивайте залы, выбирайте сторону — и следите за светом и луной, которые идут вместе с вами.",
     altarLine10: "Подношение: 10 золота даёт +1 к максимуму хитов.",
     secret: "тайный ход",
     locked: "заперто",
@@ -5586,8 +6020,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     pendingNote: "Resolve the roll first — other actions are locked.",
     manualRoll: "%s: you entered %d.",
     actPrologue: "Prologue · Thurn",
-    actMonastery: "The monastery",
-    actDepths: "The depths",
+    actMonastery: "The House",
+    actDepths: "The cellars",
     presetsHint: "A ready hero is one click. Or build your own on the right.",
     customTitle: "Your own hero",
     classAbout: "About the class",
@@ -5603,14 +6037,15 @@ html[data-theme="parchment"] .btn--primary:disabled {
     footerKeys: [["h j k l / ←↑↓→", "move"], ["f", "attack"], ["d", "parry"], ["c", "spell"], ["p", "potion"], ["g", "take"], ["x", "search"], ["r", "rest"], ["u", "turn undead"], ["b", "hide"], ["t", "language"], ["?", "help"]],
     petrifying: "Stone creeps over your skin — one more failure and you are petrified.",
     introLine: "You are %s, %s. You came to Thurn with the mist and do not remember who called you.",
-    introLine2: "The ash has been falling for three nights. It rises from beneath the monastery, and silence rises with it: in the village they have stopped saying names.",
+    introLine2: "The crimson moon has hung for three nights. It rises over the House, and silence rises with it: in the village they have stopped saying names.",
     enterLine: "You enter: %s.",
     blocksLine: "%s blocks your way!",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
     tooStrong: "The creature is too powerful for this spell.",
     layHeal: "Lay on hands: +%d HP.",
-    lead: "Three nights of ash. Three seals. The monastery waits for the one who brings the names back.",
+    lead: "Three nights under the crimson moon. Three seals. The House waits for the one who brings the names back.",
+    aboutGame: "A short text role-playing game built on Old-School Essentials. One hero enters the House to bring back three seals: fight, search rooms, take vows — and watch the light and the rising moon that travel with you.",
     altarLine10: "An offering of 10 gold grants +1 to maximum hit points.",
     secret: "secret passage",
     locked: "locked",
@@ -5673,18 +6108,18 @@ html[data-theme="parchment"] .btn--primary:disabled {
     mobileSheet: "Лист",
 
     floorPrologue: "Пролог",
-    floorMonastery: "Монастырь",
-    floorDepths: "Глубины",
+    floorMonastery: "Дом",
+    floorDepths: "Подземелья",
     mapPlanLabel: "План",
     mapYou: "вы здесь",
     mapScaleShort: "10 футов",
     mapScale: "1 клетка ≈ 10 футов",
     mapStairsTitle: "Лестницы",
-    mapStairsHint: "Крипта → оссуарий, библиотека → скрипторий, келья → печь.",
+    mapStairsHint: "Крипта → оссуарий, библиотека → кабинет, комната → печь.",
     mapStairsDown: "вниз",
     mapStairsUp: "вверх",
     mapFullTitle: "План подземелья",
-    mapFullLead: "Разведанная часть монастыря. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
+    mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
     expandMap: "Развернуть карту",
     mapFloorLabel: "Ярус",
@@ -5741,8 +6176,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     mobileSheet: "Sheet",
 
     floorPrologue: "Prologue",
-    floorMonastery: "Monastery",
-    floorDepths: "Depths",
+    floorMonastery: "House",
+    floorDepths: "Cellars",
     mapPlanLabel: "Plan",
     mapYou: "you are here",
     mapScaleShort: "10 ft",
@@ -5752,7 +6187,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     mapStairsDown: "down",
     mapStairsUp: "up",
     mapFullTitle: "Dungeon map",
-    mapFullLead: "The explored part of the monastery. Gold marks your room, red an enemy, a coin marks loot.",
+    mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
     expandMap: "Open map",
     mapFloorLabel: "Level",
@@ -5777,25 +6212,25 @@ html[data-theme="parchment"] .btn--primary:disabled {
   var SCENES = {
     village: {
       glyph: "⌂",
-      omen: { ru: "Фонарь старухи гаснет, как только вы отходите.", en: "The old woman's lantern goes out the moment you step away." }
+      omen: { ru: "Фонарь на столбе гаснет, как только вы отходите.", en: "The lantern on the gatepost goes out the moment you step away." }
     },
     chapel: {
       choices: [
         {
           id: "coins",
           label: { ru: "Взять три монеты", en: "Take the three coins" },
-          outcome: { ru: "Монеты холодные. Алтарь не возражает — он вообще не отвечает.", en: "The coins are cold. The altar does not object — it does not answer at all." },
-          effect: { gold: 10 }
+          outcome: { ru: "Монеты холодные. Стол не возражает — он вообще не отвечает.", en: "The coins are cold. The table does not object — it does not answer at all." },
+          effect: { gold: 10, faction: "court" }
         },
         {
           id: "leave",
           label: { ru: "Оставить монеты как обет", en: "Leave the coins as a vow" },
           outcome: { ru: "Вы кладёте монеты обратно. Дышать становится легче.", en: "You put the coins back. Breathing comes easier." },
-          effect: { maxHp: 2, hp: 2 }
+          effect: { maxHp: 2, hp: 2, faction: "servants" }
         }
       ],
       glyph: "✟",
-      omen: { ru: "На алтаре три монеты — по одной за каждый обет.", en: "Three coins on the altar — one for each vow." }
+      omen: { ru: "На столе три монеты — по одной за каждый обет.", en: "Three coins on the table — one for each vow." }
     },
     graveyard: {
       choices: [
@@ -5803,13 +6238,13 @@ html[data-theme="parchment"] .btn--primary:disabled {
           id: "dig",
           label: { ru: "Раскопать свежую могилу", en: "Dig up the fresh grave" },
           outcome: { ru: "В яме — кошель и чьи-то ногти. Земля не хочет отпускать лопату.", en: "In the pit lie a purse and someone's fingernails. The earth does not want to let the spade go." },
-          effect: { gold: 14, hp: -3 }
+          effect: { gold: 14, hp: -3, faction: "hunters" }
         },
         {
           id: "pray",
           label: { ru: "Постоять над плитами", en: "Stand over the slabs" },
           outcome: { ru: "Вы стоите молча, пока не перестаёт звенеть в ушах.", en: "You stand in silence until the ringing in your ears stops." },
-          effect: { hp: 2 }
+          effect: { hp: 2, faction: "servants" }
         }
       ],
       glyph: "⚰",
@@ -5817,7 +6252,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     },
     road: {
       glyph: "↟",
-      omen: { ru: "Пепел дышит в такт вашим шагам.", en: "The ash breathes in time with your steps." }
+      omen: { ru: "Кровь дышит в такт вашим шагам.", en: "The blood breathes in time with your steps." }
     },
     gate: {
       glyph: "⛓",
@@ -5834,29 +6269,29 @@ html[data-theme="parchment"] .btn--primary:disabled {
           id: "grass",
           label: { ru: "Собрать чёрную траву", en: "Gather the black grass" },
           outcome: { ru: "Трава хрустит и липнет к пальцам. Пахнет лекарством.", en: "The grass crunches and sticks to your fingers. It smells of medicine." },
-          effect: { potions: 1 }
+          effect: { potions: 1, faction: "hunters" }
         },
         {
           id: "circle",
           label: { ru: "Обойти кольцо следов", en: "Walk the ring of tracks" },
           outcome: { ru: "Круг замыкается. Тот, кто ходил здесь, ходил до конца.", en: "The circle closes. Whoever walked here walked it to the end." },
-          effect: { hp: 2 }
+          effect: { hp: 2, faction: "rebels" }
         }
       ],
       glyph: "⚱",
       desc: {
-        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой безликого монаха; из его рта тонкой струйкой сыплется пепел.\n\nВ траве видны следы: кто-то ходил здесь кругами, пока не вытоптал кольцо. У края кольца лежит оброненное копьё — древко обглодано.",
-        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a faceless monk; ash trickles in a thin stream from his mouth.\n\nTracks are pressed into the grass: someone walked in circles until a ring was worn bare. A dropped spear lies at its edge, the shaft gnawed."
+        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь.\n\nВ траве видны следы: кто-то ходил здесь кругами, пока не вытоптал кольцо. У края кольца лежит оброненное копьё — древко обглодано.",
+        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth.\n\nTracks are pressed into the grass: someone walked in circles until a ring was worn bare. A dropped spear lies at its edge, the shaft gnawed."
       },
-      omen: { ru: "Из фонтана тянет холодным пеплом.", en: "Cold ash drifts from the fountain." },
-      after: { ru: "Двор затихает. Пепел всё сыплется из каменного рта.", en: "The courtyard falls quiet. Ash keeps trickling from the stone mouth." }
+      omen: { ru: "Из фонтана тянет холодной кровью.", en: "Cold blood drifts from the fountain." },
+      after: { ru: "Двор затихает. Кровь всё сочится из каменного рта.", en: "The courtyard falls quiet. Blood keeps trickling from the stone mouth." }
     },
 
     nave: {
       glyph: "✟",
       desc: {
-        ru: "Вода стоит по колено и пахнет железом. Своды теряются в темноте, и кажется, что неф длиннее, чем стены снаружи.\n\nСкамьи прогнили, на алтаре лежит морская раковина — здесь молились не только камню. Рядом каменная чаша для подношений, и золото в ней ещё имеет вес.",
-        en: "Water stands knee-deep and smells of iron. The vaults dissolve into darkness, and the nave feels longer than the walls outside.\n\nThe pews have rotted, and a seashell rests on the altar: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
+        ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте, и кажется, что зал длиннее, чем стены снаружи.\n\nСтулья прогнили, на возвышении лежит морская раковина — здесь молились не только камню. Рядом каменная чаша для подношений, и золото в ней ещё имеет вес.",
+        en: "Water stands knee-deep and smells of iron. The ceiling dissolves into darkness, and the great hall feels longer than the walls outside.\n\nThe chairs have rotted, and a seashell rests on the dais: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
       },
       omen: { ru: "В воде отражается не тот свод, что над головой.", en: "The water reflects a vault that is not above you." },
       after: { ru: "Вода успокаивается. Где-то капает — размеренно, как часы.", en: "The water settles. Somewhere it drips, steady as a clock." }
@@ -5875,8 +6310,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     armory: {
       glyph: "⚔",
       desc: {
-        ru: "Стойки пусты, крюки выгнуты — оружие снимали в спешке. В углу под паутиной лежит меч с клеймом кузнеца: клинок тусклый, но в нём ещё живёт злость.\n\nВ воздухе гудит, будто рядом пчелиный рой. Источник гула не виден, и это хуже всего.",
-        en: "The weapon racks are bare and the hooks bent — the arms were taken in a hurry. In the corner, under cobwebs, lies a sword bearing a smith's mark: its edge is dull, but an old anger still lives in the steel.\n\nSomething buzzes in the air like a distant swarm. The source is not visible, and that is the worst part."
+        ru: "Стойки пусты, крюки выгнуты — оружие снимали в спешке. В углу под паутиной лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость.\n\nВ воздухе гудит, будто рядом пчелиный рой. Источник гула не виден, и это хуже всего.",
+        en: "The weapon racks are bare and the hooks bent — the arms were taken in a hurry. In the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel.\n\nSomething buzzes in the air like a distant swarm. The source is not visible, and that is the worst part."
       },
       omen: { ru: "Под потолком что-то шевелится.", en: "Something stirs under the ceiling." },
       after: { ru: "Гул обрывается. Паутина качается без ветра.", en: "The buzzing stops. The cobwebs sway without wind." }
@@ -5885,11 +6320,11 @@ html[data-theme="parchment"] .btn--primary:disabled {
     cell: {
       glyph: "⛓",
       desc: {
-        ru: "Узкая келья: продавленная койка, перевёрнутое распятие, на гвозде — кольчуга, зашитая грубой нитью.\n\nКто-то готовился уходить: у двери сложены вещи, но пыль на них не тронута. Уйти он не успел.",
-        en: "A narrow cell: a sagging cot, an upside-down crucifix, and a chain shirt on a nail, mended with coarse thread.\n\nSomeone meant to leave: a bundle sits by the door, its dust undisturbed. They never made it out."
+        ru: "Узкая комната: продавленная койка, портрет хозяйки лицом к стене, на гвозде — кольчуга, зашитая грубой нитью.\n\nКто-то готовился уходить: у двери сложены вещи, но пыль на них не тронута. Уйти он не успел.",
+        en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread.\n\nSomeone meant to leave: a bundle sits by the door, its dust undisturbed. They never made it out."
       },
       omen: { ru: "Кольчуга ещё пахнет маслом.", en: "The chain shirt still smells of oil." },
-      after: { ru: "Кости оседают на пол. В келье тесно от тишины.", en: "The bones settle to the floor. The cell feels crowded with silence." }
+      after: { ru: "Кости оседают на пол. В комнате тесно от тишины.", en: "The bones settle to the floor. The cell feels crowded with silence." }
     },
 
     crypt: {
@@ -5898,13 +6333,13 @@ html[data-theme="parchment"] .btn--primary:disabled {
           id: "open",
           label: { ru: "Открыть саркофаг", en: "Open the sarcophagus" },
           outcome: { ru: "Крышка сдвигается легко. Внутри золото и проволока, натянутая от края.", en: "The lid slides easily. Inside lie gold and a wire stretched from the rim." },
-          effect: { gold: 18, hp: -4 }
+          effect: { gold: 18, hp: -4, faction: "court" }
         },
         {
           id: "leave",
           label: { ru: "Оставить усыпальницу в покое", en: "Leave the tomb alone" },
           outcome: { ru: "Вы отходите. Холод остаётся позади, но не исчезает.", en: "You step back. The cold stays behind — but it does not go away." },
-          effect: { hp: 2 }
+          effect: { hp: 2, faction: "servants" }
         }
       ],
       glyph: "✝",
@@ -5922,19 +6357,19 @@ html[data-theme="parchment"] .btn--primary:disabled {
           id: "candles",
           label: { ru: "Забрать свечи из шкафа", en: "Take the candles from the cabinet" },
           outcome: { ru: "Свечи сухие, фитили целые. В библиотеке стало светлее, чем было.", en: "The candles are dry and the wicks whole. The library is brighter than it was." },
-          effect: { light: 8 }
+          effect: { light: 8, faction: "rebels" }
         },
         {
           id: "shelves",
           label: { ru: "Обыскать полки", en: "Search the shelves" },
           outcome: { ru: "За корешками — тайник с монетами. Пыль оседает на плечи, как годы.", en: "Behind the spines is a cache of coins. Dust settles on your shoulders like years." },
-          effect: { gold: 10, ash: 2 }
+          effect: { gold: 10, ash: 2, faction: "court" }
         }
       ],
       glyph: "✎",
       desc: {
-        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На пюпитре уцелел дневник: «Печати не запирают его. Они держат нас внутри».\n\nЗа корешками что-то блестит. Пыль на полках лежит ровно — кроме одной, где её стёрли.",
-        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on a lectern: 'The seals do not lock him in. They keep us inside.'\n\nSomething glints behind the spines. The dust lies evenly on every shelf — except one, where it has been wiped away."
+        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри».\n\nЗа корешками что-то блестит. Пыль на полках лежит ровно — кроме одной, где её стёрли.",
+        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.'\n\nSomething glints behind the spines. The dust lies evenly on every shelf — except one, where it has been wiped away."
       },
       omen: { ru: "Бумага пахнет грибницей.", en: "The paper smells of mildew." },
       after: { ru: "Последняя страница дневника вырвана — давно.", en: "The diary's last page was torn out long ago." }
@@ -5956,28 +6391,28 @@ html[data-theme="parchment"] .btn--primary:disabled {
           id: "ink",
           label: { ru: "Забрать чернила и перья", en: "Take the ink and quills" },
           outcome: { ru: "Чернила ещё не высохли. Кто-то писал здесь совсем недавно.", en: "The ink has not dried. Someone wrote here very recently." },
-          effect: { gold: 6 }
+          effect: { gold: 6, faction: "rebels" }
         },
         {
           id: "burn",
           label: { ru: "Сжечь бумаги", en: "Burn the papers" },
-          outcome: { ru: "Огонь идёт по стопкам ровно, как по свечам. Пепел поднимается.", en: "The fire walks the stacks evenly, as if along candles. Ash rises." },
-          effect: { light: 6, ash: 4 }
+          outcome: { ru: "Огонь идёт по стопкам ровно, как по свечам. Дым поднимается.", en: "The fire walks the stacks evenly, as if along candles. Smoke rises." },
+          effect: { light: 6, ash: 4, faction: "hunters" }
         }
       ],
       glyph: "✒",
       desc: {
-        ru: "Пюпитры стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх — его не заметали.\n\nВ шкафу уцелела склянка с зельем. Рядом пустые чернильницы, все до одной.",
-        en: "Lecterns stand in rows like headstones. A brown trail crosses the floor toward the stairs above — no one tried to hide it.\n\nA vial of medicine survives in a cabinet. Beside it, every inkpot is empty."
+        ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх — его не заметали.\n\nВ шкафу уцелела склянка с зельем. Рядом пустые чернильницы, все до одной.",
+        en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above — no one tried to hide it.\n\nA vial of medicine survives in a cabinet. Beside it, every inkpot is empty."
       },
-      omen: { ru: "Чернила на пюпитрах ещё липкие.", en: "The ink on the lecterns is still sticky." },
+      omen: { ru: "Чернила на конторках ещё липкие.", en: "The ink on the desks is still sticky." },
       after: { ru: "След обрывается у лестницы. Дальше — темно.", en: "The trail ends at the stairs. Beyond is dark." }
     },
 
     furnace: {
       glyph: "♨",
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и пепла.\n\nЗа ней, в огне, лежит третья печать. Жар идёт волнами, и воздух над полом дрожит.",
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи.\n\nЗа ней, в огне, лежит третья печать. Жар идёт волнами, и воздух над полом дрожит.",
         en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises.\n\nBehind it, in the flame, lies the third seal. The heat comes in waves, and the air above the floor shivers."
       },
       omen: { ru: "Жар бьёт в лицо, хотя печь мертва.", en: "Heat strikes your face, though the furnace is dead." },
@@ -5987,8 +6422,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     choir: {
       glyph: "♪",
       desc: {
-        ru: "Своды вздымаются вверх, как рёбра кита. На хорах стоят фигуры в капюшонах — не люди, а столбы пепла. Они поют без звука, и от этого ноют зубы.\n\nВосточная стена отзывается пустотой, если постучать. У ближней скамьи кто-то обронил склянку.",
-        en: "The vaults rise like a whale's ribs. Hooded figures stand in the choir — not people, but pillars of ash. They sing without sound, and it makes your teeth ache.\n\nThe eastern wall sounds hollow when struck. Someone dropped a vial by the nearest bench."
+        ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы.\n\nВосточная стена отзывается пустотой, если постучать. У ближней скамьи кто-то обронил склянку.",
+        en: "The ceiling rises like a whale's ribs. Hooded figures stand along the walls — not people, but pillars of blood. They sing without sound, and it makes your teeth ache.\n\nThe eastern wall sounds hollow when struck. Someone dropped a vial by the nearest bench."
       },
       omen: { ru: "Пение без звука слышно зубами.", en: "You hear the soundless singing in your teeth." },
       after: { ru: "Пение обрывается, и в ушах звенит.", en: "The singing stops, and your ears ring." }
@@ -5997,11 +6432,11 @@ html[data-theme="parchment"] .btn--primary:disabled {
     throne: {
       glyph: "♛",
       desc: {
-        ru: "Пепел лежит по колено, и в нём угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать.\n\nКорона из чёрного стекла, вместо сердца — тлеющий уголь. Он поднимает голову, и пепел вокруг вздрагивает.",
-        en: "Ash lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die.\n\nA crown of black glass, a smouldering coal where his heart used to be. He lifts his head, and the ash around him shivers."
+        ru: "Кровь стоит по колено, и в ней угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать.\n\nКорона из чёрного стекла, вместо сердца — пульсирующий сгусток. Он поднимает голову, и кровь вокруг вздрагивает.",
+        en: "Blood stands knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die.\n\nA crown of black glass, a pulsing clot where his heart used to be. He lifts his head, and the blood around him shivers."
       },
-      omen: { ru: "Уголь в его груди разгорается ярче.", en: "The coal in his chest burns brighter." },
-      after: { ru: "Уголь гаснет. Монастырь выдыхает — впервые за века.", en: "The coal goes dark. The monastery exhales for the first time in centuries." }
+      omen: { ru: "Сгусток в его груди бьётся чаще.", en: "The clot in his chest beats faster." },
+      after: { ru: "Сгусток гаснет. Дом выдыхает — впервые за века.", en: "The clot goes dark. The House exhales for the first time in centuries." }
     },
 
     vault: {
@@ -6026,8 +6461,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     pen: {
       glyph: "❖",
       desc: {
-        ru: "Загон для скота, разломанный изнутри. Солома, кости, глубокие борозды в полу.\n\nВ темноте горят два глаза, и слышно дыхание размером с кузнечный мех.",
-        en: "A cattle pen broken from the inside. Straw, bones, deep grooves in the floor.\n\nTwo eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
+        ru: "Псарня, разломанная изнутри. Солома, кости, глубокие борозды в полу.\n\nВ темноте горят два глаза, и слышно дыхание размером с кузнечный мех.",
+        en: "A kennel broken from the inside. Straw, bones, deep grooves in the floor.\n\nTwo eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
       },
       omen: { ru: "Солома хрустит не под вашими ногами.", en: "The straw crunches under something that is not you." },
       after: { ru: "Дыхание стихает. Остаётся запах мокрой шерсти.", en: "The breathing stops. Only the smell of wet hide remains." }
@@ -6036,8 +6471,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     tower: {
       glyph: "♜",
       desc: {
-        ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни.\n\nВ нише сидит гаргулья. Нельзя понять, статуя это или нет — и от этого холодеют руки.",
-        en: "The bell fell long ago and cracked. The walls are scratched as if someone counted the days.\n\nA gargoyle sits in the niche. There is no telling whether it is a statue, and that is what makes your hands cold."
+        ru: "Телескоп давно упал и треснул. На стенах — царапины, будто кто-то считал дни.\n\nВ нише сидит гаргулья. Нельзя понять, статуя это или нет — и от этого холодеют руки.",
+        en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days.\n\nA gargoyle sits in the niche. There is no telling whether it is a statue, and that is what makes your hands cold."
       },
       omen: { ru: "Царапины на стене свежие.", en: "The scratches on the wall are fresh." },
       after: { ru: "Камень осыпается. В нише пусто, и это хуже.", en: "The stone crumbles away. The niche is empty, and that is worse." }
@@ -7024,7 +7459,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
 <script>
 /* Текст Open Game License 1.0a и уведомления OSE SRD.
    Правила и таблицы игры — Open Game Content; сюжет, тексты, карта, оформление
-   и название «Пепельный монастырь» — Product Identity. */
+   и название «Дом под Багровой Луной» — Product Identity. */
 (function (root) {
   "use strict";
 
@@ -7111,8 +7546,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
   root.LICENSES = {
     text: TEXT,
     notice: {
-      ru: "Игра использует правила и таблицы Old-School Essentials System Reference Document (© 2019 Gavin Norman) по Open Game License 1.0a. Правила и таблицы — Open Game Content. Сюжет, тексты комнат, карта, оформление, название «Пепельный монастырь» и портреты — Product Identity и не являются Open Game Content. Игра не связана с Necrotic Gnome и Wizards of the Coast.",
-      en: "This game uses rules and tables from the Old-School Essentials System Reference Document (© 2019 Gavin Norman) under the Open Game License 1.0a. Rules and tables are Open Game Content. The story, room texts, map, presentation, the title “Ashen Monastery” and the portraits are Product Identity and are not Open Game Content. The game is not affiliated with Necrotic Gnome or Wizards of the Coast."
+      ru: "Игра использует правила и таблицы Old-School Essentials System Reference Document (© 2019 Gavin Norman) по Open Game License 1.0a. Правила и таблицы — Open Game Content. Сюжет, тексты комнат, карта, оформление, название «Дом под Багровой Луной» и портреты — Product Identity и не являются Open Game Content. Игра не связана с Necrotic Gnome и Wizards of the Coast.",
+      en: "This game uses rules and tables from the Old-School Essentials System Reference Document (© 2019 Gavin Norman) under the Open Game License 1.0a. Rules and tables are Open Game Content. The story, room texts, map, presentation, the title “House under the Crimson Moon” and the portraits are Product Identity and are not Open Game Content. The game is not affiliated with Necrotic Gnome or Wizards of the Coast."
     }
   };
 })(window);
@@ -7419,6 +7854,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
+    var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
+    if (rumors.length) say(rumors[d(rumors.length) - 1]);
     notify();
     save(true);
     return true;
@@ -7441,6 +7878,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
       pending: null,
       pendingVow: null,
       chosen: {},
+      factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
+      ending: null,
       ash: 0,
       light: 12,
       peril: 0,
@@ -7652,7 +8091,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   var ASH_STEP = 10;
 
-  /* Пепел — часы подземелья. Каждый ход он растёт; на порогах — омен и беда. */
+  /* Луна — часы Дома. Каждый ход она поднимается; на порогах — омен и беда. */
   function addAsh(n) {
     state.ash = (state.ash || 0) + n;
     var step = Math.floor(state.ash / ASH_STEP);
@@ -7660,6 +8099,19 @@ html[data-theme="parchment"] .btn--primary:disabled {
       state.peril = Math.min(step, 5);
       var omens = (D.UI[state.lang] && D.UI[state.lang].ashOmens) || [];
       if (omens.length) say(pick(omens[Math.min(state.peril - 1, omens.length - 1)]));
+    }
+  }
+
+  function runHappening() {
+    var list = (D.UI[state.lang] && D.UI[state.lang].happenings) || [];
+    if (!list.length) return;
+    var ev = list[d(list.length) - 1];
+    say(ev.text);
+    if (ev.light) state.light = Math.max(0, (state.light || 0) + ev.light);
+    if (ev.ash) addAsh(ev.ash);
+    if (ev.hp) {
+      var hh = hero();
+      hh.hp = Math.max(1, hh.hp + ev.hp);
     }
   }
 
@@ -7675,6 +8127,26 @@ html[data-theme="parchment"] .btn--primary:disabled {
         say(t("lightOut"));
       }
     }
+    if (d(6) === 1) runHappening();
+  }
+
+  function addFaction(key, amount) {
+    if (!state.factions || typeof state.factions[key] !== "number") return;
+    state.factions[key] = Math.max(0, Math.min(6, state.factions[key] + (amount || 1)));
+    say(t("factionNote_" + key));
+  }
+
+  function endingKey() {
+    var f = state.factions || {};
+    var best = "keeper";
+    var bestVal = 2; /* нужен хотя бы 3, иначе — Хозяин */
+    ["hunters", "rebels", "servants"].forEach(function (k) {
+      if ((f[k] || 0) > bestVal) { bestVal = f[k]; best = k; }
+    });
+    if (best === "hunters") return "burn";
+    if (best === "rebels") return "throne";
+    if (best === "servants") return "freedom";
+    return "keeper";
   }
 
   function awardSeal() {
@@ -7703,6 +8175,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     if (r.boss) {
       state.over = "won";
       state.phase = "end";
+      state.ending = endingKey();
       var taken = ["bone", "ash", "ember"].filter(function (v) { return h.vows && h.vows[v]; });
       if (taken.length) {
         say(fmt(t("winVows"), taken.map(function (v) {
@@ -7929,7 +8402,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       h.paralysed = 0;
       h.effects = {};
       tick();
-      /* Отдых — это время: пепел растёт быстрее, и что-то может подняться. */
+      /* Отдых — это время: луна поднимается быстрее, и что-то может пробудиться. */
       addAsh(4);
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
       say(t("restDone"));
@@ -8016,6 +8489,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
       if (e.potions) h.potions += e.potions;
       if (e.ash) addAsh(e.ash);
+      if (e.faction) addFaction(e.faction, e.amount || 1);
       say(pick(ch.outcome));
       tick();
     },
@@ -8133,6 +8607,12 @@ html[data-theme="parchment"] .btn--primary:disabled {
     return out;
   }
 
+  function describeRoom(r) {
+    var parts = String(pick(r.desc)).split("\n\n");
+    /* Последний say оказывается сверху, поэтому первый абзац добавляем последним. */
+    for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -8140,7 +8620,6 @@ html[data-theme="parchment"] .btn--primary:disabled {
     h.effects = {};
     h.paralysed = 0;
     tick();
-    say(fmt(t("enterLine"), pick(room(id).name)));
     if (!state.visitedBefore) state.visitedBefore = {};
     if (!state.visitedBefore[id]) {
       state.visitedBefore[id] = true;
@@ -8148,10 +8627,11 @@ html[data-theme="parchment"] .btn--primary:disabled {
       if (omen) say(pick(omen));
       gainXp(25);
     }
+    say(fmt(t("enterLine"), pick(room(id).name)));
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
-      /* Чем гуще пепел, тем чаще твари застают врасплох. */
+      /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
   }
@@ -8224,6 +8704,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
       if (!s.chosen) s.chosen = {};
+      if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
+      if (typeof s.ending === "undefined") s.ending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -8315,6 +8797,18 @@ html[data-theme="parchment"] .btn--primary:disabled {
       state.pending = null;
       root.Engine.act(p.action, p.arg, { rolls: rolls });
     },
+    note: function (text) {
+      if (!state) return;
+      say(text);
+      notify();
+      save(true);
+    },
+    describe: function () {
+      if (!state || !state.hero) return;
+      describeRoom(currentRoom());
+      notify();
+      save(true);
+    },
     save: save,
     load: load,
     hasSave: hasSave,
@@ -8367,8 +8861,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
   var PRESETS = root.PRESETS || [];
 
   var nodes = {
-    story: document.getElementById("story"),
+    story: document.getElementById("storyBody"),
     map: document.getElementById("map"),
+    journal: document.getElementById("journal"),
+    cmd: document.getElementById("cmdbar"),
     actions: document.getElementById("actions"),
     sheet: document.getElementById("sheet"),
     tools: document.getElementById("tools"),
@@ -8599,7 +9095,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     var b = el("button", "preset" + (active ? " preset--on" : ""));
     b.type = "button";
     b.setAttribute("aria-pressed", active ? "true" : "false");
-    b.appendChild(avatar(preset.classId, "md"));
+    b.appendChild(avatar(preset.classId, "sm"));
 
     var body = el("span", "preset__body");
     body.appendChild(el("span", "preset__name", pick(preset.name)));
@@ -8646,6 +9142,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
     var inner = el("div", "lobby__introInner");
     inner.appendChild(el("p", "lobby__kicker", t("subtitle")));
     inner.appendChild(el("p", "lobby__lead", t("lead")));
+    inner.appendChild(el("p", "lobby__about", t("aboutGame")));
 
     var chips = el("div", "lobby__chips");
     [
@@ -8666,6 +9163,8 @@ html[data-theme="parchment"] .btn--primary:disabled {
     var left = el("div", "lobby__col");
     left.appendChild(intro);
     left.appendChild(enterBar());
+    var resume = resumeCard();
+    if (resume) left.appendChild(resume);
     left.appendChild(presetsPanel());
     grid.appendChild(left);
     grid.appendChild(createPanel());
@@ -8675,15 +9174,18 @@ html[data-theme="parchment"] .btn--primary:disabled {
   }
 
   function presetsPanel() {
-    var panel = el("section", "panel panel--presets");
-    var head = el("div", "panel__head");
-    head.appendChild(el("h2", "panel__title", t("presetsTitle")));
-    head.appendChild(el("span", "panel__meta", String(PRESETS.length)));
-    panel.appendChild(head);
-    panel.appendChild(el("p", "hint", t("presetsHint")));
+    var panel = el("details", "panel panel--presets");
+    panel.dataset.keep = "presets";
+    panel.open = keepOpen.presets === true;
 
-    var resume = resumeCard();
-    if (resume) panel.appendChild(resume);
+    var summary = el("summary", "panel__head");
+    summary.appendChild(el("span", "panel__title", t("presetsTitle")));
+    var preset = selectedPreset();
+    summary.appendChild(el("span", "panel__meta", preset ? pick(preset.name) : String(PRESETS.length)));
+    summary.appendChild(el("span", "foldmark", ""));
+    panel.appendChild(summary);
+
+    panel.appendChild(el("p", "hint", t("presetsHint")));
 
     var grid = el("div", "presetgrid");
     PRESETS.forEach(function (p) { grid.appendChild(presetCard(p)); });
@@ -8931,39 +9433,25 @@ html[data-theme="parchment"] .btn--primary:disabled {
     title.appendChild(el("span", null, pick(r.name)));
     room.appendChild(title);
 
-    var text = el("div", "room__text");
-    String(pick(r.desc)).split("\n\n").forEach(function (part) {
-      text.appendChild(el("p", "room__desc", hyphenate(part)));
-    });
-    room.appendChild(text);
+    var descText = pick(r.desc);
+    if (descText) {
+      var desc = el("p", "room__desc", descText);
+      desc.title = t("roomDescOpen");
+      desc.setAttribute("role", "button");
+      desc.setAttribute("tabindex", "0");
+      desc.addEventListener("click", function () {
+        desc.classList.toggle("is-open");
+      });
+      desc.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); desc.classList.toggle("is-open"); }
+      });
+      room.appendChild(desc);
+    }
 
     var foe = renderFoe(c);
     if (foe) room.appendChild(foe);
 
-    if (r.choices && r.choices.length && !foe) {
-      var st = E.getState();
-      var chosenId = (st.chosen || {})[r.id];
-      var box = el("section", "choice");
-      if (chosenId) {
-        var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
-        if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
-      } else {
-        box.appendChild(el("p", "choice__title", t("choicePrompt")));
-        var row = el("div", "choice__row");
-        r.choices.forEach(function (ch) {
-          var b = el("button", "choice__btn", pick(ch.label));
-          b.type = "button";
-          b.addEventListener("click", function () { E.act("choose", ch.id); });
-          row.appendChild(b);
-        });
-        box.appendChild(row);
-      }
-      room.appendChild(box);
-    }
-
     sec.appendChild(room);
-
-    sec.appendChild(renderJournal(true));
 
     return sec;
   }
@@ -9005,9 +9493,178 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   /* --- Журнал ----------------------------------------------------------- */
 
-  function renderJournal(inline) {
+  /* --- Командный ввод --------------------------------------------------- */
+
+  var CMD_VERBS = [
+    [/^(атак|бей|бить|удар|напад|fight|attack|hit)/, "attack"],
+    [/^(защ|парир|блок|defend|parry|block)/, "parry"],
+    [/^(зел|пить|выпи|drink|potion)/, "drink"],
+    [/^(взят|подня|подобр|забра|take|pick|loot|get)/, "pickup"],
+    [/^(обыск|искать|поиск|search)/, "search"],
+    [/^(отдых|отдохн|спать|ждать|rest|sleep|wait)/, "rest"],
+    [/^(изгн|turn)/, "turn"],
+    [/^(прят|скры|спрят|hide|sneak)/, "hide"],
+    [/^(возлож|лечи|lay)/, "lay"],
+    [/^(поднос|жертв|offer|sacrifice)/, "offering"],
+    [/^(закл|колд|cast|spell)/, "cast"]
+  ];
+
+  var CMD_DIRS = {
+    north: ["север", "сев", "с", "n", "north"],
+    south: ["юг", "ю", "s", "south"],
+    west: ["запад", "зап", "з", "w", "west"],
+    east: ["восток", "вос", "в", "e", "east"]
+  };
+
+  function runCommand(text) {
     var st = E.getState();
-    var section = el("section", "journal" + (inline ? " story__journal" : " panel panel--journal"));
+    if (!st || st.phase !== "play") return;
+    var norm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
+    if (!norm) return;
+    var tokens = norm.split(/\s+/).filter(Boolean);
+
+    /* Число — выбор в комнате. */
+    if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
+      var roomNow = H.currentRoom();
+      var idx = Number(tokens[0]);
+      if (roomNow.choices && roomNow.choices.length && !H.monsterAlive() &&
+          !(st.chosen && st.chosen[roomNow.id]) && idx >= 1 && idx <= roomNow.choices.length) {
+        E.act("choose", roomNow.choices[idx - 1].id);
+        return;
+      }
+      E.note(t("cmdNoChoice"));
+      return;
+    }
+
+    /* Осмотреться — повтор описания и выходы. */
+    if (/^(осмотр|огляд|смотр|осмотрись|оглянись|look|examine|see)/.test(tokens[0])) {
+      E.describe();
+      var exits = H.roomExits(st.hero.location).map(function (e) {
+        var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+        return d ? pick(d) : e.dir;
+      });
+      if (exits.length) E.note(fmt(t("cmdExits"), exits.join(", ")));
+      return;
+    }
+
+    /* Команды интерфейса. */
+    if (/^(карт|map)/.test(tokens[0])) { activeView = "map"; renderNow(); return; }
+    if (/^(лист|персонаж|sheet)/.test(tokens[0])) { activeView = "sheet"; renderNow(); return; }
+    if (/^(кост|dice)/.test(tokens[0])) {
+      var dice = document.querySelector(".dicetray");
+      if (dice) dice.open = !dice.open;
+      return;
+    }
+    if (/^(справк|помощ|help)/.test(tokens[0])) { showHelp(); return; }
+    if (/^(язык|language|lang)/.test(tokens[0])) { E.toggleLang(); return; }
+
+    /* Бросок. */
+    if (/^(брос|кинь|roll)/.test(tokens[0])) {
+      var m = norm.match(/(\d{1,3})/);
+      var sides = m ? Number(m[1]) : 20;
+      if (sides >= 2 && sides <= 100) { E.act("roll", sides); return; }
+    }
+
+    /* Направление. */
+    var dir = null;
+    var single = tokens.length === 1;
+    Object.keys(CMD_DIRS).forEach(function (key) {
+      if (dir) return;
+      CMD_DIRS[key].forEach(function (word) {
+        if (dir) return;
+        if (single && word.length === 1) { if (tokens[0] === word) dir = key; }
+        else if (tokens.indexOf(word) !== -1) dir = key;
+      });
+    });
+    if (dir) { E.act("move", dir); return; }
+
+    /* По названию комнаты. */
+    var roomExits = H.roomExits(st.hero.location);
+    for (var i = 0; i < roomExits.length; i++) {
+      var nm = pick(D.ROOMS[roomExits[i].to].name).toLowerCase().replace(/ё/g, "е");
+      if (nm && norm.indexOf(nm) !== -1) { E.act("move", roomExits[i].dir); return; }
+    }
+
+    /* Глаголы. */
+    for (var v = 0; v < CMD_VERBS.length; v++) {
+      if (CMD_VERBS[v][0].test(tokens[0])) {
+        var name = CMD_VERBS[v][1];
+        if (name === "cast") {
+          var left = H.spellSlotsLeft();
+          var known = H.spellsKnown();
+          for (var j = 0; j < known.length; j++) {
+            if ((left[known[j].level - 1] || 0) > 0) { E.act("cast", known[j].id); return; }
+          }
+          E.note(t("noSlots"));
+          return;
+        }
+        E.act(name);
+        return;
+      }
+    }
+
+    E.note(t("cmdUnknown"));
+  }
+
+  function buildCmdBar() {
+    if (!nodes.cmd) return;
+    var form = el("form", "cmd");
+    form.appendChild(el("span", "cmd__prompt", ">"));
+    var inp = el("input", "cmd__input");
+    inp.type = "text";
+    inp.autocomplete = "off";
+    inp.spellcheck = false;
+    inp.placeholder = t("cmdPlaceholder");
+    inp.setAttribute("aria-label", t("cmdPlaceholder"));
+    var btn = el("button", "cmd__send", "\u2192");
+    btn.type = "submit";
+    form.appendChild(inp);
+    form.appendChild(btn);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      runCommand(inp.value);
+      inp.value = "";
+      inp.focus();
+    });
+    nodes.cmd.replaceChildren(form);
+    nodes.cmd.__input = inp;
+  }
+
+  function renderChoice(st) {
+    var r = H.currentRoom();
+    if (!r.choices || !r.choices.length || H.monsterAlive()) return null;
+    var chosenId = (st.chosen || {})[r.id];
+    var box = el("section", "choice");
+    if (chosenId) {
+      var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
+      if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
+      return box;
+    }
+    box.appendChild(el("p", "choice__title", t("choicePrompt")));
+    var row = el("div", "choice__row");
+    r.choices.forEach(function (ch, i) {
+      var b = el("button", "choice__btn");
+      b.type = "button";
+      b.appendChild(el("span", "choice__key", "[" + (i + 1) + "]"));
+      b.appendChild(el("span", null, pick(ch.label)));
+      b.addEventListener("click", function () { E.act("choose", ch.id); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    return box;
+  }
+
+  function renderJournal() {
+    var st = E.getState();
+    var panel = el("section", "panel panel--journal");
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("journal")));
+    head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), st.hero.turn)));
+    panel.appendChild(head);
+
+    var choice = renderChoice(st);
+    if (choice) panel.appendChild(choice);
+
     var list = el("ol", "journal__list");
     list.setAttribute("aria-label", t("journal"));
     if (!st.log.length) {
@@ -9017,8 +9674,12 @@ html[data-theme="parchment"] .btn--primary:disabled {
         list.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
       });
     }
-    section.appendChild(list);
-    return section;
+    panel.appendChild(list);
+
+    nodes.journal.replaceChildren(panel);
+    nodes.journal.hidden = false;
+    var listEl = nodes.journal.querySelector(".journal__list");
+    if (listEl) listEl.scrollTop = 0;
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -9151,7 +9812,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
       b.appendChild(el("span", "compass__arrow", { north: "↑", east: "→", south: "↓", west: "←" }[dir.id]));
       var label = pick(dir);
       if (exit && exit.secret) label += " ✦";
-      b.appendChild(el("span", null, label));
+      b.appendChild(el("span", "compass__label", label));
 
       if (!exit) {
         b.disabled = true;
@@ -9387,8 +10048,6 @@ html[data-theme="parchment"] .btn--primary:disabled {
       panel.appendChild(altar);
     }
 
-    panel.appendChild(renderDiceTray(st));
-
     nodes.actions.replaceChildren(panel);
     nodes.actions.hidden = false;
   }
@@ -9446,6 +10105,21 @@ html[data-theme="parchment"] .btn--primary:disabled {
       vitals.appendChild(xpRow);
     }
     panel.appendChild(vitals);
+
+    var factions = el("section", "factions");
+    factions.appendChild(el("h4", "section-title", t("factionsTitle")));
+    ["court", "rebels", "hunters", "servants"].forEach(function (key) {
+      var v = (st.factions || {})[key] || 0;
+      var row = el("div", "factionrow");
+      row.appendChild(el("span", "factionrow__name", t("faction_" + key)));
+      var pips = el("span", "factionrow__pips");
+      for (var fi = 0; fi < 6; fi++) {
+        pips.appendChild(el("i", "factionpip" + (fi < v ? " factionpip--on" : "")));
+      }
+      row.appendChild(pips);
+      factions.appendChild(row);
+    });
+    panel.appendChild(factions);
 
     var grid = el("div", "statgrid");
     function stat(label, value, modifier, title) {
@@ -9531,7 +10205,9 @@ html[data-theme="parchment"] .btn--primary:disabled {
       panel.appendChild(foldSkills);
     }
 
-    nodes.sheet.replaceChildren(panel);
+    var dice = el("section", "panel panel--dice");
+    dice.appendChild(renderDiceTray(st));
+    nodes.sheet.replaceChildren(panel, dice);
     nodes.sheet.hidden = false;
     lastHp = c.hp;
   }
@@ -9580,8 +10256,13 @@ html[data-theme="parchment"] .btn--primary:disabled {
     hero.appendChild(id);
     inner.appendChild(hero);
 
-    inner.appendChild(el("h2", "final__banner", won ? t("winTitle") : t("loseTitle")));
-    inner.appendChild(el("p", "final__text", won ? t("winText") : t("loseText")));
+    var lang = st.lang || "ru";
+    var endings = D.UI[lang] && D.UI[lang].endings;
+    var ending = won && st.ending && endings ? endings[st.ending] : null;
+    inner.appendChild(el("h2", "final__banner",
+      won ? (ending ? ending.title : t("winTitle")) : t("loseTitle")));
+    inner.appendChild(el("p", "final__text",
+      won ? (ending ? ending.text : t("winText")) : t("loseText")));
 
     var stats = el("div", "final__stats");
     [
@@ -9592,6 +10273,9 @@ html[data-theme="parchment"] .btn--primary:disabled {
       ["XP", String(c.xp)]
     ].forEach(function (row) {
       stats.appendChild(el("span", "chip", row[0] + " " + row[1]));
+    });
+    Object.keys(st.factions || {}).forEach(function (key) {
+      if (st.factions[key]) stats.appendChild(el("span", "chip", t("faction_" + key) + " " + st.factions[key]));
     });
     inner.appendChild(stats);
 
@@ -9625,11 +10309,16 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   function moreMenu(st) {
     var wrap = el("div", "menu-wrap");
-    var btn = toolButton("⋯", function (event) {
+    var btn = el("button", "tool tool--more");
+    btn.type = "button";
+    btn.title = t("more");
+    btn.appendChild(el("span", null, "\u2630"));
+    btn.appendChild(el("span", "tool__text", t("menu")));
+    btn.addEventListener("click", function (event) {
       event.stopPropagation();
       wrap.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", wrap.classList.contains("is-open") ? "true" : "false");
-    }, { cls: "tool--icon", title: t("more") });
+    });
     btn.setAttribute("aria-haspopup", "true");
     btn.setAttribute("aria-expanded", "false");
     wrap.appendChild(btn);
@@ -9765,7 +10454,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
   /* --- Сборка страницы -------------------------------------------------- */
 
   function hideGame() {
-    [nodes.map, nodes.actions, nodes.sheet].forEach(function (n) {
+    [nodes.map, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
       n.hidden = true;
       clear(n);
     });
@@ -9773,10 +10462,11 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   function renderGame() {
     nodes.map.hidden = false;
+    nodes.journal.hidden = false;
     nodes.actions.hidden = false;
     nodes.sheet.hidden = false;
-    var room = renderRoom();
-    nodes.story.replaceChildren(room);
+    nodes.story.replaceChildren(renderRoom());
+    renderJournal();
     renderMap();
     renderActions();
     renderSheet();
@@ -9796,6 +10486,10 @@ html[data-theme="parchment"] .btn--primary:disabled {
     if (st.phase !== "play") activeView = "room";
     document.body.dataset.phase = st.phase;
     document.body.dataset.view = activeView;
+    if (nodes.cmd) {
+      nodes.cmd.hidden = st.phase !== "play";
+      if (nodes.cmd.__input) nodes.cmd.__input.placeholder = t("cmdPlaceholder");
+    }
 
     if (st.phase === "menu") {
       hideGame();
@@ -9918,13 +10612,16 @@ html[data-theme="parchment"] .btn--primary:disabled {
 
   /* --- Ввод ------------------------------------------------------------- */
 
+  /* Физические клавиши: работают и в латинской, и в русской раскладке. */
+  var KEYCODE = {
+    KeyK: ["move", "north"], KeyJ: ["move", "south"],
+    KeyH: ["move", "west"], KeyL: ["move", "east"],
+    KeyF: ["attack"], KeyD: ["parry"], KeyP: ["drink"], KeyG: ["pickup"],
+    KeyX: ["search"], KeyR: ["rest"], KeyU: ["turn"], KeyB: ["hide"]
+  };
   var KEYMAP = {
-    k: ["move", "north"], ArrowUp: ["move", "north"],
-    j: ["move", "south"], ArrowDown: ["move", "south"],
-    h: ["move", "west"], ArrowLeft: ["move", "west"],
-    l: ["move", "east"], ArrowRight: ["move", "east"],
-    f: ["attack"], d: ["parry"], p: ["drink"], g: ["pickup"],
-    x: ["search"], r: ["rest"], u: ["turn"], b: ["hide"]
+    ArrowUp: ["move", "north"], ArrowDown: ["move", "south"],
+    ArrowLeft: ["move", "west"], ArrowRight: ["move", "east"]
   };
 
   document.addEventListener("keydown", function (event) {
@@ -9942,13 +10639,13 @@ html[data-theme="parchment"] .btn--primary:disabled {
     if (!nodes.modal.hidden) return;
 
     if (event.key === "?") { showHelp(); return; }
-    if (event.key === "t") { E.toggleLang(); return; }
-    if (event.key === "i") {
+    if (event.code === "KeyT") { E.toggleLang(); return; }
+    if (event.code === "KeyI") {
       var dice = document.querySelector(".dicetray");
       if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
       return;
     }
-    if (event.key === "c" && st.phase === "play") {
+    if (event.code === "KeyC" && st.phase === "play") {
       var left = H.spellSlotsLeft();
       var known = H.spellsKnown();
       for (var i = 0; i < known.length; i++) {
@@ -9956,7 +10653,20 @@ html[data-theme="parchment"] .btn--primary:disabled {
       }
       return;
     }
-    var action = KEYMAP[event.key];
+    if (st.phase === "play" && !st.pending) {
+      var cr = H.currentRoom();
+      if (cr.choices && cr.choices.length && !H.monsterAlive() && !(st.chosen && st.chosen[cr.id])) {
+        var idx = /^[1-9]$/.test(event.key) ? Number(event.key)
+          : (event.code && /^Digit[1-9]$/.test(event.code) ? Number(event.code.slice(5)) : 0);
+        if (idx >= 1 && idx <= cr.choices.length) {
+          event.preventDefault();
+          E.act("choose", cr.choices[idx - 1].id);
+          return;
+        }
+      }
+    }
+
+    var action = KEYCODE[event.code] || KEYMAP[event.key];
     if (action && st.phase === "play") {
       event.preventDefault();
       E.act(action[0], action[1]);
@@ -10014,6 +10724,7 @@ html[data-theme="parchment"] .btn--primary:disabled {
   applyTheme();
   E.start();
   E.onChange(render);
+  buildCmdBar();
   renderNow();
 })(window);
 

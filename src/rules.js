@@ -475,10 +475,10 @@
       desc: { ru: "Взгляд обращает в камень; подходить нужно с закрытыми глазами.", en: "Its gaze turns flesh to stone; you must approach blind." }
     },
     lich: {
-      id: "lich", name: { ru: "Лич", en: "Lich" },
+      id: "lich", name: { ru: "Хозяин Дома", en: "Master of the House" },
       hd: "11", hp: 30, ac: 5, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
       undead: true, special: "paralysis", boss: true, spells: true,
-      desc: { ru: "Маг, который не согласился умирать, и пепел согласился с ним.", en: "A mage who refused to die, and the ash agreed with him." }
+      desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
     zombie: {
       id: "zombie", name: { ru: "Зомби", en: "Zombie" },
@@ -517,7 +517,7 @@
     cultist: {
       id: "cultist", name: { ru: "Сектант", en: "Cultist" },
       hd: "1", hp: 5, ac: 7, thac0: 19, attacks: ["1d6"], xp: 15, morale: 9,
-      desc: { ru: "Поёт гимн пеплу и верит, что тот отвечает. Иногда действительно отвечает.", en: "Sings a hymn to the ash and believes it answers. Sometimes it does." }
+      desc: { ru: "Поёт гимн луне и верит, что та отвечает. Иногда действительно отвечает.", en: "Sings a hymn to the moon and believes it answers. Sometimes it does." }
     },
     werewolf: {
       id: "werewolf", name: { ru: "Оборотень", en: "Werewolf" },
@@ -562,9 +562,9 @@
   ];
 
   var SEALS = {
-    bone: { ru: "Костяная печать", en: "Bone Seal" },
-    ash: { ru: "Пепельная печать", en: "Ash Seal" },
-    ember: { ru: "Угольная печать", en: "Ember Seal" }
+    bone: { ru: "Печать Кости", en: "Bone Seal" },
+    ash: { ru: "Печать Крови", en: "Blood Seal" },
+    ember: { ru: "Печать Стали", en: "Steel Seal" }
   };
 
   root.RULES = {

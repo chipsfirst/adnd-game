@@ -1,4 +1,4 @@
-/* Пепельный монастырь — оформление.
+/* Дом под Багровой Луной — оформление.
    Один набор токенов, три колонки на десктопе, один поток на телефоне. */
 
 :root {
@@ -525,14 +525,24 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
 .room__text { display: grid; gap: 10px; }
 
 .room__desc {
-  margin: 0;
+  margin: 8px 0 0;
   font-family: var(--serif);
-  font-size: 1.01rem;
-  line-height: 1.74;
+  font-size: 0.97rem;
+  line-height: 1.6;
   color: var(--ink-2);
-  text-align: justify;
+  text-align: left;
   text-align-last: left;
   overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.room__desc.is-open {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
 
 /* --- Противник -------------------------------------------------------- */
@@ -4187,4 +4197,333 @@ html[data-theme="parchment"] .btn--primary:disabled {
   background: #e2dccd;
   border-color: #c9c0ad;
   color: #7a7261;
+}
+
+/* ======================================================================
+   Новая раскладка: слева комната и команды, в центре карта и журнал.
+   ====================================================================== */
+
+@media (min-width: 1321px) {
+  .board { grid-template-columns: 400px minmax(0, 1fr) 330px; }
+
+  .col--story {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  #storyBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #storyBody > .panel--story {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .col--story #actions { flex: 0 0 auto; }
+
+  .col--center {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  #center #map {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #center #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: clamp(180px, 26vh, 280px);
+  }
+  #center #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+/* Мобильные вкладки под новую структуру. */
+@media (max-width: 1320px) {
+  body[data-view="room"] #story { display: flex; overflow-y: auto; }
+  body[data-view="room"] #story #actions { display: none; }
+  body[data-view="actions"] #story { display: flex; overflow-y: auto; }
+  body[data-view="actions"] #story #storyBody { display: none; }
+  body[data-view="map"] .col--center { display: flex; flex-direction: column; }
+  #center #journal { max-height: 38vh; }
+}
+
+/* Компактнее все панели. */
+.panel { padding: 12px 14px; }
+.panel--story { padding: 15px 16px; }
+.panel--map { padding: 10px 12px 8px; }
+.panel--actions { padding: 9px 11px; gap: 5px; }
+.panel--journal { padding: 9px 12px 6px; }
+.panel--sheet { padding: 12px 14px; }
+.panel__head { margin-bottom: 6px; }
+.room__name { font-size: 1.3rem; }
+.room__desc { font-size: 0.97rem; line-height: 1.6; }
+.journal__item { font-size: 0.85rem; line-height: 1.45; }
+.statgrid { gap: 6px; }
+.vitals { gap: 6px; }
+.abilitygrid { gap: 4px; }
+.act { min-height: 30px; }
+
+/* Мобильный журнал под картой — та же явная высота, чтобы не схлопывался. */
+@media (max-width: 1320px) {
+  #center #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    height: clamp(150px, 26vh, 240px);
+  }
+  #center #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+@media (max-width: 1320px) {
+  /* В режиме действий карта с журналом не нужны. */
+  body[data-view="actions"] .col--center { display: none; }
+  body[data-view="room"] .col--center { display: none; }
+}
+
+/* Легенда на белой панели: линия не должна перечёркивать текст. */
+.panel--map .legend {
+  padding-top: 7px;
+  border-top: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+/* На телефоне заголовок бренда переносится, а не обрезается. */
+@media (max-width: 760px) {
+  .brand__text { min-width: 0; }
+  .brand__title {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Светлая тема: подписи клавиш и кнопки должны читаться. */
+html[data-theme="parchment"] .act { color: #111111; }
+html[data-theme="parchment"] .act kbd {
+  color: #111111;
+  border-color: rgba(0, 0, 0, 0.45);
+  background: transparent;
+}
+html[data-theme="parchment"] .act--danger,
+html[data-theme="parchment"] .act--guard,
+html[data-theme="parchment"] .act--skill,
+html[data-theme="parchment"] .act--loot,
+html[data-theme="parchment"] .act--altar { color: #111111; }
+html[data-theme="parchment"] .act:hover:not(:disabled) {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .act:hover:not(:disabled) kbd { color: #ffffff; border-color: #ffffff; }
+html[data-theme="parchment"] .actgroup__title,
+html[data-theme="parchment"] .eyebrow,
+html[data-theme="parchment"] .panel__meta,
+html[data-theme="parchment"] .footer__key kbd { color: #444444; }
+html[data-theme="parchment"] .choice__btn { color: #111111; border-color: rgba(0, 0, 0, 0.45); }
+html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-color: #111111; color: #ffffff; }
+
+/* --- Журнал — главная лента слева, карта справа от него ---------------- */
+@media (min-width: 1321px) {
+  #storyBody { flex: 0 0 auto; }
+  #storyBody > .panel--story {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .col--story #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .col--story #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .panel--story .room__name { font-size: 1.14rem; }
+  .panel--story .foe { margin-top: 2px; }
+}
+
+@media (max-width: 1320px) {
+  #story #journal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #story #journal .panel--journal { flex: 1 1 auto; min-height: 0; }
+  body[data-view="room"] #story #journal { display: flex; }
+  body[data-view="actions"] #story #journal { display: none; }
+}
+
+/* --- Кости под листом персонажа --------------------------------------- */
+.panel--dice { padding: 10px 12px; }
+.panel--dice .dicetray { padding-top: 0; border-top: 0; }
+
+/* --- Выбор в журнале -------------------------------------------------- */
+.panel--journal .choice {
+  margin: 0 0 8px;
+  padding: 8px 0 10px;
+  border-top: 0;
+  border-bottom: 1px dashed var(--line);
+}
+.choice__key { color: var(--muted); font-family: var(--mono); }
+.choice__btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* --- Главная: компактнее ---------------------------------------------- */
+.lobby__about {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.lobby__intro,
+.lobby__introInner { min-height: 186px; }
+.lobby__lead { font-size: clamp(1.02rem, 1.6vw, 1.3rem); }
+.preset { padding: 6px 9px; gap: 8px; }
+.preset .avatar { width: 40px; height: 40px; }
+.preset__name { font-size: 0.92rem; }
+.preset__meta { font-size: 0.58rem; }
+.presetgrid { gap: 6px; }
+
+/* «Готовые герои» — свёрнутая вкладка на главной. */
+.panel--presets > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.panel--presets > summary::-webkit-details-marker { display: none; }
+.panel--presets > summary .panel__title { margin: 0; }
+.panel--presets > summary .panel__meta { margin-left: auto; }
+.panel--presets > summary .foldmark::after { content: "▸"; color: var(--muted); }
+.panel--presets[open] > summary .foldmark::after { content: "▾"; }
+.panel--presets > .hint { margin-top: 8px; }
+
+/* --- Очень компактная панель команд на десктопе ----------------------- */
+@media (min-width: 1321px) {
+  .panel--actions { padding: 7px 9px; gap: 4px; }
+  .actgroup__title { display: none; }
+  .actgroups { gap: 4px; }
+  .actions { gap: 4px; }
+  .act {
+    min-height: 26px;
+    padding: 3px 7px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+  .act kbd { font-size: 0.56rem; padding: 0 3px; }
+  .actiontop { gap: 4px; }
+  .compass { width: auto; gap: 4px; margin-left: auto; }
+  .compass__btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+  }
+  .compass__label { display: none; }
+  .compass__arrow { font-size: 0.86rem; }
+}
+
+/* Текущее сообщение журнала — мягкая метка, без рамки и фона. */
+.journal__item--latest {
+  color: var(--ink);
+  animation: entry-in .22s ease-out both;
+  font-size: inherit;
+  line-height: inherit;
+}
+.journal__item--latest::before {
+  color: var(--accent);
+  font-weight: 700;
+  left: -16px;
+}
+html[data-theme="parchment"] .journal__item--latest {
+  color: #111111;
+}
+
+/* --- Строка команд ---------------------------------------------------- */
+#cmdbar { flex: 0 0 auto; }
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+.cmd__prompt { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+.cmd__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  outline: none;
+}
+.cmd__input::placeholder { color: var(--faint); }
+.cmd__send {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.cmd__send:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme="parchment"] .cmd__send { color: #111111; border-color: rgba(0,0,0,.45); }
+html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #ffffff; }
+
+/* --- Фракции ---------------------------------------------------------- */
+.factions { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.factionrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.factionrow__name { color: var(--muted); font-size: 0.72rem; }
+.factionrow__pips { display: inline-flex; gap: 3px; }
+.factionpip {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+.factionpip--on { background: var(--ink); border-color: var(--ink); }
+
+/* Верхнее меню должно быть видно всегда. */
+.topbar { position: relative; z-index: 60; }
+.tools { position: relative; z-index: 2; flex-wrap: nowrap; }
+.statusbar { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tool--more { gap: 6px; padding: 0 12px; }
+@media (max-width: 1240px) {
+  .tool--more { padding: 0; width: 38px; }
+  .tool--more .tool__text { display: none; }
+}
+@media (max-width: 1080px) {
+  .statusbar { display: none; }
 }

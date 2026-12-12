@@ -5,20 +5,20 @@
   var ROOMS = {
     village: {
       id: "village", x: 0, y: -2,
-      name: { ru: "Село Терн", en: "The Village of Thurn" },
+      name: { ru: "Деревня у моста", en: "Village by the Bridge" },
       desc: {
-        ru: "Дома стоят по склону, и над каждым висит пепел — ровным серым слоем, как снег, который не тает. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nУ околицы ждёт старуха с фонарём. Она не спрашивает, кто вы. «Ты пришёл за именем», — говорит она и кивает на дорогу вверх.",
-        en: "Houses climb the slope, each with a grey layer of ash on its roof — like snow that will not melt. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nAn old woman waits at the edge of the village with a lantern. She does not ask who you are. 'You came for a name,' she says, and nods up the road."
+        ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.",
+        en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back."
       },
       items: [{ type: "potion", n: 1 }],
       exits: { north: "road" }
     },
     chapel: {
       id: "chapel", x: -1, y: -1,
-      name: { ru: "Часовня трёх обетов", en: "Chapel of Three Vows" },
+      name: { ru: "Часовня обетов", en: "Chapel of Vows" },
       desc: {
-        ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — пепел, вверху — уголь. Так в Терне запомнили три обета, которыми монастырь держал гору.\n\nАлтарь не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
-        en: "The chapel is small, but its walls are painted in three tiers: bone below, ash in the middle, ember above. That is how Thurn remembered the three vows with which the monastery held the mountain.\n\nThe altar has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
+        ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — кровь, вверху — сталь. Так в Терне запомнили три обета, которыми Дом держал гору.\n\nСтол не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
+        en: "The chapel is small, but its walls are painted in three tiers: bone below, blood in the middle, steel above. That is how Thurn remembered the three vows with which the House held the mountain.\n\nThe table has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
       },
       altar: true,
       exits: { east: "road" }
@@ -27,8 +27,8 @@
       id: "graveyard", x: 1, y: -1,
       name: { ru: "Погост", en: "The Graveyard" },
       desc: {
-        ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Кузнец и Певец.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
-        en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Smith and the Singer.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
+        ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Певец и Садовник.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
+        en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Singer and the Gardener.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
       },
       stash: [{ type: "amulet", n: 1 }],
       monster: "zombie",
@@ -36,16 +36,16 @@
     },
     road: {
       id: "road", x: 0, y: -1,
-      name: { ru: "Дорога вверх", en: "The Road Up" },
+      name: { ru: "Аллея к Дому", en: "The House Drive" },
       desc: {
-        ru: "Дорога поднимается серпантином, и с каждым шагом пепла больше. Он не хрустит под сапогом — он дышит, медленно и ровно, как спящий.\n\nВпереди видны врата монастыря. Над ними нет ни птиц, ни облаков — только серая мгла, которая начинается сразу за стеной.",
-        en: "The road climbs in switchbacks, and with every step there is more ash. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe monastery gates are ahead. Above them there are no birds and no clouds — only grey haze that begins right behind the wall."
+        ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной.",
+        en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall."
       },
       exits: { south: "village", west: "chapel", east: "graveyard", north: "gate" }
     },
     gate: {
       id: "gate", x: 0, y: 0,
-      name: { ru: "Ржавые врата", en: "Rusted Gate" },
+      name: { ru: "Врата с пастью", en: "The Maw Gate" },
       desc: {
         ru: "Кованые створки проржавели насквозь, но всё ещё держат туман. За спиной — сырой свет дня, впереди — двор, заросший чёрной травой. На камне выбито: «Кто войдёт — не выйдет тем же».",
         en: "The iron gates have rusted through, yet they still hold back the fog. Daylight glimmers behind you; ahead lies a courtyard choked with black grass. A carving reads: 'Who enters shall not leave the same.'"
@@ -54,21 +54,21 @@
     },
     courtyard: {
       id: "courtyard", x: 0, y: 1,
-      name: { ru: "Заросший двор", en: "Overgrown Courtyard" },
+      name: { ru: "Парадный двор", en: "The Forecourt" },
       desc: {
-        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой безликого монаха; из его рта тонкой струйкой сыплется пепел. У фонтана кто-то копошится.",
-        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a faceless monk; ash trickles in a thin stream from his mouth. Something is moving beside it."
+        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится.",
+        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it."
       },
       monster: "kobold",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
-      exits: { south: "gate", north: "nave" }
+      exits: { south: "gate", north: "great hall" }
     },
     nave: {
-      id: "nave", x: 0, y: 2,
-      name: { ru: "Затопленный неф", en: "Flooded Nave" },
+      id: "great hall", x: 0, y: 2,
+      name: { ru: "Большой зал", en: "The Great Hall" },
       desc: {
-        ru: "Вода стоит по колено и пахнет железом. Своды теряются в темноте. Скамьи прогнили, а на алтаре лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
-        en: "Water stands knee-deep and smells of iron. The vaults dissolve into darkness. The pews have rotted, and a seashell rests on the altar: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
+        ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
+        en: "Water stands knee-deep and smells of iron. The ceiling dissolves into darkness. The chairs have rotted, and a seashell rests on the dais: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
       },
       monster: "goblin",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
@@ -77,7 +77,7 @@
     },
     hall: {
       id: "hall", x: -1, y: 2,
-      name: { ru: "Трапезный зал", en: "Refectory" },
+      name: { ru: "Столовая", en: "The Dining Hall" },
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит.",
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
@@ -85,25 +85,25 @@
       monster: "rat",
       items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
       stash: [{ type: "potion", n: 2 }],
-      exits: { east: "nave", north: "crypt" }
+      exits: { east: "great hall", north: "crypt" }
     },
     armory: {
       id: "armory", x: 1, y: 2,
-      name: { ru: "Оружейная", en: "Armory" },
+      name: { ru: "Оружейная", en: "The Armoury" },
       desc: {
-        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом кузнеца: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
-        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing a smith's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
+        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
+        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
       },
       monster: "stirge",
       items: [{ type: "sword", n: 1 }],
-      exits: { west: "nave", north: "cell" }
+      exits: { west: "great hall", north: "cell" }
     },
     cell: {
       id: "cell", x: 1, y: 3,
-      name: { ru: "Келья", en: "Monk's Cell" },
+      name: { ru: "Комната прислуги", en: "Servants’ Room" },
       desc: {
-        ru: "Узкая келья: продавленная койка, перевёрнутое распятие, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
-        en: "A narrow cell: a sagging cot, an upside-down crucifix, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
+        ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
+        en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
       },
       monster: "skeleton",
       items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }],
@@ -111,7 +111,7 @@
     },
     crypt: {
       id: "crypt", x: -1, y: 3,
-      name: { ru: "Крипта", en: "Crypt" },
+      name: { ru: "Фамильная крипта", en: "Family Crypt" },
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову. Над ней, в трещине, светится печать.",
         en: "Stone niches recede in rows into the dark. On the far slab sits a figure in armor of bone, slowly turning its head. Above it, in a crack, a seal glimmers."
@@ -123,19 +123,19 @@
     },
     library: {
       id: "library", x: 0, y: 3,
-      name: { ru: "Библиотека", en: "Library" },
+      name: { ru: "Библиотека", en: "The Library" },
       desc: {
-        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На пюпитре уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
-        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on a lectern: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
+        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
+        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
       },
       monster: "orc",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
       stash: [{ type: "amulet", n: 1 }],
-      exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
+      exits: { south: "great hall", west: "crypt", east: "cell", north: "scriptorium" }
     },
     ossuary: {
       id: "ossuary", x: -1, y: 4,
-      name: { ru: "Оссуарий", en: "Ossuary" },
+      name: { ru: "Костехранилище", en: "The Ossuary" },
       desc: {
         ru: "Стены сложены из черепов, и пустые глазницы смотрят в одну точку — вверх. В центре зала парит фигура в лохмотьях, сжимая вторую печать.",
         en: "The walls are stacked from skulls, and every empty socket stares at one point: upward. At the center of the hall drifts a figure in rags, clutching the second seal."
@@ -146,10 +146,10 @@
     },
     scriptorium: {
       id: "scriptorium", x: 0, y: 4,
-      name: { ru: "Скрипторий", en: "Scriptorium" },
+      name: { ru: "Кабинет", en: "The Study" },
       desc: {
-        ru: "Пюпитры стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
-        en: "Lecterns stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
+        ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
+        en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
       },
       monster: "hobgoblin",
       items: [{ type: "torch", n: 3 }, { type: "gold", n: 3 }],
@@ -157,9 +157,9 @@
     },
     furnace: {
       id: "furnace", x: 1, y: 4,
-      name: { ru: "Печь", en: "Furnace" },
+      name: { ru: "Кухня", en: "The Kitchen" },
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и пепла. За ней, в огне, лежит третья печать.",
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, лежит третья печать.",
         en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Behind it, in the flame, lies the third seal."
       },
       monster: "ogre",
@@ -167,10 +167,10 @@
     },
     choir: {
       id: "choir", x: 0, y: 5,
-      name: { ru: "Хор", en: "Choir" },
+      name: { ru: "Галерея портретов", en: "Portrait Gallery" },
       desc: {
-        ru: "Своды вздымаются вверх, как рёбра кита. На хорах стоят фигуры в капюшонах — не люди, а столбы пепла. Они поют без звука, и от этого ноют зубы. У ближней скамьи кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
-        en: "The vaults rise like a whale's ribs. Hooded figures stand in the choir — not people, but pillars of ash. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
+        ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы. У ближней банкетки кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
+        en: "The ceiling rises like a whale's ribs. Hooded figures stand along the walls — not people, but pillars of blood. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
       },
       monster: "wraith",
       seal: "ember",
@@ -179,10 +179,10 @@
     },
     throne: {
       id: "throne", x: 0, y: 6,
-      name: { ru: "Тронный зал", en: "Throne Hall" },
+      name: { ru: "Тронный зал", en: "The Throne Hall" },
       desc: {
-        ru: "Пепел лежит по колено, и в нём угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — тлеющий уголь.",
-        en: "Ash lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a smouldering coal where his heart used to be."
+        ru: "Кровь стоит по колено, и в ней угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — пульсирующий сгусток.",
+        en: "Blood lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a pulsing clot where his heart used to be."
       },
       monster: "lich",
       sealsRequired: 3,
@@ -191,7 +191,7 @@
     },
     vault: {
       id: "vault", x: 1, y: 5,
-      name: { ru: "Запечатанный тайник", en: "Sealed Vault" },
+      name: { ru: "Тайник", en: "The Sealed Vault" },
       desc: {
         ru: "Пыльная комната без окон. На постаменте — шкатулка с золотом, рядом два зелья и щит. В углу стоит статуя, слишком уж живая на вид — но она не двигается.",
         en: "A dusty windowless room. On a pedestal lies a strongbox of gold, two potions and a shield beside it. In the corner stands a statue that looks far too alive — but it does not move."
@@ -202,7 +202,7 @@
     },
     tomb: {
       id: "tomb", x: -1, y: 5,
-      name: { ru: "Усыпальница", en: "Burial Hall" },
+      name: { ru: "Усыпальница", en: "The Burial Hall" },
       desc: {
         ru: "Саркофаги стоят вплотную, и на каждом вырезано одно и то же имя. В дальнем конце, в клубах пыли, стоит забинтованная фигура. Она не дышит, но ждёт.",
         en: "Sarcophagi stand shoulder to shoulder, each carved with the same name. At the far end, in a cloud of dust, stands a bandaged figure. It does not breathe, but it waits."
@@ -213,10 +213,10 @@
     },
     pen: {
       id: "pen", x: 2, y: 3,
-      name: { ru: "Загон", en: "Beast Pen" },
+      name: { ru: "Псарня", en: "The Kennels" },
       desc: {
-        ru: "Загон для скота, разломанный изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
-        en: "A cattle pen broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
+        ru: "Псарня для скота, разломанная изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
+        en: "A kennel broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
       },
       monster: "owlbear",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 8 }],
@@ -224,10 +224,10 @@
     },
     tower: {
       id: "tower", x: 2, y: 4,
-      name: { ru: "Колокольня", en: "Bell Tower" },
+      name: { ru: "Обсерватория", en: "The Observatory" },
       desc: {
         ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет.",
-        en: "The bell fell long ago and cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
+        en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
       },
       monster: "gargoyle",
       items: [{ type: "gold", n: 12 }],
@@ -235,10 +235,10 @@
     },
     pit: {
       id: "pit", x: 1, y: 6,
-      name: { ru: "Нижний склеп", en: "Lower Crypt" },
+      name: { ru: "Тюремный подвал", en: "The Cells" },
       desc: {
-        ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.",
-        en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating."
+        ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.\n\nВ темноте у стены шевелятся цепи: кто-то сидел тут добровольно, судя по тому, как аккуратно сложены ключи.",
+        en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating.\n\nChains stir against the far wall: someone sat here willingly, judging by how neatly the keys were stacked."
       },
       monster: "troll",
       items: [{ type: "gold", n: 20 }],
@@ -272,7 +272,7 @@
     },
     amulet: {
       id: "amulet", type: "amulet",
-      name: { ru: "Пепельный амулет", en: "Ashen Amulet" },
+      name: { ru: "Амулет Дома", en: "House Amulet" },
       save: 1,
       desc: { ru: "+1 ко всем спасброскам.", en: "+1 to all saving throws." }
     },
@@ -289,7 +289,7 @@
 
   var UI = {
     ru: {
-      title: "Пепельный монастырь",
+      title: "Дом под Багровой Луной",
       subtitle: "Хроники Терна",
       start: "Начать",
       continueGame: "Продолжить",
@@ -302,7 +302,7 @@
       roll: "Бросить 4d6",
       reroll: "Перебросить",
       rollHint: "4d6 без меньшего: получится от 3 до 18. Класс задаёт расу.",
-      begin: "Войти в монастырь",
+      begin: "Войти в Дом",
       beginHint: "Выберите класс, бросьте характеристики и войдите.",
       humanOnly: "только человек",
       levelLimit: "предел %d",
@@ -311,17 +311,17 @@
       hp: "HP", ac: "AC", thac0: "Атака (AC 0)", xp: "XP", level: "Ур.",
       attackLabel: "Атака (AC 0)", attackAC0: "Атака",
       atk: "Атака", gold: "Золото", potions: "Зелья", turn: "Ход", kills: "Убито",
-      lightLabel: "Свет", ashLabel: "Пепел",
+      lightLabel: "Свет", ashLabel: "Луна",
       mapFoe: "Враг", mapDark: "Темно", mapLoot: "Добыча", mapVow: "Обет", mapClear: "Тихо",
       lightHint: "Свет убывает с каждым ходом. Факелы в луте возвращают его.",
-      ashHint: "Пепел растёт с каждым ходом. Чем его больше, тем злее подземелье.",
+      ashHint: "Луна поднимается с каждым ходом. Чем она выше, тем злее Дом.",
       lightOut: "Последний факел гаснет. В темноте вы бьёте вслепую.",
       searchDark: "В темноте ничего не разобрать. Нужен свет.",
-      restRoused: "Отдых тянется, а пепел всё растёт.",
+      restRoused: "Отдых тянется, а луна всё выше.",
       foundTorch: "Факелы: +%d к свету.",
       vowPrompt: "В руке печать. Какой обет вы примете?",
       vowBone: "Кость · жизнь",
-      vowAsh: "Пепел · знание",
+      vowAsh: "Кровь · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
     stepOf: "Шаг %d из 3",
@@ -330,11 +330,55 @@
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
       ashOmens: [
-        "Пепел поднимается до щиколоток. Твари просыпаются.",
-        "Пепел по грудь. Воздух режет горло, а в темноте что-то идёт.",
-        "Пепел накрывает с головой. Монастырь уже дышит вам в затылок."
+        "Багровая луна встаёт над кровлей. Твари просыпаются.",
+        "Луна в зените. Свет густеет, а в темноте что-то идёт.",
+        "Полная луна. Дом уже дышит вам в затылок."
       ],
       winVows: "Печати в ваших руках помнят обеты: %s.",
+      rumors: [
+        "Говорят, печати не запирают его — они держат нас внутри.",
+        "Смотритель у ворот клянётся: кто вернёт имена, тот и выйдет.",
+        "Конюх божится, что в обсерватории спит то, что боится света.",
+        "Мальчишка видел, как кровь на стенах шла против ветра — значит, хозяин ещё дышит.",
+        "Лгут, будто Хозяина можно взять простой сталью."
+      ],
+      happenings: [
+        { text: "Тьма тянется к огню: пламя проседает.", light: -2 },
+        { text: "Стены сочатся тёплой кровью, дышать тяжелее.", ash: 2 },
+        { text: "На миг вы видите себя со стороны — и седину на висках.", hp: -1 },
+        { text: "Где-то поёт женский голос. Через миг он обрывается." }
+      ],
+      cmdPlaceholder: "команда: осмотреться, идти на север, атаковать…",
+      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти на север, атаковать, взять, обыскать.",
+      cmdNoChoice: "Сейчас выбирать нечего.",
+      cmdExits: "Выходы: %s.",
+      factionsTitle: "Фракции",
+      faction_court: "Двор",
+      faction_rebels: "Мятежники",
+      faction_hunters: "Охотники",
+      faction_servants: "Слуги",
+      factionNote_court: "Двор запомнит это.",
+      factionNote_rebels: "Мятежники это запомнят.",
+      factionNote_hunters: "Охотники это запомнят.",
+      factionNote_servants: "Слуги это запомнят.",
+      endings: {
+        throne: {
+          title: "Наследница на троне",
+          text: "Вы отдали Дом той, кто ждала этого дольше всех. Она держит слово: вас выпускают с золотом и с меткой на шее. Через год в Терне снова начнут пропадать имена — но это уже не ваша история."
+        },
+        burn: {
+          title: "Очищение",
+          text: "Вы открыли ставни и впустили рассвет. Дом горит до фундамента; охотники уходят первыми, не оглядываясь. Сокровища остаются в золе, и вы выходите с пустыми руками — насколько у вас вообще есть совесть."
+        },
+        freedom: {
+          title: "Свобода",
+          text: "Вы выломали замки и вывели слуг через ворота. Хозяин остаётся в пустом доме, и его сила уходит вместе с теми, кто его кормил. В Терне вас встречают как чужого — но живого."
+        },
+        keeper: {
+          title: "Новый Хозяин",
+          text: "Вы вырезали сердце и заняли трон. Дом принимает вас так же, как принимал его: без любви, но навсегда. К утру вы уже не помните, зачем пришли."
+        }
+      },
       saves: "Спасброски",
       saveNames: {
         ppd: "Смерть, яд",
@@ -347,6 +391,7 @@
       characterTitle: "Персонаж",
       journal: "Журнал",
       silence: "тишина",
+      roomDescOpen: "Нажмите, чтобы прочитать описание целиком.",
       mapTitle: "Карта",
       legendYou: "ты", legendEnemy: "враг", legendLoot: "добыча", legendExit: "выход",
       legendUnknown: "не разведано", legendLocked: "заперто", legendClear: "чисто",
@@ -378,8 +423,8 @@
       youDie: "Вы падаете.",
       winTitle: "ПОБЕДА",
       loseTitle: "ВЫ ПАЛИ",
-      winText: "Уголь гаснет. Пепел оседает, и в тишине вы слышите своё имя — впервые за три ночи. Монастырь отпускает вас. Или вы отпускаете его.",
-      loseText: "Пепел ложится на плечи и запоминает ваше имя. Теперь его будут шептать в Терне — вместо вашего.",
+      winText: "Багровая луна садится. Дом затихает, и в тишине вы слышите своё имя — впервые за три ночи. Он отпускает вас. Или вы отпускаете его.",
+      loseText: "Багровый свет ложится на плечи и запоминает ваше имя. Теперь его будут шептать в Терне — вместо вашего.",
       restart: "Заново", menu: "В меню", help: "Помощь",
       save: "Сохранить", load: "Загрузить", saved: "Сохранено", loaded: "Загружено",
       noSave: "Сохранения нет.", corrupt: "Сохранение повреждено.",
@@ -425,7 +470,7 @@
       trapFound: "Ловушка обезврежена.",
       lockOpen: "Замок поддался.",
       lockFail: "Замок не поддался.",
-      noAltar: "Здесь нет алтаря.",
+      noAltar: "Здесь нечему подносить дары.",
       needGold: "Нужно %d золота.",
       offered: "Подношение принято: +1 к максимуму хитов.",
       noWay: "Туда пути нет.",
@@ -446,7 +491,7 @@
       spReward: "Печать: %s.",
       keyHints: "клавиши: h j k l / стрелки — идти · f — бой · d — защита · c — заклинание · g — поднять · x — обыскать · p — зелье · r — отдых",
       helpTitle: "Как играть",
-      helpBody: "<p>Слева — описание комнаты и журнал одной панелью, сверху — полоса команд, в центре — карта текущей комнаты с вашим токеном, справа — лист персонажа. Создание героя: класс (он же раса) и характеристики 4d6.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход растёт <b>пепел</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, пепел — защиту спасбросков, уголь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
+      helpBody: "<p>Слева — описание комнаты и журнал одной панелью, сверху — полоса команд, в центре — карта текущей комнаты с вашим токеном, справа — лист персонажа. Создание героя: класс (он же раса) и характеристики 4d6.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>Горячие клавиши понимают и латиницу, и кириллицу: <b>ф</b> или <b>f</b> — атака; раскладка не важна.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход поднимается <b>луна</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, кровь — защиту спасбросков, сталь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
       close: "Закрыть",
       bestiaryOpen: "Бестиарий",
       bestiaryTitle: "Бестиарий",
@@ -465,7 +510,7 @@
       noWeapon: "Нечем бить."
     },
     en: {
-      title: "The Ashen Monastery",
+      title: "House under the Crimson Moon",
       subtitle: "Chronicles of Thurn",
       start: "Begin",
       continueGame: "Continue",
@@ -478,7 +523,7 @@
       roll: "Roll 4d6",
       reroll: "Reroll",
       rollHint: "4d6 drop lowest: 3 to 18. Class sets the race.",
-      begin: "Enter the monastery",
+      begin: "Enter the House",
       beginHint: "Pick a class, roll abilities, then enter.",
       humanOnly: "human only",
       levelLimit: "limit %d",
@@ -487,17 +532,17 @@
       hp: "HP", ac: "AC", thac0: "Attack (AC 0)", xp: "XP", level: "Lv.",
       attackLabel: "Attack (AC 0)", attackAC0: "Attack",
       atk: "Attack", gold: "Gold", potions: "Potions", turn: "Turn", kills: "Slain",
-      lightLabel: "Light", ashLabel: "Ash",
+      lightLabel: "Light", ashLabel: "Moon",
       mapFoe: "Enemy", mapDark: "Dark", mapLoot: "Loot", mapVow: "Vow", mapClear: "Clear",
       lightHint: "Light burns down every turn. Torches in loot restore it.",
-      ashHint: "Ash rises every turn. The thicker it grows, the crueller the dungeon.",
+      ashHint: "The moon rises every turn. The higher it climbs, the crueller the House.",
       lightOut: "The last torch dies. In the dark you swing blind.",
       searchDark: "Nothing can be made out in the dark. You need light.",
-      restRoused: "The rest drags on, and the ash keeps rising.",
+      restRoused: "The rest drags on, and the moon keeps rising.",
       foundTorch: "Torches: +%d light.",
       vowPrompt: "A seal is in your hand. Which vow will you take?",
       vowBone: "Bone · life",
-      vowAsh: "Ash · knowledge",
+      vowAsh: "Blood · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
     stepOf: "Step %d of 3",
@@ -506,11 +551,55 @@
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
       ashOmens: [
-        "Ash reaches your ankles. The beasts are waking.",
-        "Ash to your chest. The air cuts your throat, and something walks in the dark.",
-        "Ash closes overhead. The monastery already breathes down your neck."
+        "The crimson moon rises over the roof. The beasts are waking.",
+        "The moon stands overhead. The light thickens, and something walks in the dark.",
+        "The moon is full. The House already breathes down your neck."
       ],
       winVows: "The seals in your hands remember your vows: %s.",
+      rumors: [
+        "They say the seals do not lock him in — they keep us inside.",
+        "The gatekeeper swears: whoever brings the names back will walk out.",
+        "A groom insists something in the observatory fears the light.",
+        "A boy saw blood on the walls drift against the wind — the master still breathes.",
+        "A lie: that the master can be taken with plain steel."
+      ],
+      happenings: [
+        { text: "Darkness reaches for the fire: the flame sinks.", light: -2 },
+        { text: "The walls seep warm blood; breathing is harder.", ash: 2 },
+        { text: "For a moment you see yourself from outside — and the grey at your temples.", hp: -1 },
+        { text: "Somewhere a woman is singing. A moment later it stops." }
+      ],
+      cmdPlaceholder: "command: look, go north, attack…",
+      cmdUnknown: "I don't understand. Try: look, go north, attack, take, search.",
+      cmdNoChoice: "There is nothing to choose right now.",
+      cmdExits: "Exits: %s.",
+      factionsTitle: "Factions",
+      faction_court: "The Court",
+      faction_rebels: "The Rebels",
+      faction_hunters: "The Hunters",
+      faction_servants: "The Servants",
+      factionNote_court: "The Court will remember this.",
+      factionNote_rebels: "The Rebels will remember this.",
+      factionNote_hunters: "The Hunters will remember this.",
+      factionNote_servants: "The Servants will remember this.",
+      endings: {
+        throne: {
+          title: "The Heir upon the Throne",
+          text: "You gave the House to the one who waited longest for it. She keeps her word: you leave with gold and a mark on your neck. In a year, names will start to vanish in Thurn again — but that is no longer your story."
+        },
+        burn: {
+          title: "Cleansing",
+          text: "You opened the shutters and let the dawn in. The House burns to its foundation; the hunters leave first, without looking back. The treasure stays in the embers, and you walk out empty-handed — as far as your conscience goes."
+        },
+        freedom: {
+          title: "Freedom",
+          text: "You broke the locks and led the servants out through the gate. The Master remains in an empty house, and his power leaves with those who fed him. In Thurn they greet you as a stranger — but a living one."
+        },
+        keeper: {
+          title: "The New Master",
+          text: "You cut out the heart and took the throne. The House accepts you as it accepted him: without love, but forever. By morning you no longer remember why you came."
+        }
+      },
       saves: "Saving throws",
       saveNames: {
         ppd: "Death, poison",
@@ -523,6 +612,7 @@
       characterTitle: "Character",
       journal: "Journal",
       silence: "silence",
+      roomDescOpen: "Click to read the full description.",
       mapTitle: "Map",
       legendYou: "you", legendEnemy: "enemy", legendLoot: "loot", legendExit: "exit",
       legendUnknown: "unexplored", legendLocked: "locked", legendClear: "clear",
@@ -554,7 +644,7 @@
       youDie: "You fall.",
       winTitle: "VICTORY",
       loseTitle: "YOU HAVE FALLEN",
-      winText: "The coal goes dark. The ash settles, and in the silence you hear your own name — for the first time in three nights. The monastery lets you go. Or you let it go.",
+      winText: "The crimson moon sets. The House falls still, and in the silence you hear your own name — for the first time in three nights. It lets you go. Or you let it go.",
       loseText: "Ash settles on your shoulders and remembers your name. Now they will whisper it in Thurn — instead of yours.",
       restart: "Restart", menu: "Menu", help: "Help",
       save: "Save", load: "Load", saved: "Saved", loaded: "Loaded",
@@ -621,7 +711,7 @@
       spReward: "Seal: %s.",
       keyHints: "keys: h j k l / arrows — move · f — fight · d — parry · c — spell · g — take · x — search · p — potion · r — rest",
       helpTitle: "How to play",
-      helpBody: "<p>The left panel holds the room text and the journal together, the command strip runs along the top, the centre shows the map of the current room with your token, and the right panel is the character sheet. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>ash</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, ash wards your saves, ember sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
+      helpBody: "<p>The left panel holds the room text and the journal together, the command strip runs along the top, the centre shows the map of the current room with your token, and the right panel is the character sheet. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>Hotkeys work in either layout — Latin or Cyrillic: <b>ф</b> or <b>f</b> attacks alike.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>moon</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, blood wards your saves, steel sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
       close: "Close",
       bestiaryOpen: "Bestiary",
       bestiaryTitle: "Bestiary",
@@ -666,8 +756,8 @@
     pendingNote: "Дождитесь броска — остальные действия недоступны.",
     manualRoll: "%s: вы ввели %d.",
     actPrologue: "Пролог · Терн",
-    actMonastery: "Монастырь",
-    actDepths: "Глубины",
+    actMonastery: "Дом",
+    actDepths: "Подземелья",
     presetsHint: "Готовый герой — один клик. Или соберите своего справа.",
     customTitle: "Свой герой",
     classAbout: "О классе",
@@ -683,14 +773,15 @@
     footerKeys: [["h j k l / ←↑↓→", "идти"], ["f", "атаковать"], ["d", "защита"], ["c", "заклинание"], ["p", "зелье"], ["g", "поднять"], ["x", "обыскать"], ["r", "отдых"], ["u", "изгнать нежить"], ["b", "скрыться"], ["t", "язык"], ["?", "справка"]],
     petrifying: "Камень ползёт по коже — ещё один провал, и вы окаменеете.",
     introLine: "Вы — %s, %s. Вы пришли в Терн с туманом и не помните, кто вас позвал.",
-    introLine2: "Пепел идёт третью ночь. Он поднимается из-под монастыря, и вместе с ним — тишина: в селе перестали называть имена.",
+    introLine2: "Багровая луна идёт третью ночь. Она встаёт над Домом, и вместе с ней — тишина: в селе перестали называть имена.",
     enterLine: "Вы входите: %s.",
     blocksLine: "%s преграждает путь!",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
     tooStrong: "Слишком сильное существо для этого заклинания.",
     layHeal: "Возложение рук: +%d HP.",
-    lead: "Три ночи пепла. Три печати. Монастырь ждёт того, кто вернёт имена.",
+    lead: "Три ночи багровой луны. Три печати. Дом ждёт того, кто вернёт имена.",
+    aboutGame: "Короткая текстовая ролевая игра по правилам Old-School Essentials. Один герой входит в Дом под Багровой Луной, чтобы вернуть три печати: сражайтесь, обыскивайте залы, выбирайте сторону — и следите за светом и луной, которые идут вместе с вами.",
     altarLine10: "Подношение: 10 золота даёт +1 к максимуму хитов.",
     secret: "тайный ход",
     locked: "заперто",
@@ -729,8 +820,8 @@
     pendingNote: "Resolve the roll first — other actions are locked.",
     manualRoll: "%s: you entered %d.",
     actPrologue: "Prologue · Thurn",
-    actMonastery: "The monastery",
-    actDepths: "The depths",
+    actMonastery: "The House",
+    actDepths: "The cellars",
     presetsHint: "A ready hero is one click. Or build your own on the right.",
     customTitle: "Your own hero",
     classAbout: "About the class",
@@ -746,14 +837,15 @@
     footerKeys: [["h j k l / ←↑↓→", "move"], ["f", "attack"], ["d", "parry"], ["c", "spell"], ["p", "potion"], ["g", "take"], ["x", "search"], ["r", "rest"], ["u", "turn undead"], ["b", "hide"], ["t", "language"], ["?", "help"]],
     petrifying: "Stone creeps over your skin — one more failure and you are petrified.",
     introLine: "You are %s, %s. You came to Thurn with the mist and do not remember who called you.",
-    introLine2: "The ash has been falling for three nights. It rises from beneath the monastery, and silence rises with it: in the village they have stopped saying names.",
+    introLine2: "The crimson moon has hung for three nights. It rises over the House, and silence rises with it: in the village they have stopped saying names.",
     enterLine: "You enter: %s.",
     blocksLine: "%s blocks your way!",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
     tooStrong: "The creature is too powerful for this spell.",
     layHeal: "Lay on hands: +%d HP.",
-    lead: "Three nights of ash. Three seals. The monastery waits for the one who brings the names back.",
+    lead: "Three nights under the crimson moon. Three seals. The House waits for the one who brings the names back.",
+    aboutGame: "A short text role-playing game built on Old-School Essentials. One hero enters the House to bring back three seals: fight, search rooms, take vows — and watch the light and the rising moon that travel with you.",
     altarLine10: "An offering of 10 gold grants +1 to maximum hit points.",
     secret: "secret passage",
     locked: "locked",
@@ -816,18 +908,18 @@
     mobileSheet: "Лист",
 
     floorPrologue: "Пролог",
-    floorMonastery: "Монастырь",
-    floorDepths: "Глубины",
+    floorMonastery: "Дом",
+    floorDepths: "Подземелья",
     mapPlanLabel: "План",
     mapYou: "вы здесь",
     mapScaleShort: "10 футов",
     mapScale: "1 клетка ≈ 10 футов",
     mapStairsTitle: "Лестницы",
-    mapStairsHint: "Крипта → оссуарий, библиотека → скрипторий, келья → печь.",
+    mapStairsHint: "Крипта → оссуарий, библиотека → кабинет, комната → печь.",
     mapStairsDown: "вниз",
     mapStairsUp: "вверх",
     mapFullTitle: "План подземелья",
-    mapFullLead: "Разведанная часть монастыря. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
+    mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
     expandMap: "Развернуть карту",
     mapFloorLabel: "Ярус",
@@ -884,8 +976,8 @@
     mobileSheet: "Sheet",
 
     floorPrologue: "Prologue",
-    floorMonastery: "Monastery",
-    floorDepths: "Depths",
+    floorMonastery: "House",
+    floorDepths: "Cellars",
     mapPlanLabel: "Plan",
     mapYou: "you are here",
     mapScaleShort: "10 ft",
@@ -895,7 +987,7 @@
     mapStairsDown: "down",
     mapStairsUp: "up",
     mapFullTitle: "Dungeon map",
-    mapFullLead: "The explored part of the monastery. Gold marks your room, red an enemy, a coin marks loot.",
+    mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
     expandMap: "Open map",
     mapFloorLabel: "Level",

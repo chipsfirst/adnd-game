@@ -1,6 +1,6 @@
 /* Текст Open Game License 1.0a и уведомления OSE SRD.
    Правила и таблицы игры — Open Game Content; сюжет, тексты, карта, оформление
-   и название «Пепельный монастырь» — Product Identity. */
+   и название «Дом под Багровой Луной» — Product Identity. */
 (function (root) {
   "use strict";
 
@@ -87,8 +87,8 @@
   root.LICENSES = {
     text: TEXT,
     notice: {
-      ru: "Игра использует правила и таблицы Old-School Essentials System Reference Document (© 2019 Gavin Norman) по Open Game License 1.0a. Правила и таблицы — Open Game Content. Сюжет, тексты комнат, карта, оформление, название «Пепельный монастырь» и портреты — Product Identity и не являются Open Game Content. Игра не связана с Necrotic Gnome и Wizards of the Coast.",
-      en: "This game uses rules and tables from the Old-School Essentials System Reference Document (© 2019 Gavin Norman) under the Open Game License 1.0a. Rules and tables are Open Game Content. The story, room texts, map, presentation, the title “Ashen Monastery” and the portraits are Product Identity and are not Open Game Content. The game is not affiliated with Necrotic Gnome or Wizards of the Coast."
+      ru: "Игра использует правила и таблицы Old-School Essentials System Reference Document (© 2019 Gavin Norman) по Open Game License 1.0a. Правила и таблицы — Open Game Content. Сюжет, тексты комнат, карта, оформление, название «Дом под Багровой Луной» и портреты — Product Identity и не являются Open Game Content. Игра не связана с Necrotic Gnome и Wizards of the Coast.",
+      en: "This game uses rules and tables from the Old-School Essentials System Reference Document (© 2019 Gavin Norman) under the Open Game License 1.0a. Rules and tables are Open Game Content. The story, room texts, map, presentation, the title “House under the Crimson Moon” and the portraits are Product Identity and are not Open Game Content. The game is not affiliated with Necrotic Gnome or Wizards of the Coast."
     }
   };
 })(window);

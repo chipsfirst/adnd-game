@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Пепельный монастырь — текстовая игра</title>
-<meta name="description" content="Пепельный монастырь: текстовый квест на основе OSE SRD. Семь классов, бестиарий, броски d20. Работает офлайн.">
+<title>Дом под Багровой Луной — текстовая игра</title>
+<meta name="description" content="Дом под Багровой Луной: текстовый квест на основе OSE SRD. Семь классов, бестиарий, броски d20. Работает офлайн.">
 <meta name="theme-color" content="#0a0e14">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e14'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23e6bd7d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e39a8c'/%3E%3C/svg%3E">
@@ -18,7 +18,7 @@
     <div class="brand">
       <span class="brand__mark" aria-hidden="true"><span></span></span>
       <div class="brand__text">
-        <h1 class="brand__title" id="brand-title">Пепельный монастырь</h1>
+        <h1 class="brand__title" id="brand-title">Дом под Багровой Луной</h1>
         <p class="brand__sub" id="brand-sub">Хроники Терна</p>
       </div>
     </div>
@@ -27,17 +27,21 @@
   </header>
 
   <main class="board" id="main">
-    <section class="col col--story" id="story" aria-label="Комната и журнал"></section>
-    <section class="col col--center" id="center" aria-label="Карта и действия">
-      <div id="map"></div>
+    <section class="col col--story" id="story" aria-label="Комната, журнал и действия">
+      <div id="storyBody"></div>
+      <div id="journal"></div>
+      <div id="cmdbar" hidden></div>
       <div id="actions"></div>
+    </section>
+    <section class="col col--center" id="center" aria-label="Карта">
+      <div id="map"></div>
     </section>
     <aside class="col col--sheet" id="sheet" aria-label="Лист персонажа"></aside>
   </main>
 
   <footer class="footer" id="footer">
     <div class="footer__brand">
-      <strong id="footer-title">Пепельный монастырь</strong>
+      <strong id="footer-title">Дом под Багровой Луной</strong>
       <p id="footer-text"></p>
     </div>
     <div class="footer__col">

@@ -9,8 +9,10 @@
   var PRESETS = root.PRESETS || [];
 
   var nodes = {
-    story: document.getElementById("story"),
+    story: document.getElementById("storyBody"),
     map: document.getElementById("map"),
+    journal: document.getElementById("journal"),
+    cmd: document.getElementById("cmdbar"),
     actions: document.getElementById("actions"),
     sheet: document.getElementById("sheet"),
     tools: document.getElementById("tools"),
@@ -241,7 +243,7 @@
     var b = el("button", "preset" + (active ? " preset--on" : ""));
     b.type = "button";
     b.setAttribute("aria-pressed", active ? "true" : "false");
-    b.appendChild(avatar(preset.classId, "md"));
+    b.appendChild(avatar(preset.classId, "sm"));
 
     var body = el("span", "preset__body");
     body.appendChild(el("span", "preset__name", pick(preset.name)));
@@ -288,6 +290,7 @@
     var inner = el("div", "lobby__introInner");
     inner.appendChild(el("p", "lobby__kicker", t("subtitle")));
     inner.appendChild(el("p", "lobby__lead", t("lead")));
+    inner.appendChild(el("p", "lobby__about", t("aboutGame")));
 
     var chips = el("div", "lobby__chips");
     [
@@ -308,6 +311,8 @@
     var left = el("div", "lobby__col");
     left.appendChild(intro);
     left.appendChild(enterBar());
+    var resume = resumeCard();
+    if (resume) left.appendChild(resume);
     left.appendChild(presetsPanel());
     grid.appendChild(left);
     grid.appendChild(createPanel());
@@ -317,15 +322,18 @@
   }
 
   function presetsPanel() {
-    var panel = el("section", "panel panel--presets");
-    var head = el("div", "panel__head");
-    head.appendChild(el("h2", "panel__title", t("presetsTitle")));
-    head.appendChild(el("span", "panel__meta", String(PRESETS.length)));
-    panel.appendChild(head);
-    panel.appendChild(el("p", "hint", t("presetsHint")));
+    var panel = el("details", "panel panel--presets");
+    panel.dataset.keep = "presets";
+    panel.open = keepOpen.presets === true;
 
-    var resume = resumeCard();
-    if (resume) panel.appendChild(resume);
+    var summary = el("summary", "panel__head");
+    summary.appendChild(el("span", "panel__title", t("presetsTitle")));
+    var preset = selectedPreset();
+    summary.appendChild(el("span", "panel__meta", preset ? pick(preset.name) : String(PRESETS.length)));
+    summary.appendChild(el("span", "foldmark", ""));
+    panel.appendChild(summary);
+
+    panel.appendChild(el("p", "hint", t("presetsHint")));
 
     var grid = el("div", "presetgrid");
     PRESETS.forEach(function (p) { grid.appendChild(presetCard(p)); });
@@ -573,39 +581,25 @@
     title.appendChild(el("span", null, pick(r.name)));
     room.appendChild(title);
 
-    var text = el("div", "room__text");
-    String(pick(r.desc)).split("\n\n").forEach(function (part) {
-      text.appendChild(el("p", "room__desc", hyphenate(part)));
-    });
-    room.appendChild(text);
+    var descText = pick(r.desc);
+    if (descText) {
+      var desc = el("p", "room__desc", descText);
+      desc.title = t("roomDescOpen");
+      desc.setAttribute("role", "button");
+      desc.setAttribute("tabindex", "0");
+      desc.addEventListener("click", function () {
+        desc.classList.toggle("is-open");
+      });
+      desc.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); desc.classList.toggle("is-open"); }
+      });
+      room.appendChild(desc);
+    }
 
     var foe = renderFoe(c);
     if (foe) room.appendChild(foe);
 
-    if (r.choices && r.choices.length && !foe) {
-      var st = E.getState();
-      var chosenId = (st.chosen || {})[r.id];
-      var box = el("section", "choice");
-      if (chosenId) {
-        var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
-        if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
-      } else {
-        box.appendChild(el("p", "choice__title", t("choicePrompt")));
-        var row = el("div", "choice__row");
-        r.choices.forEach(function (ch) {
-          var b = el("button", "choice__btn", pick(ch.label));
-          b.type = "button";
-          b.addEventListener("click", function () { E.act("choose", ch.id); });
-          row.appendChild(b);
-        });
-        box.appendChild(row);
-      }
-      room.appendChild(box);
-    }
-
     sec.appendChild(room);
-
-    sec.appendChild(renderJournal(true));
 
     return sec;
   }
@@ -647,9 +641,178 @@
 
   /* --- Журнал ----------------------------------------------------------- */
 
-  function renderJournal(inline) {
+  /* --- Командный ввод --------------------------------------------------- */
+
+  var CMD_VERBS = [
+    [/^(атак|бей|бить|удар|напад|fight|attack|hit)/, "attack"],
+    [/^(защ|парир|блок|defend|parry|block)/, "parry"],
+    [/^(зел|пить|выпи|drink|potion)/, "drink"],
+    [/^(взят|подня|подобр|забра|take|pick|loot|get)/, "pickup"],
+    [/^(обыск|искать|поиск|search)/, "search"],
+    [/^(отдых|отдохн|спать|ждать|rest|sleep|wait)/, "rest"],
+    [/^(изгн|turn)/, "turn"],
+    [/^(прят|скры|спрят|hide|sneak)/, "hide"],
+    [/^(возлож|лечи|lay)/, "lay"],
+    [/^(поднос|жертв|offer|sacrifice)/, "offering"],
+    [/^(закл|колд|cast|spell)/, "cast"]
+  ];
+
+  var CMD_DIRS = {
+    north: ["север", "сев", "с", "n", "north"],
+    south: ["юг", "ю", "s", "south"],
+    west: ["запад", "зап", "з", "w", "west"],
+    east: ["восток", "вос", "в", "e", "east"]
+  };
+
+  function runCommand(text) {
     var st = E.getState();
-    var section = el("section", "journal" + (inline ? " story__journal" : " panel panel--journal"));
+    if (!st || st.phase !== "play") return;
+    var norm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
+    if (!norm) return;
+    var tokens = norm.split(/\s+/).filter(Boolean);
+
+    /* Число — выбор в комнате. */
+    if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
+      var roomNow = H.currentRoom();
+      var idx = Number(tokens[0]);
+      if (roomNow.choices && roomNow.choices.length && !H.monsterAlive() &&
+          !(st.chosen && st.chosen[roomNow.id]) && idx >= 1 && idx <= roomNow.choices.length) {
+        E.act("choose", roomNow.choices[idx - 1].id);
+        return;
+      }
+      E.note(t("cmdNoChoice"));
+      return;
+    }
+
+    /* Осмотреться — повтор описания и выходы. */
+    if (/^(осмотр|огляд|смотр|осмотрись|оглянись|look|examine|see)/.test(tokens[0])) {
+      E.describe();
+      var exits = H.roomExits(st.hero.location).map(function (e) {
+        var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+        return d ? pick(d) : e.dir;
+      });
+      if (exits.length) E.note(fmt(t("cmdExits"), exits.join(", ")));
+      return;
+    }
+
+    /* Команды интерфейса. */
+    if (/^(карт|map)/.test(tokens[0])) { activeView = "map"; renderNow(); return; }
+    if (/^(лист|персонаж|sheet)/.test(tokens[0])) { activeView = "sheet"; renderNow(); return; }
+    if (/^(кост|dice)/.test(tokens[0])) {
+      var dice = document.querySelector(".dicetray");
+      if (dice) dice.open = !dice.open;
+      return;
+    }
+    if (/^(справк|помощ|help)/.test(tokens[0])) { showHelp(); return; }
+    if (/^(язык|language|lang)/.test(tokens[0])) { E.toggleLang(); return; }
+
+    /* Бросок. */
+    if (/^(брос|кинь|roll)/.test(tokens[0])) {
+      var m = norm.match(/(\d{1,3})/);
+      var sides = m ? Number(m[1]) : 20;
+      if (sides >= 2 && sides <= 100) { E.act("roll", sides); return; }
+    }
+
+    /* Направление. */
+    var dir = null;
+    var single = tokens.length === 1;
+    Object.keys(CMD_DIRS).forEach(function (key) {
+      if (dir) return;
+      CMD_DIRS[key].forEach(function (word) {
+        if (dir) return;
+        if (single && word.length === 1) { if (tokens[0] === word) dir = key; }
+        else if (tokens.indexOf(word) !== -1) dir = key;
+      });
+    });
+    if (dir) { E.act("move", dir); return; }
+
+    /* По названию комнаты. */
+    var roomExits = H.roomExits(st.hero.location);
+    for (var i = 0; i < roomExits.length; i++) {
+      var nm = pick(D.ROOMS[roomExits[i].to].name).toLowerCase().replace(/ё/g, "е");
+      if (nm && norm.indexOf(nm) !== -1) { E.act("move", roomExits[i].dir); return; }
+    }
+
+    /* Глаголы. */
+    for (var v = 0; v < CMD_VERBS.length; v++) {
+      if (CMD_VERBS[v][0].test(tokens[0])) {
+        var name = CMD_VERBS[v][1];
+        if (name === "cast") {
+          var left = H.spellSlotsLeft();
+          var known = H.spellsKnown();
+          for (var j = 0; j < known.length; j++) {
+            if ((left[known[j].level - 1] || 0) > 0) { E.act("cast", known[j].id); return; }
+          }
+          E.note(t("noSlots"));
+          return;
+        }
+        E.act(name);
+        return;
+      }
+    }
+
+    E.note(t("cmdUnknown"));
+  }
+
+  function buildCmdBar() {
+    if (!nodes.cmd) return;
+    var form = el("form", "cmd");
+    form.appendChild(el("span", "cmd__prompt", ">"));
+    var inp = el("input", "cmd__input");
+    inp.type = "text";
+    inp.autocomplete = "off";
+    inp.spellcheck = false;
+    inp.placeholder = t("cmdPlaceholder");
+    inp.setAttribute("aria-label", t("cmdPlaceholder"));
+    var btn = el("button", "cmd__send", "\u2192");
+    btn.type = "submit";
+    form.appendChild(inp);
+    form.appendChild(btn);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      runCommand(inp.value);
+      inp.value = "";
+      inp.focus();
+    });
+    nodes.cmd.replaceChildren(form);
+    nodes.cmd.__input = inp;
+  }
+
+  function renderChoice(st) {
+    var r = H.currentRoom();
+    if (!r.choices || !r.choices.length || H.monsterAlive()) return null;
+    var chosenId = (st.chosen || {})[r.id];
+    var box = el("section", "choice");
+    if (chosenId) {
+      var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
+      if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
+      return box;
+    }
+    box.appendChild(el("p", "choice__title", t("choicePrompt")));
+    var row = el("div", "choice__row");
+    r.choices.forEach(function (ch, i) {
+      var b = el("button", "choice__btn");
+      b.type = "button";
+      b.appendChild(el("span", "choice__key", "[" + (i + 1) + "]"));
+      b.appendChild(el("span", null, pick(ch.label)));
+      b.addEventListener("click", function () { E.act("choose", ch.id); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    return box;
+  }
+
+  function renderJournal() {
+    var st = E.getState();
+    var panel = el("section", "panel panel--journal");
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("journal")));
+    head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), st.hero.turn)));
+    panel.appendChild(head);
+
+    var choice = renderChoice(st);
+    if (choice) panel.appendChild(choice);
+
     var list = el("ol", "journal__list");
     list.setAttribute("aria-label", t("journal"));
     if (!st.log.length) {
@@ -659,8 +822,12 @@
         list.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
       });
     }
-    section.appendChild(list);
-    return section;
+    panel.appendChild(list);
+
+    nodes.journal.replaceChildren(panel);
+    nodes.journal.hidden = false;
+    var listEl = nodes.journal.querySelector(".journal__list");
+    if (listEl) listEl.scrollTop = 0;
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -793,7 +960,7 @@
       b.appendChild(el("span", "compass__arrow", { north: "↑", east: "→", south: "↓", west: "←" }[dir.id]));
       var label = pick(dir);
       if (exit && exit.secret) label += " ✦";
-      b.appendChild(el("span", null, label));
+      b.appendChild(el("span", "compass__label", label));
 
       if (!exit) {
         b.disabled = true;
@@ -1029,8 +1196,6 @@
       panel.appendChild(altar);
     }
 
-    panel.appendChild(renderDiceTray(st));
-
     nodes.actions.replaceChildren(panel);
     nodes.actions.hidden = false;
   }
@@ -1088,6 +1253,21 @@
       vitals.appendChild(xpRow);
     }
     panel.appendChild(vitals);
+
+    var factions = el("section", "factions");
+    factions.appendChild(el("h4", "section-title", t("factionsTitle")));
+    ["court", "rebels", "hunters", "servants"].forEach(function (key) {
+      var v = (st.factions || {})[key] || 0;
+      var row = el("div", "factionrow");
+      row.appendChild(el("span", "factionrow__name", t("faction_" + key)));
+      var pips = el("span", "factionrow__pips");
+      for (var fi = 0; fi < 6; fi++) {
+        pips.appendChild(el("i", "factionpip" + (fi < v ? " factionpip--on" : "")));
+      }
+      row.appendChild(pips);
+      factions.appendChild(row);
+    });
+    panel.appendChild(factions);
 
     var grid = el("div", "statgrid");
     function stat(label, value, modifier, title) {
@@ -1173,7 +1353,9 @@
       panel.appendChild(foldSkills);
     }
 
-    nodes.sheet.replaceChildren(panel);
+    var dice = el("section", "panel panel--dice");
+    dice.appendChild(renderDiceTray(st));
+    nodes.sheet.replaceChildren(panel, dice);
     nodes.sheet.hidden = false;
     lastHp = c.hp;
   }
@@ -1222,8 +1404,13 @@
     hero.appendChild(id);
     inner.appendChild(hero);
 
-    inner.appendChild(el("h2", "final__banner", won ? t("winTitle") : t("loseTitle")));
-    inner.appendChild(el("p", "final__text", won ? t("winText") : t("loseText")));
+    var lang = st.lang || "ru";
+    var endings = D.UI[lang] && D.UI[lang].endings;
+    var ending = won && st.ending && endings ? endings[st.ending] : null;
+    inner.appendChild(el("h2", "final__banner",
+      won ? (ending ? ending.title : t("winTitle")) : t("loseTitle")));
+    inner.appendChild(el("p", "final__text",
+      won ? (ending ? ending.text : t("winText")) : t("loseText")));
 
     var stats = el("div", "final__stats");
     [
@@ -1234,6 +1421,9 @@
       ["XP", String(c.xp)]
     ].forEach(function (row) {
       stats.appendChild(el("span", "chip", row[0] + " " + row[1]));
+    });
+    Object.keys(st.factions || {}).forEach(function (key) {
+      if (st.factions[key]) stats.appendChild(el("span", "chip", t("faction_" + key) + " " + st.factions[key]));
     });
     inner.appendChild(stats);
 
@@ -1267,11 +1457,16 @@
 
   function moreMenu(st) {
     var wrap = el("div", "menu-wrap");
-    var btn = toolButton("⋯", function (event) {
+    var btn = el("button", "tool tool--more");
+    btn.type = "button";
+    btn.title = t("more");
+    btn.appendChild(el("span", null, "\u2630"));
+    btn.appendChild(el("span", "tool__text", t("menu")));
+    btn.addEventListener("click", function (event) {
       event.stopPropagation();
       wrap.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", wrap.classList.contains("is-open") ? "true" : "false");
-    }, { cls: "tool--icon", title: t("more") });
+    });
     btn.setAttribute("aria-haspopup", "true");
     btn.setAttribute("aria-expanded", "false");
     wrap.appendChild(btn);
@@ -1407,7 +1602,7 @@
   /* --- Сборка страницы -------------------------------------------------- */
 
   function hideGame() {
-    [nodes.map, nodes.actions, nodes.sheet].forEach(function (n) {
+    [nodes.map, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
       n.hidden = true;
       clear(n);
     });
@@ -1415,10 +1610,11 @@
 
   function renderGame() {
     nodes.map.hidden = false;
+    nodes.journal.hidden = false;
     nodes.actions.hidden = false;
     nodes.sheet.hidden = false;
-    var room = renderRoom();
-    nodes.story.replaceChildren(room);
+    nodes.story.replaceChildren(renderRoom());
+    renderJournal();
     renderMap();
     renderActions();
     renderSheet();
@@ -1438,6 +1634,10 @@
     if (st.phase !== "play") activeView = "room";
     document.body.dataset.phase = st.phase;
     document.body.dataset.view = activeView;
+    if (nodes.cmd) {
+      nodes.cmd.hidden = st.phase !== "play";
+      if (nodes.cmd.__input) nodes.cmd.__input.placeholder = t("cmdPlaceholder");
+    }
 
     if (st.phase === "menu") {
       hideGame();
@@ -1560,13 +1760,16 @@
 
   /* --- Ввод ------------------------------------------------------------- */
 
+  /* Физические клавиши: работают и в латинской, и в русской раскладке. */
+  var KEYCODE = {
+    KeyK: ["move", "north"], KeyJ: ["move", "south"],
+    KeyH: ["move", "west"], KeyL: ["move", "east"],
+    KeyF: ["attack"], KeyD: ["parry"], KeyP: ["drink"], KeyG: ["pickup"],
+    KeyX: ["search"], KeyR: ["rest"], KeyU: ["turn"], KeyB: ["hide"]
+  };
   var KEYMAP = {
-    k: ["move", "north"], ArrowUp: ["move", "north"],
-    j: ["move", "south"], ArrowDown: ["move", "south"],
-    h: ["move", "west"], ArrowLeft: ["move", "west"],
-    l: ["move", "east"], ArrowRight: ["move", "east"],
-    f: ["attack"], d: ["parry"], p: ["drink"], g: ["pickup"],
-    x: ["search"], r: ["rest"], u: ["turn"], b: ["hide"]
+    ArrowUp: ["move", "north"], ArrowDown: ["move", "south"],
+    ArrowLeft: ["move", "west"], ArrowRight: ["move", "east"]
   };
 
   document.addEventListener("keydown", function (event) {
@@ -1584,13 +1787,13 @@
     if (!nodes.modal.hidden) return;
 
     if (event.key === "?") { showHelp(); return; }
-    if (event.key === "t") { E.toggleLang(); return; }
-    if (event.key === "i") {
+    if (event.code === "KeyT") { E.toggleLang(); return; }
+    if (event.code === "KeyI") {
       var dice = document.querySelector(".dicetray");
       if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
       return;
     }
-    if (event.key === "c" && st.phase === "play") {
+    if (event.code === "KeyC" && st.phase === "play") {
       var left = H.spellSlotsLeft();
       var known = H.spellsKnown();
       for (var i = 0; i < known.length; i++) {
@@ -1598,7 +1801,20 @@
       }
       return;
     }
-    var action = KEYMAP[event.key];
+    if (st.phase === "play" && !st.pending) {
+      var cr = H.currentRoom();
+      if (cr.choices && cr.choices.length && !H.monsterAlive() && !(st.chosen && st.chosen[cr.id])) {
+        var idx = /^[1-9]$/.test(event.key) ? Number(event.key)
+          : (event.code && /^Digit[1-9]$/.test(event.code) ? Number(event.code.slice(5)) : 0);
+        if (idx >= 1 && idx <= cr.choices.length) {
+          event.preventDefault();
+          E.act("choose", cr.choices[idx - 1].id);
+          return;
+        }
+      }
+    }
+
+    var action = KEYCODE[event.code] || KEYMAP[event.key];
     if (action && st.phase === "play") {
       event.preventDefault();
       E.act(action[0], action[1]);
@@ -1656,5 +1872,6 @@
   applyTheme();
   E.start();
   E.onChange(render);
+  buildCmdBar();
   renderNow();
 })(window);

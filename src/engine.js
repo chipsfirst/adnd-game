@@ -298,6 +298,8 @@
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
+    var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
+    if (rumors.length) say(rumors[d(rumors.length) - 1]);
     notify();
     save(true);
     return true;
@@ -320,6 +322,8 @@
       pending: null,
       pendingVow: null,
       chosen: {},
+      factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
+      ending: null,
       ash: 0,
       light: 12,
       peril: 0,
@@ -531,7 +535,7 @@
 
   var ASH_STEP = 10;
 
-  /* Пепел — часы подземелья. Каждый ход он растёт; на порогах — омен и беда. */
+  /* Луна — часы Дома. Каждый ход она поднимается; на порогах — омен и беда. */
   function addAsh(n) {
     state.ash = (state.ash || 0) + n;
     var step = Math.floor(state.ash / ASH_STEP);
@@ -539,6 +543,19 @@
       state.peril = Math.min(step, 5);
       var omens = (D.UI[state.lang] && D.UI[state.lang].ashOmens) || [];
       if (omens.length) say(pick(omens[Math.min(state.peril - 1, omens.length - 1)]));
+    }
+  }
+
+  function runHappening() {
+    var list = (D.UI[state.lang] && D.UI[state.lang].happenings) || [];
+    if (!list.length) return;
+    var ev = list[d(list.length) - 1];
+    say(ev.text);
+    if (ev.light) state.light = Math.max(0, (state.light || 0) + ev.light);
+    if (ev.ash) addAsh(ev.ash);
+    if (ev.hp) {
+      var hh = hero();
+      hh.hp = Math.max(1, hh.hp + ev.hp);
     }
   }
 
@@ -554,6 +571,26 @@
         say(t("lightOut"));
       }
     }
+    if (d(6) === 1) runHappening();
+  }
+
+  function addFaction(key, amount) {
+    if (!state.factions || typeof state.factions[key] !== "number") return;
+    state.factions[key] = Math.max(0, Math.min(6, state.factions[key] + (amount || 1)));
+    say(t("factionNote_" + key));
+  }
+
+  function endingKey() {
+    var f = state.factions || {};
+    var best = "keeper";
+    var bestVal = 2; /* нужен хотя бы 3, иначе — Хозяин */
+    ["hunters", "rebels", "servants"].forEach(function (k) {
+      if ((f[k] || 0) > bestVal) { bestVal = f[k]; best = k; }
+    });
+    if (best === "hunters") return "burn";
+    if (best === "rebels") return "throne";
+    if (best === "servants") return "freedom";
+    return "keeper";
   }
 
   function awardSeal() {
@@ -582,6 +619,7 @@
     if (r.boss) {
       state.over = "won";
       state.phase = "end";
+      state.ending = endingKey();
       var taken = ["bone", "ash", "ember"].filter(function (v) { return h.vows && h.vows[v]; });
       if (taken.length) {
         say(fmt(t("winVows"), taken.map(function (v) {
@@ -808,7 +846,7 @@
       h.paralysed = 0;
       h.effects = {};
       tick();
-      /* Отдых — это время: пепел растёт быстрее, и что-то может подняться. */
+      /* Отдых — это время: луна поднимается быстрее, и что-то может пробудиться. */
       addAsh(4);
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
       say(t("restDone"));
@@ -895,6 +933,7 @@
       if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
       if (e.potions) h.potions += e.potions;
       if (e.ash) addAsh(e.ash);
+      if (e.faction) addFaction(e.faction, e.amount || 1);
       say(pick(ch.outcome));
       tick();
     },
@@ -1012,6 +1051,12 @@
     return out;
   }
 
+  function describeRoom(r) {
+    var parts = String(pick(r.desc)).split("\n\n");
+    /* Последний say оказывается сверху, поэтому первый абзац добавляем последним. */
+    for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -1019,7 +1064,6 @@
     h.effects = {};
     h.paralysed = 0;
     tick();
-    say(fmt(t("enterLine"), pick(room(id).name)));
     if (!state.visitedBefore) state.visitedBefore = {};
     if (!state.visitedBefore[id]) {
       state.visitedBefore[id] = true;
@@ -1027,10 +1071,11 @@
       if (omen) say(pick(omen));
       gainXp(25);
     }
+    say(fmt(t("enterLine"), pick(room(id).name)));
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
-      /* Чем гуще пепел, тем чаще твари застают врасплох. */
+      /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
   }
@@ -1103,6 +1148,8 @@
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
       if (!s.chosen) s.chosen = {};
+      if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
+      if (typeof s.ending === "undefined") s.ending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -1193,6 +1240,18 @@
       var rolls = (p.rolls || []).concat([roll]);
       state.pending = null;
       root.Engine.act(p.action, p.arg, { rolls: rolls });
+    },
+    note: function (text) {
+      if (!state) return;
+      say(text);
+      notify();
+      save(true);
+    },
+    describe: function () {
+      if (!state || !state.hero) return;
+      describeRoom(currentRoom());
+      notify();
+      save(true);
     },
     save: save,
     load: load,
