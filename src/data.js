@@ -6,6 +6,7 @@
     village: {
       id: "village", x: 0, y: -2,
       name: { ru: "Деревня у моста", en: "Village by the Bridge" },
+      air: { ru: "сырой землёй, дымом и мокрой шерстью", en: "of wet earth, smoke and damp wool" },
       desc: {
         ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.",
         en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back."
@@ -16,6 +17,7 @@
     chapel: {
       id: "chapel", x: -1, y: -1,
       name: { ru: "Часовня обетов", en: "Chapel of Vows" },
+      air: { ru: "ладаном, старым воском и холодным камнем", en: "of incense, old wax and cold stone" },
       desc: {
         ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — кровь, вверху — сталь. Так в Терне запомнили три обета, которыми Дом держал гору.\n\nСтол не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
         en: "The chapel is small, but its walls are painted in three tiers: bone below, blood in the middle, steel above. That is how Thurn remembered the three vows with which the House held the mountain.\n\nThe table has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
@@ -26,6 +28,7 @@
     graveyard: {
       id: "graveyard", x: 1, y: -1,
       name: { ru: "Погост", en: "The Graveyard" },
+      air: { ru: "мокрой глиной, мхом и чем-то сладковатым", en: "of wet clay, moss and something sweetish" },
       desc: {
         ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Певец и Садовник.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
         en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Singer and the Gardener.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
@@ -37,6 +40,7 @@
     road: {
       id: "road", x: 0, y: -1,
       name: { ru: "Аллея к Дому", en: "The House Drive" },
+      air: { ru: "пылью, железом и багровой гарью", en: "of dust, iron and crimson soot" },
       desc: {
         ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной.",
         en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall."
@@ -46,6 +50,7 @@
     gate: {
       id: "gate", x: 0, y: 0,
       name: { ru: "Врата с пастью", en: "The Maw Gate" },
+      air: { ru: "ржавчиной, туманом и мокрой сталью", en: "of rust, fog and wet steel" },
       desc: {
         ru: "Кованые створки проржавели насквозь, но всё ещё держат туман. За спиной — сырой свет дня, впереди — двор, заросший чёрной травой. На камне выбито: «Кто войдёт — не выйдет тем же».",
         en: "The iron gates have rusted through, yet they still hold back the fog. Daylight glimmers behind you; ahead lies a courtyard choked with black grass. A carving reads: 'Who enters shall not leave the same.'"
@@ -55,6 +60,7 @@
     courtyard: {
       id: "courtyard", x: 0, y: 1,
       name: { ru: "Парадный двор", en: "The Forecourt" },
+      air: { ru: "битой травой, кровью и стоячей водой", en: "of crushed grass, blood and still water" },
       desc: {
         ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится.",
         en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it."
@@ -66,6 +72,7 @@
     nave: {
       id: "nave", x: 0, y: 2,
       name: { ru: "Большой зал", en: "The Great Hall" },
+      air: { ru: "пылью, свечным жиром и старым деревом", en: "of dust, tallow and old wood" },
       desc: {
         ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
         en: "Water stands knee-deep and smells of iron. The ceiling dissolves into darkness. The chairs have rotted, and a seashell rests on the dais: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
@@ -78,6 +85,7 @@
     hall: {
       id: "hall", x: -1, y: 2,
       name: { ru: "Столовая", en: "The Dining Hall" },
+      air: { ru: "остывшей золой, вином и плесенью", en: "of cold ash, wine and mould" },
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит.",
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
@@ -90,6 +98,7 @@
     armory: {
       id: "armory", x: 1, y: 2,
       name: { ru: "Оружейная", en: "The Armoury" },
+      air: { ru: "маслом, ржавчиной и кожей", en: "of oil, rust and leather" },
       desc: {
         ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
         en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
@@ -101,6 +110,7 @@
     cell: {
       id: "cell", x: 1, y: 3,
       name: { ru: "Комната прислуги", en: "Servants’ Room" },
+      air: { ru: "затхлой соломой, потом и щёлочью", en: "of stale straw, sweat and lye" },
       desc: {
         ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
         en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
@@ -112,6 +122,7 @@
     crypt: {
       id: "crypt", x: -1, y: 3,
       name: { ru: "Фамильная крипта", en: "Family Crypt" },
+      air: { ru: "сырым камнем, костью и землёй", en: "of damp stone, bone and earth" },
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову. Над ней, в трещине, светится печать.",
         en: "Stone niches recede in rows into the dark. On the far slab sits a figure in armor of bone, slowly turning its head. Above it, in a crack, a seal glimmers."
@@ -124,6 +135,7 @@
     library: {
       id: "library", x: 0, y: 3,
       name: { ru: "Библиотека", en: "The Library" },
+      air: { ru: "чернилами, пылью и сухой бумагой", en: "of ink, dust and dry paper" },
       desc: {
         ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
         en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
@@ -136,6 +148,7 @@
     ossuary: {
       id: "ossuary", x: -1, y: 4,
       name: { ru: "Костехранилище", en: "The Ossuary" },
+      air: { ru: "костью, известью и сладким тленом", en: "of bone, lime and sweet decay" },
       desc: {
         ru: "Стены сложены из черепов, и пустые глазницы смотрят в одну точку — вверх. В центре зала парит фигура в лохмотьях, сжимая вторую печать.",
         en: "The walls are stacked from skulls, and every empty socket stares at one point: upward. At the center of the hall drifts a figure in rags, clutching the second seal."
@@ -147,6 +160,7 @@
     scriptorium: {
       id: "scriptorium", x: 0, y: 4,
       name: { ru: "Кабинет", en: "The Study" },
+      air: { ru: "чернилами, воском и холодным пеплом", en: "of ink, wax and cold ash" },
       desc: {
         ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
         en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
@@ -158,6 +172,7 @@
     furnace: {
       id: "furnace", x: 1, y: 4,
       name: { ru: "Кухня", en: "The Kitchen" },
+      air: { ru: "гарью, жиром и остывшим металлом", en: "of soot, grease and cold metal" },
       desc: {
         ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, лежит третья печать.",
         en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Behind it, in the flame, lies the third seal."
@@ -168,6 +183,7 @@
     choir: {
       id: "choir", x: 0, y: 5,
       name: { ru: "Галерея портретов", en: "Portrait Gallery" },
+      air: { ru: "лаком, пылью и застоявшимся воздухом", en: "of varnish, dust and stale air" },
       desc: {
         ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы. У ближней банкетки кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
         en: "The ceiling rises like a whale's ribs. Hooded figures stand along the walls — not people, but pillars of blood. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
@@ -180,6 +196,7 @@
     throne: {
       id: "throne", x: 0, y: 6,
       name: { ru: "Тронный зал", en: "The Throne Hall" },
+      air: { ru: "воском, железом и древней пылью", en: "of wax, iron and ancient dust" },
       desc: {
         ru: "Кровь стоит по колено, и в ней угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — пульсирующий сгусток.",
         en: "Blood lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a pulsing clot where his heart used to be."
@@ -192,6 +209,7 @@
     vault: {
       id: "vault", x: 1, y: 5,
       name: { ru: "Тайник", en: "The Sealed Vault" },
+      air: { ru: "сухой кожей, золотом и мышиным помётом", en: "of dry leather, gold and mouse droppings" },
       desc: {
         ru: "Пыльная комната без окон. На постаменте — шкатулка с золотом, рядом два зелья и щит. В углу стоит статуя, слишком уж живая на вид — но она не двигается.",
         en: "A dusty windowless room. On a pedestal lies a strongbox of gold, two potions and a shield beside it. In the corner stands a statue that looks far too alive — but it does not move."
@@ -203,6 +221,7 @@
     tomb: {
       id: "tomb", x: -1, y: 5,
       name: { ru: "Усыпальница", en: "The Burial Hall" },
+      air: { ru: "смолой, бинтами и сухой землёй", en: "of resin, bandages and dry earth" },
       desc: {
         ru: "Саркофаги стоят вплотную, и на каждом вырезано одно и то же имя. В дальнем конце, в клубах пыли, стоит забинтованная фигура. Она не дышит, но ждёт.",
         en: "Sarcophagi stand shoulder to shoulder, each carved with the same name. At the far end, in a cloud of dust, stands a bandaged figure. It does not breathe, but it waits."
@@ -214,6 +233,7 @@
     pen: {
       id: "pen", x: 2, y: 3,
       name: { ru: "Псарня", en: "The Kennels" },
+      air: { ru: "соломой, зверем и кровью", en: "of straw, beast and blood" },
       desc: {
         ru: "Псарня для скота, разломанная изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
         en: "A kennel broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
@@ -225,6 +245,7 @@
     tower: {
       id: "tower", x: 2, y: 4,
       name: { ru: "Обсерватория", en: "The Observatory" },
+      air: { ru: "пылью, латунью и сквозняком", en: "of dust, brass and a draught" },
       desc: {
         ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет.",
         en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
@@ -236,6 +257,7 @@
     pit: {
       id: "pit", x: 1, y: 6,
       name: { ru: "Тюремный подвал", en: "The Cells" },
+      air: { ru: "сыростью, ржавчиной и стоячей водой", en: "of damp, rust and standing water" },
       desc: {
         ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.\n\nВ темноте у стены шевелятся цепи: кто-то сидел тут добровольно, судя по тому, как аккуратно сложены ключи.",
         en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating.\n\nChains stir against the far wall: someone sat here willingly, judging by how neatly the keys were stacked."
@@ -569,6 +591,8 @@
       noSuchItem: "Вы не видите такого предмета.",
       scanLabel: "Скан-линии",
       soundLabel: "Стук клавиш",
+      typeLabel: "Печать текста",
+      typeAuto: "авто",
       on: "вкл",
       off: "выкл",
       takeWhat: "Взять что?",
@@ -876,6 +900,8 @@
       noSuchItem: "You see no such thing.",
       scanLabel: "Scanlines",
       soundLabel: "Key clicks",
+      typeLabel: "Typing effect",
+      typeAuto: "auto",
       on: "on",
       off: "off",
       takeWhat: "Take what?",
@@ -1091,6 +1117,7 @@
     introLine: "Вы — %s, %s. Вы пришли в Терн с туманом и не помните, кто вас позвал.",
     introLine2: "Багровая луна идёт третью ночь. Она встаёт над Домом, и вместе с ней — тишина: в селе перестали называть имена.",
     enterLine: "Вы входите: %s.",
+    airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
@@ -1162,6 +1189,7 @@
     introLine: "You are %s, %s. You came to Thurn with the mist and do not remember who called you.",
     introLine2: "The crimson moon has hung for three nights. It rises over the House, and silence rises with it: in the village they have stopped saying names.",
     enterLine: "You enter: %s.",
+    airLine: "It smells",
     blocksLine: "%s blocks your way!",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",

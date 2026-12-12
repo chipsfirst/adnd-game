@@ -193,10 +193,17 @@
     return table[h.level];
   }
 
-  function say(text) {
+  /* kind — тип записи для оформления журнала: room, fight, system, event.
+     Лог остаётся массивом строк, типы лежат рядом, чтобы старые сейвы читались. */
+  function say(text, kind) {
     state.log.unshift(text);
+    if (!state.logKinds) state.logKinds = [];
+    state.logKinds.unshift(kind || "");
     state.logVersion = (state.logVersion || 0) + 1;
-    if (state.log.length > MAX_LOG) state.log.length = MAX_LOG;
+    if (state.log.length > MAX_LOG) {
+      state.log.length = MAX_LOG;
+      state.logKinds.length = MAX_LOG;
+    }
   }
 
   function playing() { return state && state.phase === "play" && !state.over; }
@@ -332,6 +339,7 @@
       loot: [],
       found: [],
       log: [],
+      logKinds: [],
       logVersion: 0,
       deadline: 60,
       variants: {},
@@ -509,7 +517,7 @@
       var half = saveThrow("sp");
       var dmgBlast = half ? Math.ceil(blast / 2) : blast;
       h.hp -= dmgBlast;
-      say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)));
+      say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)), "fight");
       if (h.hp <= 0) die();
       return;
     }
@@ -522,12 +530,12 @@
       if (klass(h.classId).id === "paladin") attAc += 1;
       var need = m.thac0 - attAc;
       var hit = roll === 20 || (roll !== 1 && roll >= need);
-      if (!hit) { say(fmt(t("enemyMiss"), pick(m.name))); return; }
+      if (!hit) { say(fmt(t("enemyMiss"), pick(m.name)), "fight"); return; }
 
       var dmg = rollDice(dice);
       h.hp -= dmg;
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
-      say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)));
+      say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
       if (dmg >= 0 && h.hp <= 0) { die(); return; }
       if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
 
@@ -651,7 +659,7 @@
     state.monsterStatus[h.location] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: true };
     h.kills += 1;
     if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
-    say(fmt(t("slainLine"), pick(m.name)));
+    say(fmt(t("slainLine"), pick(m.name)), "fight");
     gainGold(2 + Math.floor((m.xp || 0) / 5));
     awardSeal();
     gainXp(m.xp || 0);
@@ -717,7 +725,7 @@
     var hit = roll === 20 || (roll !== 1 && roll >= need);
     if (hidden) h.hidden = false;
     if (!hit) {
-      say(fmt(t("yourMiss"), roll, need));
+      say(fmt(t("yourMiss"), roll, need), "fight");
       if (opts.spellBonus) { /* no-op */ }
       return false;
     }
@@ -738,7 +746,7 @@
     dmg = Math.max(0, dmg);
     state.monsterHp[h.location] = Math.max(0, monsterHp(h.location) - dmg);
     var left = state.monsterHp[h.location];
-    say(fmt(roll === 20 ? t("yourCrit") : t("yourHit"), dmg, left));
+    say(fmt(roll === 20 ? t("yourCrit") : t("yourHit"), dmg, left), "fight");
     if (left <= 0) slay();
     return true;
   }
@@ -964,7 +972,7 @@
         h.potions -= 1;
         var heal = Math.min(rollDamage("2d4+2", t("rollHeal")), h.maxHp - h.hp);
         h.hp += heal;
-        say(fmt(t("drank"), heal));
+        say(fmt(t("drank"), heal), "system");
       });
     },
 
@@ -992,15 +1000,15 @@
         state.found.push(h.location);
         if (trapSkill && d(100) <= trapSkill) {
           gainGold(d(6) + 1);
-          say(t("trapFound"));
+          say(t("trapFound"), "system");
         } else {
-          say(t("searchNothing"));
+          say(t("searchNothing"), "system");
         }
         tick();
         return;
       }
       state.found.push(h.location);
-      if (stash) { say(t("searchFound")); applyItems(stash); }
+      if (stash) { say(t("searchFound"), "system"); applyItems(stash); }
       passages.forEach(function (dir) {
         var dname = R.DIRS ? R.DIRS.filter(function (x) { return x.id === dir; })[0] : null;
         say(fmt(t("searchPass"), dname ? pick(dname) : dir));
@@ -1026,8 +1034,8 @@
       /* Отдых — это время: луна поднимается быстрее, и что-то может пробудиться. */
       addAsh(4);
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
-      say(t("restDone"));
-      if (heal > 0) say(fmt(t("restHeal"), heal));
+      say(t("restDone"), "system");
+      if (heal > 0) say(fmt(t("restHeal"), heal), "system");
     },
 
     turn: function () {
@@ -1232,7 +1240,7 @@
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
     /* Последний say оказывается сверху, поэтому первый абзац добавляем последним. */
-    for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
+    for (var i = 0; i < parts.length; i++) say(parts[i], "room");
   }
 
   function briefLine(r) {
@@ -1273,23 +1281,28 @@
       gainXp(25);
     }
     var here = room(id);
+    /* Заголовок места — первым: лог разворачивается хронологически, и эта
+       строка становится верхней в блоке «куда я пришёл». */
+    say(fmt(t("enterLine"), pick(here.name)), "place");
     var full = firstVisit || state.verbose === true;
     if (full && here.desc) {
       describeRoom(here);
     } else {
-      say(briefLine(here));
+      say(briefLine(here), "room");
     }
+    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
     if (firstVisit) {
       var objs = roomObjects(here);
-      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
       state.variants = state.variants || {};
       if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-      var extra = alt || (D.EXTRA && D.EXTRA[id]);
-      if (extra) say(pick(extra));
+      if (state.verbose) {
+        var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+        var extra = alt || (D.EXTRA && D.EXTRA[id]);
+        if (extra) say(pick(extra), "room");
+      }
     }
-    if (firstVisit && here.omen) say(pick(here.omen));
-    say(fmt(t("enterLine"), pick(here.name)));
+    if (firstVisit && here.omen) say(pick(here.omen), "event");
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));

@@ -143,12 +143,26 @@
 
   /* --- Лист ------------------------------------------------------------- */
 
+  function ragged(w, h, step, amp) {
+    var pts = [];
+    var x, y;
+    for (x = 0; x < w; x += step) pts.push([x, Math.sin(x * 0.7) * amp]);
+    for (y = 0; y < h; y += step) pts.push([w + Math.sin(y * 0.8) * amp, y]);
+    for (x = w; x > 0; x -= step) pts.push([x, h + Math.sin(x * 0.6) * amp]);
+    for (y = h; y > 0; y -= step) pts.push([Math.sin(y * 0.75) * amp, y]);
+    return "M" + pts.map(function (q) { return n(q[0]) + " " + n(q[1]); }).join(" L") + " Z";
+  }
+
   function paper(g, p) {
     var out = [];
-    out.push(rect(0, 0, g.w, g.h, "dmap__paper", ' rx="3"'));
-    out.push(rect(0, 0, g.w, g.h, "dmap__grain", ' fill="url(#' + p + 'grain)"'));
-    out.push(rect(5, 5, g.w - 10, g.h - 10, "dmap__border", ' rx="2"'));
-    out.push(path("M" + (g.w / 2) + " 7 V" + (g.h - 7), "dmap__fold"));
+    out.push(path(ragged(g.w, g.h, 26, 1.6), "dmap__paper", ' style="fill:url(#' + p + 'sheet)"'));
+    out.push(rect(0, 0, g.w, g.h, "dmap__grid", ' style="fill:url(#' + p + 'grid)"'));
+    out.push(rect(0, 0, g.w, g.h, "dmap__grain", ' style="fill:url(#' + p + 'grain)"'));
+    out.push(path(ragged(g.w - 12, g.h - 12, 30, 1.2), "dmap__border",
+      ' transform="translate(6,6)"'));
+    out.push(path(ragged(g.w - 20, g.h - 20, 34, 1), "dmap__border dmap__border--inner",
+      ' transform="translate(10,10)"'));
+    out.push(path("M" + (g.w / 2) + " 8 V" + (g.h - 8), "dmap__fold"));
     return out.join("");
   }
 
@@ -162,11 +176,21 @@
   }
 
   function compass(cx, cy) {
+    var rays = "";
+    for (var i = 0; i < 8; i++) {
+      var a = (i * Math.PI) / 4;
+      var r1 = i % 2 ? 4.2 : 7.4;
+      var r2 = i % 2 ? 7.4 : 11.2;
+      rays += line(Math.sin(a) * r1, -Math.cos(a) * r1, Math.sin(a) * r2, -Math.cos(a) * r2,
+        "dmap__compass-ray");
+    }
     return '<g transform="translate(' + n(cx) + ',' + n(cy) + ')">' +
-      circle(0, 0, 9, "dmap__compass-ring") +
-      path("M0 -12 L2.6 -1 L0 -3 L-2.6 -1 Z", "dmap__compass-n") +
-      path("M0 12 L2.2 2 L0 4 L-2.2 2 Z", "dmap__compass-s") +
-      text(0, -15, "N", "dmap__micro", 5, "middle") +
+      circle(0, 0, 11.4, "dmap__compass-ring") +
+      circle(0, 0, 5.6, "dmap__compass-ring dmap__compass-ring--inner") +
+      rays +
+      path("M0 -13 L2.4 -1.4 L0 -3.2 L-2.4 -1.4 Z", "dmap__compass-n") +
+      path("M0 13 L2 -1.4 L0 1.2 L-2 -1.4 Z", "dmap__compass-s") +
+      text(0, -16.5, "N", "dmap__compass-letter", 5.4, "middle") +
       "</g>";
   }
 
@@ -205,6 +229,7 @@
       if (Math.abs(x - gateX) < gap / 2 + 4) continue;
       out.push(line(x, y - 3, x, y, "dmap__crenel"));
     }
+    out.push(rect(x1, y - 2.6, x2 - x1, 2.6, "dmap__wall-hatch", ' style="fill:url(#' + C.prefix + 'hatch)"'));
     [x1 + 2, gateX - gap / 2 - 5, gateX + gap / 2 + 5, x2 - 2].forEach(function (tx) {
       out.push(rect(tx - 3, y - 7, 6, 14, "dmap__tower"));
     });
@@ -343,6 +368,8 @@
       out.push(circle(r.cx, r.cy, 7, "dmap__waypoint"));
       out.push(circle(r.cx, r.cy, 2, "dmap__waypoint-dot"));
     } else {
+      var wall = { x: r.x - 2.2, y: r.y - 2.2, w: r.w + 4.4, h: r.h + 4.4, id: r.id };
+      out.push(path(roomPath(wall), "dmap__room-wall"));
       out.push(path(roomPath(r), cls));
     }
 
@@ -427,8 +454,8 @@
 
   function label(id, r) {
     var name = wrapName(pick(D.ROOMS[id].name));
-    var size = 6;
-    var lh = 6.6;
+    var size = 6.6;
+    var lh = 7.2;
     var width = 0;
     name.forEach(function (s) { width = Math.max(width, s.length * 3.1); });
     var boxW = width + 7;
@@ -676,7 +703,10 @@
     out.push('<svg class="dmap dmap--focus' + (foe ? " dmap--focus--danger" : "") +
       '" viewBox="0 0 ' + n(S) + " " + n(H) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
       esc(pick(D.ROOMS[id].name)) + '">');
-    out.push(rect(0, 0, S, H, "dmap__sheetlight"));
+    out.push(defs(C.prefix));
+    out.push(rect(0, 0, S, H, "dmap__sheetlight", ' style="fill:url(#' + C.prefix + 'sheet)"'));
+    out.push(rect(0, 0, S, H, "dmap__grid", ' style="fill:url(#' + C.prefix + 'grid)"'));
+    out.push(rect(0, 0, S, H, "dmap__grain", ' style="fill:url(#' + C.prefix + 'grain)"'));
     out.push('<g transform="translate(' + n(ox) + ',' + n(oy) + ')">');
 
     /* Коридоры к соседям; неизвестные — пунктиром. */
@@ -741,12 +771,28 @@
   function defs(prefix) {
     return '<defs>' +
       '<radialGradient id="' + prefix + 'glow" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".34"/>' +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/>' +
       '<stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>' +
       "</radialGradient>" +
-      '<pattern id="' + prefix + 'grain" width="9" height="9" patternUnits="userSpaceOnUse">' +
-      '<circle cx="1.5" cy="2" r=".45" fill="var(--ink)" opacity=".16"/>' +
-      '<circle cx="6" cy="6.5" r=".35" fill="var(--ink)" stop-opacity=".12"/>' +
+      '<linearGradient id="' + prefix + 'sheet" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#efe3c8"/>' +
+      '<stop offset=".45" stop-color="#e6d7b4"/>' +
+      '<stop offset="1" stop-color="#d8c49c"/>' +
+      "</linearGradient>" +
+      '<pattern id="' + prefix + 'grid" width="10" height="10" patternUnits="userSpaceOnUse">' +
+      '<path d="M10 0H0V10" fill="none" stroke="#5a4a36" stroke-width=".45" opacity=".3"/>' +
+      "</pattern>" +
+      '<pattern id="' + prefix + 'hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink)" stroke-width=".9" opacity=".55"/>' +
+      "</pattern>" +
+      '<filter id="' + prefix + 'tex" x="0" y="0" width="100%" height="100%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .06 0"/>' +
+      "</filter>" +
+      '<pattern id="' + prefix + 'grain" width="14" height="14" patternUnits="userSpaceOnUse">' +
+      '<circle cx="2" cy="3" r=".5" fill="var(--ink)" opacity=".13"/>' +
+      '<circle cx="9" cy="8" r=".35" fill="var(--ink)" opacity=".1"/>' +
+      '<circle cx="5" cy="12" r=".6" fill="#8a6b3c" opacity=".08"/>' +
       "</pattern>" +
       "</defs>";
   }

@@ -45,6 +45,18 @@
   var lastCommand = "";
   var scanOn = readFlag("ashen-scan");
   var soundOn = readFlag("ashen-sound");
+  /* Режим печати: auto уважает «меньше движения», on/off — по выбору игрока. */
+  var typeMode = "auto";
+  try { typeMode = localStorage.getItem("ashen-type") || "auto"; } catch (e) { /* ignore */ }
+  function setTypeMode(mode) {
+    typeMode = mode;
+    try { localStorage.setItem("ashen-type", mode); } catch (e) { /* ignore */ }
+  }
+  function typeModeLabel() {
+    if (typeMode === "on") return t("on");
+    if (typeMode === "off") return t("off");
+    return t("typeAuto");
+  }
   var audioCtx = null;
 
   function readFlag(key) {
@@ -794,9 +806,43 @@
   }
 
   var seenLogVersion = null;
+  var journalKey = null;
+  var typeRun = 0;
+
+  /* Печатающийся текст: символ за символом, но не дольше секунды.
+     Системную настройку «меньше движения» уважаем и показываем сразу. */
+  function typeInto(node, text) {
+    var run = ++typeRun;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeMode === "off" || (typeMode === "auto" && still) || document.hidden || !text || text.length < 6) {
+      node.textContent = text;
+      return;
+    }
+    var duration = Math.min(2200, Math.max(460, text.length * 20));
+    var step = Math.max(1, Math.ceil(text.length / (duration / 16)));
+    var shown = 0;
+    node.classList.add("is-typing");
+    node.textContent = "";
+    var timer = setInterval(function () {
+      if (run !== typeRun) { clearInterval(timer); return; }
+      shown = Math.min(text.length, shown + step);
+      node.textContent = text.slice(0, shown);
+      var sc = node.closest ? node.closest(".journal__list") : null;
+      if (sc) sc.scrollTop = sc.scrollHeight;
+      if (shown >= text.length) {
+        clearInterval(timer);
+        node.classList.remove("is-typing");
+      }
+    }, 16);
+  }
 
   function renderJournal() {
     var st = E.getState();
+    var key = [st.logVersion || 0, st.hero.turn, st.pendingVow ? 1 : 0, st.lang].join("|");
+    if (key === journalKey) return;
+    journalKey = key;
+    typeRun += 1;
+
     var panel = el("section", "panel panel--journal");
     var head = el("div", "panel__head");
     head.appendChild(el("h3", "panel__title", t("journal")));
@@ -813,12 +859,22 @@
     } else {
       var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
       fresh = Math.min(fresh, st.log.length, 8);
-      st.log.forEach(function (entry, i) {
+      var kinds = st.logKinds || [];
+      /* Лог хранит новые записи сверху. В журнале они идут хронологически:
+         старые выше, новые ниже, и лента сама прокручивается к концу. */
+      for (var i = st.log.length - 1; i >= 0; i--) {
+        var entry = st.log[i];
+        var kind = kinds[i] || "";
         var cls = "journal__item";
+        if (kind) cls += " journal__item--" + kind;
         if (i < fresh) cls += " journal__item--new";
         if (i === 0) cls += " journal__item--latest";
-        list.appendChild(el("li", cls, hyphenate(entry)));
-      });
+        var li = el("li", cls);
+        var text = hyphenate(entry);
+        list.appendChild(li);
+        if (i === 0 && fresh > 0) typeInto(li, text);
+        else li.textContent = text;
+      }
       seenLogVersion = st.logVersion || 0;
     }
     panel.appendChild(list);
@@ -826,7 +882,14 @@
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) listEl.scrollTop = 0;
+    if (listEl) {
+      /* Догнать конец ленты: на мобильном высота списка считается после
+         раскладки, поэтому повторяем прокрутку на следующем кадре. */
+      listEl.scrollTop = listEl.scrollHeight;
+      setTimeout(function () {
+        if (listEl.isConnected) listEl.scrollTop = listEl.scrollHeight;
+      }, 60);
+    }
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -1527,6 +1590,10 @@
       soundOn = !soundOn;
       writeFlag("ashen-sound", soundOn);
       clickSound();
+      renderNow();
+    });
+    item(t("typeLabel") + ": " + typeModeLabel(), function () {
+      setTypeMode(typeMode === "auto" ? "on" : typeMode === "on" ? "off" : "auto");
       renderNow();
     });
     [1, 2, 3].forEach(function (n) {

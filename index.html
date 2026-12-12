@@ -5204,6 +5204,321 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   body[data-phase="play"] .col--center #map { display: block; }
 }
 
+/* --- Журнал: разные типы записей читаются с первого взгляда ------------ */
+.journal__list { gap: 12px; }
+.journal__item {
+  max-width: 64ch;
+  font-size: 0.93rem;
+  line-height: 1.66;
+  color: #9b9385;
+}
+
+.journal__item--room {
+  max-width: 62ch;
+  font-family: var(--mono);
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: #ded8ca;
+  letter-spacing: -0.012em;
+  margin-top: 2px;
+}
+
+.journal__item--fight { color: var(--rose); font-style: italic; }
+.journal__item--system {
+  color: var(--faint);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  letter-spacing: 0.015em;
+  margin-top: -2px;
+}
+.journal__item--event {
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+.journal__item--room::before { content: "§"; color: var(--accent-2); font-size: 0.95em; }
+.journal__item--fight::before { content: "✕"; color: var(--danger); }
+.journal__item--system::before { content: "·"; color: var(--faint); font-size: 1.3em; top: 0.35em; }
+.journal__item--event::before { content: "✦"; color: var(--accent); }
+
+.journal__item.is-typing::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--accent);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .journal__item.is-typing::after { animation: none; opacity: .55; }
+}
+
+html[data-theme="parchment"] .journal__item--room { color: #2b241a; }
+html[data-theme="parchment"] .journal__item--fight { color: #8a4a3c; }
+html[data-theme="parchment"] .journal__item--system { color: #8d8170; }
+html[data-theme="parchment"] .journal__item--event { color: #8a6520; }
+
+/* В фазе игры базовые правила задают один цвет всем записям — типы
+   возвращаем с той же специфичностью, но ниже в каскаде. */
+body[data-phase="play"] .journal__item {
+  font-size: 0.93rem;
+  line-height: 1.64;
+  color: #9b9385;
+}
+body[data-phase="play"] .journal__item--room {
+  font-family: var(--mono);
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: #ded8ca;
+}
+body[data-phase="play"] .journal__item--fight { color: var(--rose); }
+body[data-phase="play"] .journal__item--system {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--faint);
+}
+body[data-phase="play"] .journal__item--event {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  body[data-phase="play"] .journal__item { font-size: 0.9rem; line-height: 1.6; }
+  body[data-phase="play"] .journal__item--room { font-size: 0.9rem; line-height: 1.68; }
+  body[data-phase="play"] .journal__item--system { font-size: 0.8rem; }
+}
+
+/* Мобильные правила для #story #journal имеют id-специфичность —
+   типы записей задаём тем же путём, чтобы размер и шрифт различались. */
+body[data-phase="play"] #story #journal .journal__item {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #9b9385;
+}
+body[data-phase="play"] #story #journal .journal__item--room {
+  font-family: var(--mono);
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: #ded8ca;
+}
+body[data-phase="play"] #story #journal .journal__item--fight {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--rose);
+}
+body[data-phase="play"] #story #journal .journal__item--system {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--faint);
+}
+body[data-phase="play"] #story #journal .journal__item--event {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+/* --- Блок локации: заголовок, пара абзацев, запах ---------------------- */
+body[data-phase="play"] #story #journal .journal__item--place {
+  margin: 12px 0 2px;
+  padding: 9px 0 7px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+body[data-phase="play"] #story #journal .journal__item--place::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 0.9em;
+}
+body[data-phase="play"] #story #journal .journal__item--air {
+  margin-top: -2px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+body[data-phase="play"] #story #journal .journal__item--air::before {
+  content: "≈";
+  color: var(--faint);
+  font-size: 1.05em;
+}
+HTML
+python3 build.py 2>&1 | tail -1
+/* --- Карта как пергамент: чернила, штриховка, рукописные подписи ------- */
+.dmap {
+  --paper: #ece0c3;
+  --paper-2: #ddcda6;
+  --ink: #3a2e20;
+  --ink-soft: #56452f;
+  --ink-faint: #7d6a4f;
+  --foe: #9d3a26;
+  --loot: #8f5f1d;
+  --secret: #6b4a79;
+  --accent: #9b3b25;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+
+.dmap__grid { opacity: .75; }
+.dmap__grain { opacity: .35; mix-blend-mode: multiply; }
+
+.dmap__border {
+  fill: none;
+  stroke: #6b5637;
+  stroke-width: .9;
+  opacity: .75;
+}
+.dmap__border--inner { stroke-width: .5; opacity: .5; }
+.dmap__fold { stroke: #7a6444; stroke-width: .5; opacity: .3; }
+
+.dmap__title {
+  fill: #3a2e20;
+  font-family: Georgia, serif;
+  font-size: 8.4px;
+  letter-spacing: .18em;
+}
+.dmap__micro, .dmap__section { fill: #6c5a3f; }
+.dmap__section { letter-spacing: .16em; }
+
+.dmap__room-wall {
+  fill: none;
+  stroke: #2b2116;
+  stroke-width: 3.6;
+  stroke-linejoin: round;
+  opacity: .85;
+}
+.dmap__room {
+  fill: #e2d2ad;
+  fill-opacity: .62;
+  stroke: #2b2116;
+  stroke-width: 1.15;
+}
+.dmap__room--outdoor { fill: #dfd0aa; fill-opacity: .35; stroke-dasharray: none; }
+.dmap__room--unknown { fill: none; stroke: #7d6a4f; stroke-dasharray: 4 3; stroke-width: .8; }
+.dmap__room--current { fill: #d9c49a; fill-opacity: .9; stroke: #9b3b25; stroke-width: 1.6; }
+.dmap__room--locked { stroke: #9d3a26; stroke-dasharray: 4 2; }
+.dmap__room--secret { stroke: #6b4a79; stroke-dasharray: 3 3; }
+
+.dmap__corr, .dmap__path {
+  fill: #e2d2ad;
+  fill-opacity: .55;
+  stroke: #2b2116;
+  stroke-width: 1;
+}
+.dmap__corr--unknown, .dmap__path--unknown { opacity: .45; stroke-dasharray: 3 3; }
+.dmap__corr--secret { stroke: #6b4a79; stroke-dasharray: 3 2; }
+.dmap__corr--locked { stroke: #9d3a26; stroke-dasharray: 3 2; }
+
+.dmap__door-gap { stroke: #ece0c3; stroke-width: 4; }
+.dmap__door { stroke: #3a2e20; stroke-width: 1.1; }
+.dmap__door--secret { stroke: #6b4a79; stroke-dasharray: 2 1; }
+.dmap__door--locked { stroke: #9d3a26; }
+
+.dmap__furn { fill: none; stroke: #5d4c35; stroke-width: .8; opacity: .9; }
+.dmap__waypoint { fill: none; stroke: #3a2e20; stroke-width: 1; }
+.dmap__waypoint-dot { fill: #9b3b25; }
+
+.dmap__label-bg { fill: #efe3c8; fill-opacity: .88; stroke: none; }
+.dmap__label {
+  fill: #241b11;
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-style: italic;
+  letter-spacing: .02em;
+}
+.dmap__unknown-mark { fill: #7d6a4f; font-family: Georgia, serif; font-style: italic; }
+
+.dmap__mark-bg { stroke: none; }
+.dmap__mark-bg--foe { fill: #9d3a26; }
+.dmap__mark-bg--loot { fill: #8f5f1d; }
+.dmap__mark { font-family: Georgia, serif; font-weight: 700; }
+.dmap__mark--foe { fill: #f3e7cc; }
+.dmap__mark--loot { fill: #f3e7cc; }
+
+.dmap__wall-line { stroke: #3a2e20; stroke-width: 2.2; }
+.dmap__crenel { stroke: #3a2e20; stroke-width: 1; }
+.dmap__tower { fill: #ddcda6; stroke: #3a2e20; stroke-width: 1; }
+.dmap__wall-hatch { opacity: .35; }
+
+.dmap__compass-ring { fill: none; stroke: #4a3a27; stroke-width: .8; opacity: .8; }
+.dmap__compass-ring--inner { stroke-width: .5; opacity: .55; }
+.dmap__compass-ray { stroke: #4a3a27; stroke-width: .7; opacity: .7; }
+.dmap__compass-n { fill: #9b3b25; }
+.dmap__compass-s { fill: #7d6a4f; }
+.dmap__compass-letter { fill: #3a2e20; font-family: Georgia, serif; }
+
+.dmap__cartouche-text, .dmap__you-label { fill: #3a2e20; font-family: Georgia, serif; font-style: italic; }
+.dmap__you-dot { fill: #9b3b25; }
+.dmap__scale-line { stroke: #4a3a27; stroke-width: .7; }
+.dmap__empty { fill: #7d6a4f; font-family: Georgia, serif; font-style: italic; }
+
+/* Лист как найденный в доме: тень и лёгкий наклон. */
+.map-sheet, .map-full__sheet {
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));
+}
+.map-panel__body .map-sheet { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
+
+/* --- Фокус-карта в той же пергаментной манере --------------------------- */
+.dmap--focus .dmap__sheetlight { fill: url(#fzsheet); fill: #ebe0c4; }
+.dmap--focus .dmap__grid { opacity: .45; }
+.dmap--focus .dmap__grain { opacity: .3; mix-blend-mode: multiply; }
+
+.dmap__corridor { fill: none; stroke: #3a2e20; stroke-width: 1.3; }
+.dmap__corridor--unknown { stroke-dasharray: 4 3; opacity: .5; }
+.dmap__corridor--blocked { stroke: #9d3a26; stroke-width: 2; }
+
+.dmap__neighbour {
+  fill: #e6d8b8;
+  fill-opacity: .5;
+  stroke: #3a2e20;
+  stroke-width: .9;
+}
+.dmap__neighbour--unknown { fill: none; stroke: #7d6a4f; stroke-dasharray: 4 3; stroke-width: .8; }
+.dmap__neighbour--blocked { stroke: #9d3a26; stroke-dasharray: 4 2; }
+.dmap__nlabel {
+  fill: #2f2519;
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-style: italic;
+}
+.dmap__nmark { fill: #7d6a4f; font-family: Georgia, serif; }
+.dmap__bar { fill: #9d3a26; }
+
+.dmap--focus .dmap__room {
+  fill: #dccaa2;
+  fill-opacity: .92;
+  stroke: #3a2e20;
+  stroke-width: 2.6;
+}
+.dmap--focus .dmap__room--foe { stroke: #9d3a26; stroke-width: 3.2; }
+.dmap__exit { fill: #3a2e20; }
+.dmap__exit--locked { fill: #9d3a26; }
+.dmap__exit--secret { fill: #6b4a79; }
+
+.dmap__badge-bg { fill: #3a2e20; stroke: #ece0c3; stroke-width: 1; }
+.dmap__badge-bg--loot { fill: #8f5f1d; stroke: #ece0c3; }
+.dmap__badge-txt { fill: #f3e7cc; font-family: Georgia, serif; }
+.dmap__badge-txt--secret { fill: #6b4a79; }
+
+.dmap--focus .dmap__token-ring { fill: none; stroke: #9b3b25; stroke-width: 1.2; }
+.dmap--focus .dmap__token-body { fill: #f3e7cc; stroke: #9b3b25; }
+.dmap--focus .dmap__token-core { fill: #9b3b25; }
+.dmap--focus .dmap__token-nub { fill: #f3e7cc; }
+
 </style>
 </head>
 <body data-phase="menu">
@@ -5871,6 +6186,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     village: {
       id: "village", x: 0, y: -2,
       name: { ru: "Деревня у моста", en: "Village by the Bridge" },
+      air: { ru: "сырой землёй, дымом и мокрой шерстью", en: "of wet earth, smoke and damp wool" },
       desc: {
         ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.",
         en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back."
@@ -5881,6 +6197,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     chapel: {
       id: "chapel", x: -1, y: -1,
       name: { ru: "Часовня обетов", en: "Chapel of Vows" },
+      air: { ru: "ладаном, старым воском и холодным камнем", en: "of incense, old wax and cold stone" },
       desc: {
         ru: "Часовня мала, но стены расписаны в три яруса: внизу — кость, посередине — кровь, вверху — сталь. Так в Терне запомнили три обета, которыми Дом держал гору.\n\nСтол не разграблен. На нём лежат три монеты и записка: «Кто вернёт печати — вернёт имена».",
         en: "The chapel is small, but its walls are painted in three tiers: bone below, blood in the middle, steel above. That is how Thurn remembered the three vows with which the House held the mountain.\n\nThe table has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
@@ -5891,6 +6208,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     graveyard: {
       id: "graveyard", x: 1, y: -1,
       name: { ru: "Погост", en: "The Graveyard" },
+      air: { ru: "мокрой глиной, мхом и чем-то сладковатым", en: "of wet clay, moss and something sweetish" },
       desc: {
         ru: "Плиты стоят криво, и почти на всех имена стёрты — будто кто-то тёр их ладонью, год за годом. Уцелели три: Аскет, Певец и Садовник.\n\nПод тремя камнями земля просела изнутри. В изголовье одного лежит амулет, ещё тёплый.",
         en: "The slabs lean, and on almost every one the name is worn away — as if someone rubbed it out with a palm, year after year. Three survive: the Ascetic, the Singer and the Gardener.\n\nBeneath three stones the earth has sunk inward. An amulet lies at the head of one, still warm."
@@ -5902,6 +6220,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     road: {
       id: "road", x: 0, y: -1,
       name: { ru: "Аллея к Дому", en: "The House Drive" },
+      air: { ru: "пылью, железом и багровой гарью", en: "of dust, iron and crimson soot" },
       desc: {
         ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной.",
         en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall."
@@ -5911,6 +6230,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     gate: {
       id: "gate", x: 0, y: 0,
       name: { ru: "Врата с пастью", en: "The Maw Gate" },
+      air: { ru: "ржавчиной, туманом и мокрой сталью", en: "of rust, fog and wet steel" },
       desc: {
         ru: "Кованые створки проржавели насквозь, но всё ещё держат туман. За спиной — сырой свет дня, впереди — двор, заросший чёрной травой. На камне выбито: «Кто войдёт — не выйдет тем же».",
         en: "The iron gates have rusted through, yet they still hold back the fog. Daylight glimmers behind you; ahead lies a courtyard choked with black grass. A carving reads: 'Who enters shall not leave the same.'"
@@ -5920,6 +6240,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     courtyard: {
       id: "courtyard", x: 0, y: 1,
       name: { ru: "Парадный двор", en: "The Forecourt" },
+      air: { ru: "битой травой, кровью и стоячей водой", en: "of crushed grass, blood and still water" },
       desc: {
         ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится.",
         en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it."
@@ -5931,6 +6252,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     nave: {
       id: "nave", x: 0, y: 2,
       name: { ru: "Большой зал", en: "The Great Hall" },
+      air: { ru: "пылью, свечным жиром и старым деревом", en: "of dust, tallow and old wood" },
       desc: {
         ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
         en: "Water stands knee-deep and smells of iron. The ceiling dissolves into darkness. The chairs have rotted, and a seashell rests on the dais: they prayed to more than stone here. Beside it stands a stone offering bowl, and gold still has weight in it."
@@ -5943,6 +6265,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     hall: {
       id: "hall", x: -1, y: 2,
       name: { ru: "Столовая", en: "The Dining Hall" },
+      air: { ru: "остывшей золой, вином и плесенью", en: "of cold ash, wine and mould" },
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит.",
         en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
@@ -5955,6 +6278,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     armory: {
       id: "armory", x: 1, y: 2,
       name: { ru: "Оружейная", en: "The Armoury" },
+      air: { ru: "маслом, ржавчиной и кожей", en: "of oil, rust and leather" },
       desc: {
         ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
         en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
@@ -5966,6 +6290,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     cell: {
       id: "cell", x: 1, y: 3,
       name: { ru: "Комната прислуги", en: "Servants’ Room" },
+      air: { ru: "затхлой соломой, потом и щёлочью", en: "of stale straw, sweat and lye" },
       desc: {
         ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
         en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
@@ -5977,6 +6302,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     crypt: {
       id: "crypt", x: -1, y: 3,
       name: { ru: "Фамильная крипта", en: "Family Crypt" },
+      air: { ru: "сырым камнем, костью и землёй", en: "of damp stone, bone and earth" },
       desc: {
         ru: "Каменные ниши уходят рядами в темноту. На дальней плите сидит фигура в доспехе из костей и медленно поворачивает голову. Над ней, в трещине, светится печать.",
         en: "Stone niches recede in rows into the dark. On the far slab sits a figure in armor of bone, slowly turning its head. Above it, in a crack, a seal glimmers."
@@ -5989,6 +6315,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     library: {
       id: "library", x: 0, y: 3,
       name: { ru: "Библиотека", en: "The Library" },
+      air: { ru: "чернилами, пылью и сухой бумагой", en: "of ink, dust and dry paper" },
       desc: {
         ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
         en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
@@ -6001,6 +6328,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     ossuary: {
       id: "ossuary", x: -1, y: 4,
       name: { ru: "Костехранилище", en: "The Ossuary" },
+      air: { ru: "костью, известью и сладким тленом", en: "of bone, lime and sweet decay" },
       desc: {
         ru: "Стены сложены из черепов, и пустые глазницы смотрят в одну точку — вверх. В центре зала парит фигура в лохмотьях, сжимая вторую печать.",
         en: "The walls are stacked from skulls, and every empty socket stares at one point: upward. At the center of the hall drifts a figure in rags, clutching the second seal."
@@ -6012,6 +6340,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     scriptorium: {
       id: "scriptorium", x: 0, y: 4,
       name: { ru: "Кабинет", en: "The Study" },
+      air: { ru: "чернилами, воском и холодным пеплом", en: "of ink, wax and cold ash" },
       desc: {
         ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
         en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
@@ -6023,6 +6352,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     furnace: {
       id: "furnace", x: 1, y: 4,
       name: { ru: "Кухня", en: "The Kitchen" },
+      air: { ru: "гарью, жиром и остывшим металлом", en: "of soot, grease and cold metal" },
       desc: {
         ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, лежит третья печать.",
         en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Behind it, in the flame, lies the third seal."
@@ -6033,6 +6363,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     choir: {
       id: "choir", x: 0, y: 5,
       name: { ru: "Галерея портретов", en: "Portrait Gallery" },
+      air: { ru: "лаком, пылью и застоявшимся воздухом", en: "of varnish, dust and stale air" },
       desc: {
         ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы. У ближней банкетки кто-то обронил склянку, а восточная стена отзывается пустотой, если постучать.",
         en: "The ceiling rises like a whale's ribs. Hooded figures stand along the walls — not people, but pillars of blood. They sing without sound, and it makes your teeth ache. Someone dropped a vial by the nearest bench, and the eastern wall sounds hollow when struck."
@@ -6045,6 +6376,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     throne: {
       id: "throne", x: 0, y: 6,
       name: { ru: "Тронный зал", en: "The Throne Hall" },
+      air: { ru: "воском, железом и древней пылью", en: "of wax, iron and ancient dust" },
       desc: {
         ru: "Кровь стоит по колено, и в ней угадываются очертания придворных. На троне из обугленного дуба сидит тот, кто не согласился умирать: корона из чёрного стекла, вместо сердца — пульсирующий сгусток.",
         en: "Blood lies knee-deep here, and the shapes of courtiers can be guessed within it. On a throne of charred oak sits one who refused to die: a crown of black glass, a pulsing clot where his heart used to be."
@@ -6057,6 +6389,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     vault: {
       id: "vault", x: 1, y: 5,
       name: { ru: "Тайник", en: "The Sealed Vault" },
+      air: { ru: "сухой кожей, золотом и мышиным помётом", en: "of dry leather, gold and mouse droppings" },
       desc: {
         ru: "Пыльная комната без окон. На постаменте — шкатулка с золотом, рядом два зелья и щит. В углу стоит статуя, слишком уж живая на вид — но она не двигается.",
         en: "A dusty windowless room. On a pedestal lies a strongbox of gold, two potions and a shield beside it. In the corner stands a statue that looks far too alive — but it does not move."
@@ -6068,6 +6401,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     tomb: {
       id: "tomb", x: -1, y: 5,
       name: { ru: "Усыпальница", en: "The Burial Hall" },
+      air: { ru: "смолой, бинтами и сухой землёй", en: "of resin, bandages and dry earth" },
       desc: {
         ru: "Саркофаги стоят вплотную, и на каждом вырезано одно и то же имя. В дальнем конце, в клубах пыли, стоит забинтованная фигура. Она не дышит, но ждёт.",
         en: "Sarcophagi stand shoulder to shoulder, each carved with the same name. At the far end, in a cloud of dust, stands a bandaged figure. It does not breathe, but it waits."
@@ -6079,6 +6413,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     pen: {
       id: "pen", x: 2, y: 3,
       name: { ru: "Псарня", en: "The Kennels" },
+      air: { ru: "соломой, зверем и кровью", en: "of straw, beast and blood" },
       desc: {
         ru: "Псарня для скота, разломанная изнутри. Солома, кости, глубокие борозды в полу. В темноте горят два глаза и слышно дыхание размером с кузнечный мех.",
         en: "A kennel broken from the inside. Straw, bones, deep grooves in the floor. Two eyes burn in the dark, and the breathing sounds like a blacksmith's bellows."
@@ -6090,6 +6425,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     tower: {
       id: "tower", x: 2, y: 4,
       name: { ru: "Обсерватория", en: "The Observatory" },
+      air: { ru: "пылью, латунью и сквозняком", en: "of dust, brass and a draught" },
       desc: {
         ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет.",
         en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
@@ -6101,6 +6437,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     pit: {
       id: "pit", x: 1, y: 6,
       name: { ru: "Тюремный подвал", en: "The Cells" },
+      air: { ru: "сыростью, ржавчиной и стоячей водой", en: "of damp, rust and standing water" },
       desc: {
         ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом. Здесь что-то ело — и продолжает есть.\n\nВ темноте у стены шевелятся цепи: кто-то сидел тут добровольно, судя по тому, как аккуратно сложены ключи.",
         en: "Steps lead down into a room that smells of wet hide and iron. Something has been eating here — and is still eating.\n\nChains stir against the far wall: someone sat here willingly, judging by how neatly the keys were stacked."
@@ -6434,6 +6771,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       noSuchItem: "Вы не видите такого предмета.",
       scanLabel: "Скан-линии",
       soundLabel: "Стук клавиш",
+      typeLabel: "Печать текста",
+      typeAuto: "авто",
       on: "вкл",
       off: "выкл",
       takeWhat: "Взять что?",
@@ -6741,6 +7080,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       noSuchItem: "You see no such thing.",
       scanLabel: "Scanlines",
       soundLabel: "Key clicks",
+      typeLabel: "Typing effect",
+      typeAuto: "auto",
       on: "on",
       off: "off",
       takeWhat: "Take what?",
@@ -6956,6 +7297,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     introLine: "Вы — %s, %s. Вы пришли в Терн с туманом и не помните, кто вас позвал.",
     introLine2: "Багровая луна идёт третью ночь. Она встаёт над Домом, и вместе с ней — тишина: в селе перестали называть имена.",
     enterLine: "Вы входите: %s.",
+    airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
@@ -7027,6 +7369,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     introLine: "You are %s, %s. You came to Thurn with the mist and do not remember who called you.",
     introLine2: "The crimson moon has hung for three nights. It rises over the House, and silence rises with it: in the village they have stopped saying names.",
     enterLine: "You enter: %s.",
+    airLine: "It smells",
     blocksLine: "%s blocks your way!",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
@@ -7780,12 +8123,26 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
 
   /* --- Лист ------------------------------------------------------------- */
 
+  function ragged(w, h, step, amp) {
+    var pts = [];
+    var x, y;
+    for (x = 0; x < w; x += step) pts.push([x, Math.sin(x * 0.7) * amp]);
+    for (y = 0; y < h; y += step) pts.push([w + Math.sin(y * 0.8) * amp, y]);
+    for (x = w; x > 0; x -= step) pts.push([x, h + Math.sin(x * 0.6) * amp]);
+    for (y = h; y > 0; y -= step) pts.push([Math.sin(y * 0.75) * amp, y]);
+    return "M" + pts.map(function (q) { return n(q[0]) + " " + n(q[1]); }).join(" L") + " Z";
+  }
+
   function paper(g, p) {
     var out = [];
-    out.push(rect(0, 0, g.w, g.h, "dmap__paper", ' rx="3"'));
-    out.push(rect(0, 0, g.w, g.h, "dmap__grain", ' fill="url(#' + p + 'grain)"'));
-    out.push(rect(5, 5, g.w - 10, g.h - 10, "dmap__border", ' rx="2"'));
-    out.push(path("M" + (g.w / 2) + " 7 V" + (g.h - 7), "dmap__fold"));
+    out.push(path(ragged(g.w, g.h, 26, 1.6), "dmap__paper", ' style="fill:url(#' + p + 'sheet)"'));
+    out.push(rect(0, 0, g.w, g.h, "dmap__grid", ' style="fill:url(#' + p + 'grid)"'));
+    out.push(rect(0, 0, g.w, g.h, "dmap__grain", ' style="fill:url(#' + p + 'grain)"'));
+    out.push(path(ragged(g.w - 12, g.h - 12, 30, 1.2), "dmap__border",
+      ' transform="translate(6,6)"'));
+    out.push(path(ragged(g.w - 20, g.h - 20, 34, 1), "dmap__border dmap__border--inner",
+      ' transform="translate(10,10)"'));
+    out.push(path("M" + (g.w / 2) + " 8 V" + (g.h - 8), "dmap__fold"));
     return out.join("");
   }
 
@@ -7799,11 +8156,21 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   }
 
   function compass(cx, cy) {
+    var rays = "";
+    for (var i = 0; i < 8; i++) {
+      var a = (i * Math.PI) / 4;
+      var r1 = i % 2 ? 4.2 : 7.4;
+      var r2 = i % 2 ? 7.4 : 11.2;
+      rays += line(Math.sin(a) * r1, -Math.cos(a) * r1, Math.sin(a) * r2, -Math.cos(a) * r2,
+        "dmap__compass-ray");
+    }
     return '<g transform="translate(' + n(cx) + ',' + n(cy) + ')">' +
-      circle(0, 0, 9, "dmap__compass-ring") +
-      path("M0 -12 L2.6 -1 L0 -3 L-2.6 -1 Z", "dmap__compass-n") +
-      path("M0 12 L2.2 2 L0 4 L-2.2 2 Z", "dmap__compass-s") +
-      text(0, -15, "N", "dmap__micro", 5, "middle") +
+      circle(0, 0, 11.4, "dmap__compass-ring") +
+      circle(0, 0, 5.6, "dmap__compass-ring dmap__compass-ring--inner") +
+      rays +
+      path("M0 -13 L2.4 -1.4 L0 -3.2 L-2.4 -1.4 Z", "dmap__compass-n") +
+      path("M0 13 L2 -1.4 L0 1.2 L-2 -1.4 Z", "dmap__compass-s") +
+      text(0, -16.5, "N", "dmap__compass-letter", 5.4, "middle") +
       "</g>";
   }
 
@@ -7842,6 +8209,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       if (Math.abs(x - gateX) < gap / 2 + 4) continue;
       out.push(line(x, y - 3, x, y, "dmap__crenel"));
     }
+    out.push(rect(x1, y - 2.6, x2 - x1, 2.6, "dmap__wall-hatch", ' style="fill:url(#' + C.prefix + 'hatch)"'));
     [x1 + 2, gateX - gap / 2 - 5, gateX + gap / 2 + 5, x2 - 2].forEach(function (tx) {
       out.push(rect(tx - 3, y - 7, 6, 14, "dmap__tower"));
     });
@@ -7980,6 +8348,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       out.push(circle(r.cx, r.cy, 7, "dmap__waypoint"));
       out.push(circle(r.cx, r.cy, 2, "dmap__waypoint-dot"));
     } else {
+      var wall = { x: r.x - 2.2, y: r.y - 2.2, w: r.w + 4.4, h: r.h + 4.4, id: r.id };
+      out.push(path(roomPath(wall), "dmap__room-wall"));
       out.push(path(roomPath(r), cls));
     }
 
@@ -8064,8 +8434,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
 
   function label(id, r) {
     var name = wrapName(pick(D.ROOMS[id].name));
-    var size = 6;
-    var lh = 6.6;
+    var size = 6.6;
+    var lh = 7.2;
     var width = 0;
     name.forEach(function (s) { width = Math.max(width, s.length * 3.1); });
     var boxW = width + 7;
@@ -8313,7 +8683,10 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     out.push('<svg class="dmap dmap--focus' + (foe ? " dmap--focus--danger" : "") +
       '" viewBox="0 0 ' + n(S) + " " + n(H) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
       esc(pick(D.ROOMS[id].name)) + '">');
-    out.push(rect(0, 0, S, H, "dmap__sheetlight"));
+    out.push(defs(C.prefix));
+    out.push(rect(0, 0, S, H, "dmap__sheetlight", ' style="fill:url(#' + C.prefix + 'sheet)"'));
+    out.push(rect(0, 0, S, H, "dmap__grid", ' style="fill:url(#' + C.prefix + 'grid)"'));
+    out.push(rect(0, 0, S, H, "dmap__grain", ' style="fill:url(#' + C.prefix + 'grain)"'));
     out.push('<g transform="translate(' + n(ox) + ',' + n(oy) + ')">');
 
     /* Коридоры к соседям; неизвестные — пунктиром. */
@@ -8378,12 +8751,28 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   function defs(prefix) {
     return '<defs>' +
       '<radialGradient id="' + prefix + 'glow" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".34"/>' +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/>' +
       '<stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>' +
       "</radialGradient>" +
-      '<pattern id="' + prefix + 'grain" width="9" height="9" patternUnits="userSpaceOnUse">' +
-      '<circle cx="1.5" cy="2" r=".45" fill="var(--ink)" opacity=".16"/>' +
-      '<circle cx="6" cy="6.5" r=".35" fill="var(--ink)" stop-opacity=".12"/>' +
+      '<linearGradient id="' + prefix + 'sheet" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#efe3c8"/>' +
+      '<stop offset=".45" stop-color="#e6d7b4"/>' +
+      '<stop offset="1" stop-color="#d8c49c"/>' +
+      "</linearGradient>" +
+      '<pattern id="' + prefix + 'grid" width="10" height="10" patternUnits="userSpaceOnUse">' +
+      '<path d="M10 0H0V10" fill="none" stroke="#5a4a36" stroke-width=".45" opacity=".3"/>' +
+      "</pattern>" +
+      '<pattern id="' + prefix + 'hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink)" stroke-width=".9" opacity=".55"/>' +
+      "</pattern>" +
+      '<filter id="' + prefix + 'tex" x="0" y="0" width="100%" height="100%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .06 0"/>' +
+      "</filter>" +
+      '<pattern id="' + prefix + 'grain" width="14" height="14" patternUnits="userSpaceOnUse">' +
+      '<circle cx="2" cy="3" r=".5" fill="var(--ink)" opacity=".13"/>' +
+      '<circle cx="9" cy="8" r=".35" fill="var(--ink)" opacity=".1"/>' +
+      '<circle cx="5" cy="12" r=".6" fill="#8a6b3c" opacity=".08"/>' +
       "</pattern>" +
       "</defs>";
   }
@@ -8774,10 +9163,17 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     return table[h.level];
   }
 
-  function say(text) {
+  /* kind — тип записи для оформления журнала: room, fight, system, event.
+     Лог остаётся массивом строк, типы лежат рядом, чтобы старые сейвы читались. */
+  function say(text, kind) {
     state.log.unshift(text);
+    if (!state.logKinds) state.logKinds = [];
+    state.logKinds.unshift(kind || "");
     state.logVersion = (state.logVersion || 0) + 1;
-    if (state.log.length > MAX_LOG) state.log.length = MAX_LOG;
+    if (state.log.length > MAX_LOG) {
+      state.log.length = MAX_LOG;
+      state.logKinds.length = MAX_LOG;
+    }
   }
 
   function playing() { return state && state.phase === "play" && !state.over; }
@@ -8913,6 +9309,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       loot: [],
       found: [],
       log: [],
+      logKinds: [],
       logVersion: 0,
       deadline: 60,
       variants: {},
@@ -9090,7 +9487,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       var half = saveThrow("sp");
       var dmgBlast = half ? Math.ceil(blast / 2) : blast;
       h.hp -= dmgBlast;
-      say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)));
+      say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)), "fight");
       if (h.hp <= 0) die();
       return;
     }
@@ -9103,12 +9500,12 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       if (klass(h.classId).id === "paladin") attAc += 1;
       var need = m.thac0 - attAc;
       var hit = roll === 20 || (roll !== 1 && roll >= need);
-      if (!hit) { say(fmt(t("enemyMiss"), pick(m.name))); return; }
+      if (!hit) { say(fmt(t("enemyMiss"), pick(m.name)), "fight"); return; }
 
       var dmg = rollDice(dice);
       h.hp -= dmg;
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
-      say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)));
+      say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
       if (dmg >= 0 && h.hp <= 0) { die(); return; }
       if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
 
@@ -9232,7 +9629,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     state.monsterStatus[h.location] = { sleep: 0, held: 0, stun: 0, daze: 0, moraleChecked: true };
     h.kills += 1;
     if (!state.combatHintShown) { state.combatHintShown = true; say(t("combatHint")); }
-    say(fmt(t("slainLine"), pick(m.name)));
+    say(fmt(t("slainLine"), pick(m.name)), "fight");
     gainGold(2 + Math.floor((m.xp || 0) / 5));
     awardSeal();
     gainXp(m.xp || 0);
@@ -9298,7 +9695,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     var hit = roll === 20 || (roll !== 1 && roll >= need);
     if (hidden) h.hidden = false;
     if (!hit) {
-      say(fmt(t("yourMiss"), roll, need));
+      say(fmt(t("yourMiss"), roll, need), "fight");
       if (opts.spellBonus) { /* no-op */ }
       return false;
     }
@@ -9319,7 +9716,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     dmg = Math.max(0, dmg);
     state.monsterHp[h.location] = Math.max(0, monsterHp(h.location) - dmg);
     var left = state.monsterHp[h.location];
-    say(fmt(roll === 20 ? t("yourCrit") : t("yourHit"), dmg, left));
+    say(fmt(roll === 20 ? t("yourCrit") : t("yourHit"), dmg, left), "fight");
     if (left <= 0) slay();
     return true;
   }
@@ -9545,7 +9942,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
         h.potions -= 1;
         var heal = Math.min(rollDamage("2d4+2", t("rollHeal")), h.maxHp - h.hp);
         h.hp += heal;
-        say(fmt(t("drank"), heal));
+        say(fmt(t("drank"), heal), "system");
       });
     },
 
@@ -9573,15 +9970,15 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
         state.found.push(h.location);
         if (trapSkill && d(100) <= trapSkill) {
           gainGold(d(6) + 1);
-          say(t("trapFound"));
+          say(t("trapFound"), "system");
         } else {
-          say(t("searchNothing"));
+          say(t("searchNothing"), "system");
         }
         tick();
         return;
       }
       state.found.push(h.location);
-      if (stash) { say(t("searchFound")); applyItems(stash); }
+      if (stash) { say(t("searchFound"), "system"); applyItems(stash); }
       passages.forEach(function (dir) {
         var dname = R.DIRS ? R.DIRS.filter(function (x) { return x.id === dir; })[0] : null;
         say(fmt(t("searchPass"), dname ? pick(dname) : dir));
@@ -9607,8 +10004,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       /* Отдых — это время: луна поднимается быстрее, и что-то может пробудиться. */
       addAsh(4);
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
-      say(t("restDone"));
-      if (heal > 0) say(fmt(t("restHeal"), heal));
+      say(t("restDone"), "system");
+      if (heal > 0) say(fmt(t("restHeal"), heal), "system");
     },
 
     turn: function () {
@@ -9813,7 +10210,7 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
     /* Последний say оказывается сверху, поэтому первый абзац добавляем последним. */
-    for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
+    for (var i = 0; i < parts.length; i++) say(parts[i], "room");
   }
 
   function briefLine(r) {
@@ -9854,23 +10251,28 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       gainXp(25);
     }
     var here = room(id);
+    /* Заголовок места — первым: лог разворачивается хронологически, и эта
+       строка становится верхней в блоке «куда я пришёл». */
+    say(fmt(t("enterLine"), pick(here.name)), "place");
     var full = firstVisit || state.verbose === true;
     if (full && here.desc) {
       describeRoom(here);
     } else {
-      say(briefLine(here));
+      say(briefLine(here), "room");
     }
+    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
     if (firstVisit) {
       var objs = roomObjects(here);
-      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
       state.variants = state.variants || {};
       if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-      var extra = alt || (D.EXTRA && D.EXTRA[id]);
-      if (extra) say(pick(extra));
+      if (state.verbose) {
+        var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+        var extra = alt || (D.EXTRA && D.EXTRA[id]);
+        if (extra) say(pick(extra), "room");
+      }
     }
-    if (firstVisit && here.omen) say(pick(here.omen));
-    say(fmt(t("enterLine"), pick(here.name)));
+    if (firstVisit && here.omen) say(pick(here.omen), "event");
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
@@ -10144,6 +10546,18 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   var lastCommand = "";
   var scanOn = readFlag("ashen-scan");
   var soundOn = readFlag("ashen-sound");
+  /* Режим печати: auto уважает «меньше движения», on/off — по выбору игрока. */
+  var typeMode = "auto";
+  try { typeMode = localStorage.getItem("ashen-type") || "auto"; } catch (e) { /* ignore */ }
+  function setTypeMode(mode) {
+    typeMode = mode;
+    try { localStorage.setItem("ashen-type", mode); } catch (e) { /* ignore */ }
+  }
+  function typeModeLabel() {
+    if (typeMode === "on") return t("on");
+    if (typeMode === "off") return t("off");
+    return t("typeAuto");
+  }
   var audioCtx = null;
 
   function readFlag(key) {
@@ -10893,9 +11307,43 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
   }
 
   var seenLogVersion = null;
+  var journalKey = null;
+  var typeRun = 0;
+
+  /* Печатающийся текст: символ за символом, но не дольше секунды.
+     Системную настройку «меньше движения» уважаем и показываем сразу. */
+  function typeInto(node, text) {
+    var run = ++typeRun;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeMode === "off" || (typeMode === "auto" && still) || document.hidden || !text || text.length < 6) {
+      node.textContent = text;
+      return;
+    }
+    var duration = Math.min(2200, Math.max(460, text.length * 20));
+    var step = Math.max(1, Math.ceil(text.length / (duration / 16)));
+    var shown = 0;
+    node.classList.add("is-typing");
+    node.textContent = "";
+    var timer = setInterval(function () {
+      if (run !== typeRun) { clearInterval(timer); return; }
+      shown = Math.min(text.length, shown + step);
+      node.textContent = text.slice(0, shown);
+      var sc = node.closest ? node.closest(".journal__list") : null;
+      if (sc) sc.scrollTop = sc.scrollHeight;
+      if (shown >= text.length) {
+        clearInterval(timer);
+        node.classList.remove("is-typing");
+      }
+    }, 16);
+  }
 
   function renderJournal() {
     var st = E.getState();
+    var key = [st.logVersion || 0, st.hero.turn, st.pendingVow ? 1 : 0, st.lang].join("|");
+    if (key === journalKey) return;
+    journalKey = key;
+    typeRun += 1;
+
     var panel = el("section", "panel panel--journal");
     var head = el("div", "panel__head");
     head.appendChild(el("h3", "panel__title", t("journal")));
@@ -10912,12 +11360,22 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     } else {
       var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
       fresh = Math.min(fresh, st.log.length, 8);
-      st.log.forEach(function (entry, i) {
+      var kinds = st.logKinds || [];
+      /* Лог хранит новые записи сверху. В журнале они идут хронологически:
+         старые выше, новые ниже, и лента сама прокручивается к концу. */
+      for (var i = st.log.length - 1; i >= 0; i--) {
+        var entry = st.log[i];
+        var kind = kinds[i] || "";
         var cls = "journal__item";
+        if (kind) cls += " journal__item--" + kind;
         if (i < fresh) cls += " journal__item--new";
         if (i === 0) cls += " journal__item--latest";
-        list.appendChild(el("li", cls, hyphenate(entry)));
-      });
+        var li = el("li", cls);
+        var text = hyphenate(entry);
+        list.appendChild(li);
+        if (i === 0 && fresh > 0) typeInto(li, text);
+        else li.textContent = text;
+      }
       seenLogVersion = st.logVersion || 0;
     }
     panel.appendChild(list);
@@ -10925,7 +11383,14 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) listEl.scrollTop = 0;
+    if (listEl) {
+      /* Догнать конец ленты: на мобильном высота списка считается после
+         раскладки, поэтому повторяем прокрутку на следующем кадре. */
+      listEl.scrollTop = listEl.scrollHeight;
+      setTimeout(function () {
+        if (listEl.isConnected) listEl.scrollTop = listEl.scrollHeight;
+      }, 60);
+    }
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -11626,6 +12091,10 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
       soundOn = !soundOn;
       writeFlag("ashen-sound", soundOn);
       clickSound();
+      renderNow();
+    });
+    item(t("typeLabel") + ": " + typeModeLabel(), function () {
+      setTypeMode(typeMode === "auto" ? "on" : typeMode === "on" ? "off" : "auto");
       renderNow();
     });
     [1, 2, 3].forEach(function (n) {
