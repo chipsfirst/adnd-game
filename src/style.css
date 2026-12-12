@@ -4527,3 +4527,635 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 @media (max-width: 1080px) {
   .statusbar { display: none; }
 }
+
+/* --- Мобильный экран: действия всегда под рукой ------------------------ */
+@media (max-width: 1320px) {
+  /* Действия не прячем: на телефоне это главный экран игры. */
+  body[data-view="room"] #story #actions,
+  body[data-view="actions"] #story #actions {
+    display: flex;
+    flex: 0 0 auto;
+    max-height: 34vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  body[data-view="room"] #story #storyBody,
+  body[data-view="actions"] #story #storyBody {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  body[data-view="room"] #story,
+  body[data-view="actions"] #story {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #story #journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #story #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #story #actions .panel--actions { padding: 6px 8px; gap: 4px; }
+}
+
+@media (max-width: 760px) {
+  /* Компас — четыре кнопки в ряд, чтобы не съедал пол-экрана. */
+  .actiontop {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .compass {
+    width: 100%;
+    aspect-ratio: auto;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr;
+    gap: 6px;
+    margin: 0;
+  }
+  .compass__btn { min-height: 42px; flex-direction: row; gap: 6px; }
+  .compass__label { display: inline; font-size: 0.62rem; }
+
+  #actions .act { min-height: 42px; font-size: 0.78rem; }
+  #story #journal .journal__item { font-size: 0.82rem; line-height: 1.4; }
+  .panel--story { padding: 12px 14px; }
+  .room__name { font-size: 1.16rem; }
+  .room__desc { -webkit-line-clamp: 2; font-size: 0.92rem; }
+  .room__desc.is-open { -webkit-line-clamp: unset; }
+}
+
+/* На карте действия тоже под рукой: с карты можно ходить. */
+@media (max-width: 1320px) {
+  body[data-view="map"] .board {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(100dvh - 53px);
+    overflow: hidden;
+  }
+  body[data-view="map"] #center {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+  body[data-view="map"] #center #map { flex: 1 1 auto; min-height: 0; }
+  body[data-view="map"] #story {
+    display: flex;
+    order: 2;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  body[data-view="map"] #story #storyBody,
+  body[data-view="map"] #story #journal,
+  body[data-view="map"] #story #cmdbar { display: none; }
+  body[data-view="map"] #story #actions {
+    display: flex;
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1320px) {
+  body[data-view="map"] #story { height: auto; max-height: none; }
+  body[data-view="map"] #center { height: auto; }
+}
+
+/* Журнал не должен исчезать в бою: панель действий прокручивается внутри. */
+@media (max-width: 760px) {
+  #story #actions { max-height: 208px; }
+  #story #journal { min-height: 120px; }
+  #actions .act { min-height: 38px; }
+  .compass__btn { min-height: 38px; }
+}
+
+@media (max-width: 760px) {
+  body[data-view="room"] #story #actions,
+  body[data-view="actions"] #story #actions { max-height: 200px; }
+  body[data-view="map"] #story #actions { max-height: 200px; }
+}
+
+/* --- Карта открывается по кнопке, отдельной колонки больше нет ---------- */
+.col--center { display: none !important; }
+
+@media (min-width: 1321px) {
+  .board {
+    grid-template-columns: minmax(0, 820px) 330px;
+    justify-content: center;
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1320px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  body[data-phase="play"] .board { display: flex; }
+}
+
+/* Кнопка карты в тулбаре. */
+.tool--map { gap: 6px; padding: 0 12px; }
+@media (max-width: 760px) {
+  .tool--map { padding: 0 10px; }
+  .tool--map .tool__text { display: none; }
+}
+
+/* На планшете колонка листа не должна оставлять пустое место. */
+@media (min-width: 761px) and (max-width: 1320px) {
+  body[data-view="room"] .board,
+  body[data-view="sheet"] .board { grid-template-columns: minmax(0, 1fr); }
+  body[data-view="room"] .board { max-width: 900px; }
+}
+
+/* --- Экран истории: только текст и варианты действий -------------------- */
+body[data-phase="play"] #storyBody,
+body[data-phase="play"] .col--center,
+body[data-phase="play"] .col--sheet { display: none !important; }
+
+.mobilebar { display: none !important; }
+
+body[data-phase="play"] .board {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+  height: calc(100dvh - 70px);
+  overflow: hidden;
+}
+
+#story {
+  height: 100%;
+  min-height: 0;
+}
+
+#story #journal {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#story #journal .panel--journal { flex: 1 1 auto; min-height: 0; }
+
+/* Варианты действий — крупные, как выбор в книге. */
+#actions .panel--actions { padding: 10px 12px; }
+#actions .actgroups { gap: 6px; }
+#actions .actgroup__title { display: none; }
+#actions .act {
+  min-height: 44px;
+  font-size: 0.9rem;
+  justify-content: center;
+}
+#actions .actiontop { grid-template-columns: minmax(0, 1fr); }
+#actions .compass {
+  width: 100%;
+  aspect-ratio: auto;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
+  gap: 6px;
+}
+#actions .compass__btn { min-height: 44px; flex-direction: row; gap: 6px; }
+#actions .compass__label { display: inline; font-size: 0.66rem; }
+
+.modal--sheet .modal__card { max-width: 560px; }
+.sheet-modal .panel--sheet { border: 0; padding: 0; background: none; }
+
+@media (max-width: 760px) {
+  body[data-phase="play"] .board {
+    height: calc(100dvh - 53px);
+    padding: 10px 10px 8px;
+  }
+  #actions .act { min-height: 42px; }
+}
+
+/* Компас в строке действий: кнопки не должны схлопываться. */
+#actions .compass__btn {
+  min-width: 0;
+  padding: 4px 6px;
+  gap: 4px;
+  justify-content: center;
+  overflow: hidden;
+}
+#actions .compass__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#actions .compass__arrow { flex: 0 0 auto; }
+
+#actions .compass { display: grid; }
+
+#actions .compass { justify-items: stretch; align-items: stretch; }
+#actions .compass__btn { width: 100%; }
+
+/* В модалке листа внутренняя шапка панели не нужна. */
+.sheet-modal .panel__head { display: none; }
+
+/* Компактная шапка на телефоне: иконки без подписей, статус во вторую строку. */
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    row-gap: 6px;
+    padding: 8px 10px;
+    align-items: center;
+  }
+  .brand { flex: 0 0 auto; }
+  .brand__text { display: none; }
+  .brand__mark { width: 30px; height: 30px; }
+  .tools { gap: 4px; flex: 1 1 auto; justify-content: flex-end; }
+  .tool { min-height: 30px; padding: 0 8px; font-size: 0.62rem; }
+  .tool__text { display: none; }
+  .statusbar {
+    order: 5;
+    flex: 1 1 100%;
+    font-size: 0.6rem;
+    gap: 8px;
+    padding: 4px 2px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .statusbar__act { display: none; }
+}
+
+@media (max-width: 760px) {
+  .statusbar { display: flex; flex-wrap: wrap; }
+}
+
+@media (max-width: 760px) {
+  body[data-phase="play"] .board {
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* ======================================================================
+   Терминальный режим игры: лента, статус, подсказки, рамка.
+   ====================================================================== */
+
+body[data-phase="play"] .journal__item {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+
+body[data-phase="play"] .panel--journal {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line-soft), inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Статус — нижняя строка терминала. */
+body[data-phase="play"] .statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Команда — как приглашение терминала. */
+body[data-phase="play"] .cmd {
+  font-family: var(--mono);
+  border-radius: 4px;
+}
+body[data-phase="play"] .cmd__prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+body[data-phase="play"] .cmd__input { font-family: var(--mono); }
+
+/* Действия — не кнопки, а текстовые подсказки. */
+body[data-phase="play"] #actions .act {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  text-transform: lowercase;
+}
+body[data-phase="play"] #actions .act::before { content: "["; }
+body[data-phase="play"] #actions .act::after { content: "]"; }
+body[data-phase="play"] #actions .act:hover:not(:disabled) {
+  color: var(--accent);
+  transform: none;
+  background: none;
+  border: 0;
+}
+body[data-phase="play"] #actions .act kbd {
+  display: none;
+}
+body[data-phase="play"] #actions .act--danger { color: var(--ink); }
+body[data-phase="play"] #actions .actgroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+body[data-phase="play"] #actions .actgroup { display: contents; }
+
+body[data-phase="play"] #actions .compass {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  width: auto;
+  margin: 4px 0 0;
+}
+body[data-phase="play"] #actions .compass__btn {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  flex-direction: row;
+  gap: 4px;
+}
+body[data-phase="play"] #actions .compass__btn::before { content: "["; }
+body[data-phase="play"] #actions .compass__btn::after { content: "]"; }
+body[data-phase="play"] #actions .compass__btn:hover:not(:disabled) {
+  color: var(--accent);
+  transform: none;
+  background: none;
+  border: 0;
+}
+body[data-phase="play"] #actions .compass__btn:disabled { opacity: 0.3; border: 0; }
+body[data-phase="play"] #actions .panel--actions { padding: 6px 10px 8px; }
+body[data-phase="play"] #actions .panel__head { display: none; }
+body[data-phase="play"] #actions .actiontop { display: block; }
+
+@media (max-width: 760px) {
+  body[data-phase="play"] #actions .act,
+  body[data-phase="play"] #actions .compass__btn { padding: 8px 10px; font-size: 0.8rem; }
+}
+
+body[data-phase="play"] .statusbar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  order: 0;
+}
+
+/* --- Тема «Фосфор»: зелёный терминал --- */
+html[data-theme="phosphor"] {
+  --bg: #04140a;
+  --bg-2: #061a0d;
+  --surface: #071f10;
+  --surface-2: #0a2614;
+  --surface-3: #0d2e19;
+  --line: #175c33;
+  --line-soft: #114425;
+  --line-strong: #2a7a45;
+  --ink: #a9ffc4;
+  --ink-2: #7ee3a0;
+  --muted: #57b579;
+  --faint: #3d8a5b;
+  --accent: #b8ff6b;
+  --accent-2: #8fe04a;
+  --accent-ink: #04140a;
+  --accent-line: rgba(184, 255, 107, 0.34);
+  --accent-wash: rgba(184, 255, 107, 0.12);
+  --accent-ring: rgba(184, 255, 107, 0.16);
+  --accent-glow: rgba(184, 255, 107, 0.3);
+  --sage: #7ee3a0;
+  --rose: #ff9a7a;
+  --lilac: #b9a9e2;
+  --sky: #7ee3a0;
+  --danger: #ff8a66;
+  color-scheme: dark;
+}
+html[data-theme="phosphor"] body {
+  background:
+    radial-gradient(900px 520px at 50% -20%, rgba(120, 255, 140, 0.08), transparent 60%),
+    linear-gradient(180deg, #04140a 0%, #020a05 100%);
+}
+html[data-theme="phosphor"] body[data-phase="play"] .journal__item,
+html[data-theme="phosphor"] body[data-phase="play"] .panel--journal {
+  text-shadow: 0 0 6px rgba(140, 255, 160, 0.35);
+}
+
+/* --- Скан-линии --- */
+body[data-scan="on"] .app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Компас в подсказках: на узком экране только стрелки. */
+@media (max-width: 760px) {
+  body[data-phase="play"] #actions .compass__label { display: none; }
+}
+
+/* Эхо последней команды — как в терминале. */
+.cmd__echo {
+  flex: 1 1 100%;
+  order: -1;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+  padding: 0 2px 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cmd { flex-wrap: wrap; }
+
+/* Максимально простой экран: только текст. */
+body[data-phase="play"] .panel--journal {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+body[data-phase="play"] #journal .panel__head { display: none; }
+body[data-phase="play"] #journal .journal__list { padding-left: 14px; }
+body[data-phase="play"] .journal__item::before { color: var(--line-strong); }
+body[data-phase="play"] .statusbar {
+  justify-content: center;
+  border: 0;
+  border-top: 1px dashed var(--line-soft);
+  border-bottom: 0;
+  color: var(--faint);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  padding: 5px 2px;
+}
+body[data-phase="play"] .statusbar__hp { color: var(--rose); }
+body[data-phase="play"] .statusbar__light { color: var(--sage); }
+body[data-phase="play"] .statusbar__ash { color: var(--accent); }
+body[data-phase="play"] .statusbar__act { display: none; }
+body[data-phase="play"] .statusbar__seals { display: none; }
+body[data-phase="play"] .cmd { border-top: 1px dashed var(--line-soft); padding-top: 6px; }
+
+/* --- Стартовый экран вместо лобби ------------------------------------- */
+.start {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--mono);
+}
+.start__lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.start__note,
+.start__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--faint);
+}
+.start__label {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.start__classes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.start__class {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.start__class:hover { color: var(--accent); }
+.start__class--on {
+  border-left-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.start__num { color: var(--faint); }
+.start__cname { flex: 1 1 auto; }
+.start__cstat { color: var(--faint); font-size: 0.76rem; }
+.start__row { display: flex; }
+.start__label { display: flex; align-items: center; gap: 10px; }
+.start__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+.start__input:focus { outline: none; border-color: var(--accent); }
+.start__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.start__btn {
+  padding: 10px 16px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.start__btn:hover { border-color: var(--accent); color: var(--accent); }
+.start__btn--primary {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.start__btn--primary:hover { background: var(--accent); color: var(--accent-ink); }
+.start__scores { margin: 0; font-size: 0.8rem; color: var(--ink-2); }
+.start .resume { margin: 0; }
+
+@media (max-width: 760px) {
+  .start { padding: 4px 2px 24px; gap: 12px; }
+  .start__class { padding: 9px 8px; font-size: 0.88rem; }
+  .start__btn { flex: 1 1 auto; padding: 12px 14px; }
+}
+
+/* Новые записи журнала — акцентным цветом, пока не придёт следующая порция. */
+body[data-phase="play"] .journal__item--new {
+  color: var(--accent);
+}
+body[data-phase="play"] .journal__item--new::before {
+  color: var(--accent);
+  opacity: 1;
+}
+body[data-phase="play"] .journal__item--latest.journal__item--new {
+  color: var(--accent);
+}
+
+.final__cause {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+
+.menu-slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+.menu-slots__label { flex: 1 1 auto; }
+.menu-slots__btn {
+  padding: 4px 8px;
+  background: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.menu-slots__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.menu-slots__btn:disabled { opacity: 0.35; cursor: not-allowed; }

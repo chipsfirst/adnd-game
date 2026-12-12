@@ -4539,6 +4539,638 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   .statusbar { display: none; }
 }
 
+/* --- Мобильный экран: действия всегда под рукой ------------------------ */
+@media (max-width: 1320px) {
+  /* Действия не прячем: на телефоне это главный экран игры. */
+  body[data-view="room"] #story #actions,
+  body[data-view="actions"] #story #actions {
+    display: flex;
+    flex: 0 0 auto;
+    max-height: 34vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  body[data-view="room"] #story #storyBody,
+  body[data-view="actions"] #story #storyBody {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  body[data-view="room"] #story,
+  body[data-view="actions"] #story {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #story #journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #story #journal .panel--journal {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #story #actions .panel--actions { padding: 6px 8px; gap: 4px; }
+}
+
+@media (max-width: 760px) {
+  /* Компас — четыре кнопки в ряд, чтобы не съедал пол-экрана. */
+  .actiontop {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .compass {
+    width: 100%;
+    aspect-ratio: auto;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr;
+    gap: 6px;
+    margin: 0;
+  }
+  .compass__btn { min-height: 42px; flex-direction: row; gap: 6px; }
+  .compass__label { display: inline; font-size: 0.62rem; }
+
+  #actions .act { min-height: 42px; font-size: 0.78rem; }
+  #story #journal .journal__item { font-size: 0.82rem; line-height: 1.4; }
+  .panel--story { padding: 12px 14px; }
+  .room__name { font-size: 1.16rem; }
+  .room__desc { -webkit-line-clamp: 2; font-size: 0.92rem; }
+  .room__desc.is-open { -webkit-line-clamp: unset; }
+}
+
+/* На карте действия тоже под рукой: с карты можно ходить. */
+@media (max-width: 1320px) {
+  body[data-view="map"] .board {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(100dvh - 53px);
+    overflow: hidden;
+  }
+  body[data-view="map"] #center {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+  body[data-view="map"] #center #map { flex: 1 1 auto; min-height: 0; }
+  body[data-view="map"] #story {
+    display: flex;
+    order: 2;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  body[data-view="map"] #story #storyBody,
+  body[data-view="map"] #story #journal,
+  body[data-view="map"] #story #cmdbar { display: none; }
+  body[data-view="map"] #story #actions {
+    display: flex;
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1320px) {
+  body[data-view="map"] #story { height: auto; max-height: none; }
+  body[data-view="map"] #center { height: auto; }
+}
+
+/* Журнал не должен исчезать в бою: панель действий прокручивается внутри. */
+@media (max-width: 760px) {
+  #story #actions { max-height: 208px; }
+  #story #journal { min-height: 120px; }
+  #actions .act { min-height: 38px; }
+  .compass__btn { min-height: 38px; }
+}
+
+@media (max-width: 760px) {
+  body[data-view="room"] #story #actions,
+  body[data-view="actions"] #story #actions { max-height: 200px; }
+  body[data-view="map"] #story #actions { max-height: 200px; }
+}
+
+/* --- Карта открывается по кнопке, отдельной колонки больше нет ---------- */
+.col--center { display: none !important; }
+
+@media (min-width: 1321px) {
+  .board {
+    grid-template-columns: minmax(0, 820px) 330px;
+    justify-content: center;
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1320px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  body[data-phase="play"] .board { display: flex; }
+}
+
+/* Кнопка карты в тулбаре. */
+.tool--map { gap: 6px; padding: 0 12px; }
+@media (max-width: 760px) {
+  .tool--map { padding: 0 10px; }
+  .tool--map .tool__text { display: none; }
+}
+
+/* На планшете колонка листа не должна оставлять пустое место. */
+@media (min-width: 761px) and (max-width: 1320px) {
+  body[data-view="room"] .board,
+  body[data-view="sheet"] .board { grid-template-columns: minmax(0, 1fr); }
+  body[data-view="room"] .board { max-width: 900px; }
+}
+
+/* --- Экран истории: только текст и варианты действий -------------------- */
+body[data-phase="play"] #storyBody,
+body[data-phase="play"] .col--center,
+body[data-phase="play"] .col--sheet { display: none !important; }
+
+.mobilebar { display: none !important; }
+
+body[data-phase="play"] .board {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+  height: calc(100dvh - 70px);
+  overflow: hidden;
+}
+
+#story {
+  height: 100%;
+  min-height: 0;
+}
+
+#story #journal {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#story #journal .panel--journal { flex: 1 1 auto; min-height: 0; }
+
+/* Варианты действий — крупные, как выбор в книге. */
+#actions .panel--actions { padding: 10px 12px; }
+#actions .actgroups { gap: 6px; }
+#actions .actgroup__title { display: none; }
+#actions .act {
+  min-height: 44px;
+  font-size: 0.9rem;
+  justify-content: center;
+}
+#actions .actiontop { grid-template-columns: minmax(0, 1fr); }
+#actions .compass {
+  width: 100%;
+  aspect-ratio: auto;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
+  gap: 6px;
+}
+#actions .compass__btn { min-height: 44px; flex-direction: row; gap: 6px; }
+#actions .compass__label { display: inline; font-size: 0.66rem; }
+
+.modal--sheet .modal__card { max-width: 560px; }
+.sheet-modal .panel--sheet { border: 0; padding: 0; background: none; }
+
+@media (max-width: 760px) {
+  body[data-phase="play"] .board {
+    height: calc(100dvh - 53px);
+    padding: 10px 10px 8px;
+  }
+  #actions .act { min-height: 42px; }
+}
+
+/* Компас в строке действий: кнопки не должны схлопываться. */
+#actions .compass__btn {
+  min-width: 0;
+  padding: 4px 6px;
+  gap: 4px;
+  justify-content: center;
+  overflow: hidden;
+}
+#actions .compass__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#actions .compass__arrow { flex: 0 0 auto; }
+
+#actions .compass { display: grid; }
+
+#actions .compass { justify-items: stretch; align-items: stretch; }
+#actions .compass__btn { width: 100%; }
+
+/* В модалке листа внутренняя шапка панели не нужна. */
+.sheet-modal .panel__head { display: none; }
+
+/* Компактная шапка на телефоне: иконки без подписей, статус во вторую строку. */
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    row-gap: 6px;
+    padding: 8px 10px;
+    align-items: center;
+  }
+  .brand { flex: 0 0 auto; }
+  .brand__text { display: none; }
+  .brand__mark { width: 30px; height: 30px; }
+  .tools { gap: 4px; flex: 1 1 auto; justify-content: flex-end; }
+  .tool { min-height: 30px; padding: 0 8px; font-size: 0.62rem; }
+  .tool__text { display: none; }
+  .statusbar {
+    order: 5;
+    flex: 1 1 100%;
+    font-size: 0.6rem;
+    gap: 8px;
+    padding: 4px 2px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .statusbar__act { display: none; }
+}
+
+@media (max-width: 760px) {
+  .statusbar { display: flex; flex-wrap: wrap; }
+}
+
+@media (max-width: 760px) {
+  body[data-phase="play"] .board {
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* ======================================================================
+   Терминальный режим игры: лента, статус, подсказки, рамка.
+   ====================================================================== */
+
+body[data-phase="play"] .journal__item {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+
+body[data-phase="play"] .panel--journal {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line-soft), inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Статус — нижняя строка терминала. */
+body[data-phase="play"] .statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Команда — как приглашение терминала. */
+body[data-phase="play"] .cmd {
+  font-family: var(--mono);
+  border-radius: 4px;
+}
+body[data-phase="play"] .cmd__prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+body[data-phase="play"] .cmd__input { font-family: var(--mono); }
+
+/* Действия — не кнопки, а текстовые подсказки. */
+body[data-phase="play"] #actions .act {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  text-transform: lowercase;
+}
+body[data-phase="play"] #actions .act::before { content: "["; }
+body[data-phase="play"] #actions .act::after { content: "]"; }
+body[data-phase="play"] #actions .act:hover:not(:disabled) {
+  color: var(--accent);
+  transform: none;
+  background: none;
+  border: 0;
+}
+body[data-phase="play"] #actions .act kbd {
+  display: none;
+}
+body[data-phase="play"] #actions .act--danger { color: var(--ink); }
+body[data-phase="play"] #actions .actgroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+body[data-phase="play"] #actions .actgroup { display: contents; }
+
+body[data-phase="play"] #actions .compass {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  width: auto;
+  margin: 4px 0 0;
+}
+body[data-phase="play"] #actions .compass__btn {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  flex-direction: row;
+  gap: 4px;
+}
+body[data-phase="play"] #actions .compass__btn::before { content: "["; }
+body[data-phase="play"] #actions .compass__btn::after { content: "]"; }
+body[data-phase="play"] #actions .compass__btn:hover:not(:disabled) {
+  color: var(--accent);
+  transform: none;
+  background: none;
+  border: 0;
+}
+body[data-phase="play"] #actions .compass__btn:disabled { opacity: 0.3; border: 0; }
+body[data-phase="play"] #actions .panel--actions { padding: 6px 10px 8px; }
+body[data-phase="play"] #actions .panel__head { display: none; }
+body[data-phase="play"] #actions .actiontop { display: block; }
+
+@media (max-width: 760px) {
+  body[data-phase="play"] #actions .act,
+  body[data-phase="play"] #actions .compass__btn { padding: 8px 10px; font-size: 0.8rem; }
+}
+
+body[data-phase="play"] .statusbar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  order: 0;
+}
+
+/* --- Тема «Фосфор»: зелёный терминал --- */
+html[data-theme="phosphor"] {
+  --bg: #04140a;
+  --bg-2: #061a0d;
+  --surface: #071f10;
+  --surface-2: #0a2614;
+  --surface-3: #0d2e19;
+  --line: #175c33;
+  --line-soft: #114425;
+  --line-strong: #2a7a45;
+  --ink: #a9ffc4;
+  --ink-2: #7ee3a0;
+  --muted: #57b579;
+  --faint: #3d8a5b;
+  --accent: #b8ff6b;
+  --accent-2: #8fe04a;
+  --accent-ink: #04140a;
+  --accent-line: rgba(184, 255, 107, 0.34);
+  --accent-wash: rgba(184, 255, 107, 0.12);
+  --accent-ring: rgba(184, 255, 107, 0.16);
+  --accent-glow: rgba(184, 255, 107, 0.3);
+  --sage: #7ee3a0;
+  --rose: #ff9a7a;
+  --lilac: #b9a9e2;
+  --sky: #7ee3a0;
+  --danger: #ff8a66;
+  color-scheme: dark;
+}
+html[data-theme="phosphor"] body {
+  background:
+    radial-gradient(900px 520px at 50% -20%, rgba(120, 255, 140, 0.08), transparent 60%),
+    linear-gradient(180deg, #04140a 0%, #020a05 100%);
+}
+html[data-theme="phosphor"] body[data-phase="play"] .journal__item,
+html[data-theme="phosphor"] body[data-phase="play"] .panel--journal {
+  text-shadow: 0 0 6px rgba(140, 255, 160, 0.35);
+}
+
+/* --- Скан-линии --- */
+body[data-scan="on"] .app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Компас в подсказках: на узком экране только стрелки. */
+@media (max-width: 760px) {
+  body[data-phase="play"] #actions .compass__label { display: none; }
+}
+
+/* Эхо последней команды — как в терминале. */
+.cmd__echo {
+  flex: 1 1 100%;
+  order: -1;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+  padding: 0 2px 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cmd { flex-wrap: wrap; }
+
+/* Максимально простой экран: только текст. */
+body[data-phase="play"] .panel--journal {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+body[data-phase="play"] #journal .panel__head { display: none; }
+body[data-phase="play"] #journal .journal__list { padding-left: 14px; }
+body[data-phase="play"] .journal__item::before { color: var(--line-strong); }
+body[data-phase="play"] .statusbar {
+  justify-content: center;
+  border: 0;
+  border-top: 1px dashed var(--line-soft);
+  border-bottom: 0;
+  color: var(--faint);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  padding: 5px 2px;
+}
+body[data-phase="play"] .statusbar__hp { color: var(--rose); }
+body[data-phase="play"] .statusbar__light { color: var(--sage); }
+body[data-phase="play"] .statusbar__ash { color: var(--accent); }
+body[data-phase="play"] .statusbar__act { display: none; }
+body[data-phase="play"] .statusbar__seals { display: none; }
+body[data-phase="play"] .cmd { border-top: 1px dashed var(--line-soft); padding-top: 6px; }
+
+/* --- Стартовый экран вместо лобби ------------------------------------- */
+.start {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--mono);
+}
+.start__lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.start__note,
+.start__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--faint);
+}
+.start__label {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.start__classes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.start__class {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.start__class:hover { color: var(--accent); }
+.start__class--on {
+  border-left-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.start__num { color: var(--faint); }
+.start__cname { flex: 1 1 auto; }
+.start__cstat { color: var(--faint); font-size: 0.76rem; }
+.start__row { display: flex; }
+.start__label { display: flex; align-items: center; gap: 10px; }
+.start__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+.start__input:focus { outline: none; border-color: var(--accent); }
+.start__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.start__btn {
+  padding: 10px 16px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.start__btn:hover { border-color: var(--accent); color: var(--accent); }
+.start__btn--primary {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.start__btn--primary:hover { background: var(--accent); color: var(--accent-ink); }
+.start__scores { margin: 0; font-size: 0.8rem; color: var(--ink-2); }
+.start .resume { margin: 0; }
+
+@media (max-width: 760px) {
+  .start { padding: 4px 2px 24px; gap: 12px; }
+  .start__class { padding: 9px 8px; font-size: 0.88rem; }
+  .start__btn { flex: 1 1 auto; padding: 12px 14px; }
+}
+
+/* Новые записи журнала — акцентным цветом, пока не придёт следующая порция. */
+body[data-phase="play"] .journal__item--new {
+  color: var(--accent);
+}
+body[data-phase="play"] .journal__item--new::before {
+  color: var(--accent);
+  opacity: 1;
+}
+body[data-phase="play"] .journal__item--latest.journal__item--new {
+  color: var(--accent);
+}
+
+.final__cause {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+
+.menu-slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+.menu-slots__label { flex: 1 1 auto; }
+.menu-slots__btn {
+  padding: 4px 8px;
+  background: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.menu-slots__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.menu-slots__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
 </style>
 </head>
 <body data-phase="menu">
@@ -4553,7 +5185,6 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
         <p class="brand__sub" id="brand-sub">Хроники Терна</p>
       </div>
     </div>
-    <div class="statusbar" id="statusbar" hidden></div>
     <nav class="tools" id="tools" aria-label="Меню игры"></nav>
   </header>
 
@@ -4561,6 +5192,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     <section class="col col--story" id="story" aria-label="Комната, журнал и действия">
       <div id="storyBody"></div>
       <div id="journal"></div>
+      <div class="statusbar" id="statusbar" hidden></div>
       <div id="cmdbar" hidden></div>
       <div id="actions"></div>
     </section>
@@ -5160,10 +5792,10 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   };
 
   var DIRS = [
-    { id: "north", ru: "север", en: "north" },
-    { id: "east", ru: "восток", en: "east" },
-    { id: "south", ru: "юг", en: "south" },
-    { id: "west", ru: "запад", en: "west" }
+    { id: "north", ru: "вперёд", en: "forward" },
+    { id: "east", ru: "вправо", en: "right" },
+    { id: "south", ru: "назад", en: "back" },
+    { id: "west", ru: "влево", en: "left" }
   ];
 
   var SEALS = {
@@ -5261,10 +5893,10 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       },
       monster: "kobold",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
-      exits: { south: "gate", north: "great hall" }
+      exits: { south: "gate", north: "nave" }
     },
     nave: {
-      id: "great hall", x: 0, y: 2,
+      id: "nave", x: 0, y: 2,
       name: { ru: "Большой зал", en: "The Great Hall" },
       desc: {
         ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
@@ -5285,7 +5917,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       monster: "rat",
       items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
       stash: [{ type: "potion", n: 2 }],
-      exits: { east: "great hall", north: "crypt" }
+      exits: { east: "nave", north: "crypt" }
     },
     armory: {
       id: "armory", x: 1, y: 2,
@@ -5296,7 +5928,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       },
       monster: "stirge",
       items: [{ type: "sword", n: 1 }],
-      exits: { west: "great hall", north: "cell" }
+      exits: { west: "nave", north: "cell" }
     },
     cell: {
       id: "cell", x: 1, y: 3,
@@ -5331,7 +5963,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       monster: "orc",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
       stash: [{ type: "amulet", n: 1 }],
-      exits: { south: "great hall", west: "crypt", east: "cell", north: "scriptorium" }
+      exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
     },
     ossuary: {
       id: "ossuary", x: -1, y: 4,
@@ -5446,6 +6078,98 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     }
   };
 
+  /* Дополнительные детали комнат: печатаются при первом входе, ниже описания. */
+  var EXTRA = {
+    village: {
+      ru: "Где-то за домами скрипит колодезный ворот, хотя ветра нет. Пахнет мокрой золой и хлебом, который давно не пекли. На пороге ближнего дома кто-то оставил миску с водой — она ещё тёплая.",
+      en: "Somewhere behind the houses a well windlass creaks, though there is no wind. It smells of wet ash and bread that has not been baked in years. On the nearest doorstep someone left a bowl of water — it is still warm."
+    },
+    chapel: {
+      ru: "Под скамьями сухо, а на стенах проступает соль. Свечи в подсвечниках оплыли так, будто горели до последнего. Если приложить ладонь к нижнему ярусу росписи, камень отзывается теплом.",
+      en: "It is dry under the benches, and salt seeps through the walls. The candles have guttered as if they burned to the very end. Press a palm to the lowest tier of the painting and the stone answers with warmth."
+    },
+    graveyard: {
+      ru: "Между плитами пробивается трава, но она седая, будто присыпана пеплом. Где-то капает вода — ровно, как метроном. На одном камне лежит детская рукавица, ещё мягкая.",
+      en: "Grass pushes between the slabs, but it is grey, as if dusted with ash. Water drips somewhere — steady as a metronome. A child's mitten lies on one stone, still soft."
+    },
+    road: {
+      ru: "Слева тянется сухая изгородь, справа — обрыв, и внизу шумит река, которой не видно. Столбы по обочине наклонены в одну сторону, будто их толкали годы. Пахнет пылью и железом.",
+      en: "A dead hedge runs on the left, a drop on the right, and below it a river sounds but cannot be seen. The roadside posts lean one way, as if years had pushed them. It smells of dust and iron."
+    },
+    gate: {
+      ru: "Металл холодный даже сквозь перчатку. На створках видны вмятины изнутри — по ним били, и не раз. Над аркой в гнезде лежит что-то белое, но птицы там нет.",
+      en: "The metal is cold even through a glove. The leaves are dented from the inside — struck, and more than once. In a nest above the arch something white lies, but there is no bird."
+    },
+    courtyard: {
+      ru: "Чёрная трава пахнет йодом. В окнах по кругу не горит ни огня, и всё же кажется, что за вами следят. Фонтан молчит, но вода в его чаше стоит, хотя дождя не было.",
+      en: "The black grass smells of iodine. Not a single window around the yard is lit, and yet you feel watched. The fountain is silent, but water stands in its basin, though there has been no rain."
+    },
+    nave: {
+      ru: "Плеск шагов уходит далеко вперёд и возвращается с опозданием. Где-то под водой лежит утварь — угадывается по тусклым бликам. Воздух густой, будто перед грозой.",
+      en: "Your steps splash far ahead and come back late. Something lies under the water — you can tell by dull glints. The air is thick, as before a storm."
+    },
+    hall: {
+      ru: "Столы накрыты с той аккуратностью, что бывает перед приходом хозяина. Салфетки сложены, приборы выровнены. Только стулья стоят немного не так, как сели бы живые.",
+      en: "The tables are laid with the neatness that comes before the master arrives. Napkins folded, cutlery aligned. Only the chairs stand a little wrong, as the living would not have sat."
+    },
+    armory: {
+      ru: "На полу — тёмные пятна там, где стояли доспехи. Масло в банке у стены ещё жидкое. Гул в воздухе идёт волнами, и на каждой волне паутина вздрагивает.",
+      en: "Dark patches mark the floor where armour once stood. The oil in a jar by the wall is still liquid. The hum comes in waves, and at each wave the cobwebs shiver."
+    },
+    cell: {
+      ru: "Койка заправлена, будто её ждут. На подоконнике — три камешка, выложенные в ряд. Пахнет мылом и старой шерстью, и от этого комнату хочется назвать жилой.",
+      en: "The cot is made as if expecting someone. Three pebbles are laid in a row on the sill. It smells of soap and old wool, and that makes the room feel lived in."
+    },
+    crypt: {
+      ru: "Воздух здесь тяжелее, чем снаружи, и пахнет землёй после дождя. Ниши уходят в темноту правильными рядами, и в каждой кто-то лежит. На ближней плите стёрта надпись — только след пальца.",
+      en: "The air is heavier here than outside, and smells of earth after rain. The niches recede in orderly rows, and someone lies in each. On the nearest slab the inscription is worn away — only a finger's trace remains."
+    },
+    library: {
+      ru: "Пахнет грибницей и чернилами. На полу — следы, будто кто-то ходил босиком. С потолка сыплется труха, и в ней кружатся пылинки, хотя окна забиты.",
+      en: "It smells of mildew and ink. Tracks on the floor, as of bare feet. Dust sifts from the ceiling, and motes turn in it, though the windows are boarded."
+    },
+    ossuary: {
+      ru: "Кости сложены с терпением, которого не бывает у спешащих. В воздухе стоит сухая пыль, и она не оседает. Кажется, что черепа повёрнуты к вам, куда бы вы ни отошли.",
+      en: "The bones are stacked with a patience no hurried hand has. Dry dust hangs in the air and will not settle. The skulls seem turned toward you, wherever you step."
+    },
+    scriptorium: {
+      ru: "Чернильницы пусты, но перья стоят в стакане, как солдаты. На одном листе — недописанная строка, и чернила на ней ещё блестят. Пахнет воском и бумажной пылью.",
+      en: "The inkpots are dry, yet the quills stand in a glass like soldiers. One sheet holds a half-written line, its ink still shining. It smells of wax and paper dust."
+    },
+    furnace: {
+      ru: "Жар идёт от стен, а не от топки. На полу — тёмный круг, будто кто-то стоял здесь очень долго. В углу лежат щипцы, и на них ещё не остыла сажа.",
+      en: "The heat comes from the walls, not the firebox. A dark ring marks the floor, as if someone stood here a very long time. Tongs lie in the corner, soot still warm on them."
+    },
+    choir: {
+      ru: "Звук здесь не живёт: шаг не отдаётся эхом. Свечи стоят ровно, но не горят. Пахнет воском, кровью и чем-то сладким, от чего сводит горло.",
+      en: "Sound does not live here: a step returns no echo. The candles stand straight but do not burn. It smells of wax, blood, and something sweet that tightens the throat."
+    },
+    throne: {
+      ru: "Кровь у пола гуще, и в ней плавает золотая нить. По стенам — портреты, и у всех лица закрашены. Тишина такая, что слышно, как бьётся ваше сердце.",
+      en: "The blood is thicker at the floor, and a gold thread floats in it. Portraits line the walls, every face painted over. The silence is such that you hear your own heart."
+    },
+    vault: {
+      ru: "Здесь не пахнет ничем — и это хуже всего. Пыль лежит ровным слоем, и на ней нет ни одного следа, кроме вашего. Шкатулка стоит точно по центру постамента.",
+      en: "Nothing smells here at all — and that is the worst of it. Dust lies evenly, with no print but yours. The strongbox sits exactly at the centre of the pedestal."
+    },
+    tomb: {
+      ru: "Каменные крышки сдвинуты на ладонь — все в одну сторону. В воздухе висит пыль, и в ней держится запах смолы. Где-то очень близко капает вода.",
+      en: "The stone lids are shifted a hand's width — all the same way. Dust hangs in the air and holds the smell of resin. Water drips somewhere very near."
+    },
+    pen: {
+      ru: "Солома примята кругом, будто здесь долго ходили. В стене — глубокие борозды, и в них застряла шерсть. Пахнет мокрой шкурой и железом.",
+      en: "The straw is pressed in a circle, as if something paced here long. Deep grooves score the wall, wool caught in them. It smells of wet hide and iron."
+    },
+    tower: {
+      ru: "Стекло телескопа треснуло звездой, и в трещинах стоит пыль. На полу — медная линейка и обрывок карты. Сверху тянет холодом, хотя окон нет.",
+      en: "The telescope's glass is cracked in a star, dust settled in the fractures. A brass rule and a scrap of chart lie on the floor. Cold drifts down from above, though there are no windows."
+    },
+    pit: {
+      ru: "Ступени скользкие, и на них темнеет что-то бурое. Внизу тепло и сыро, как в скотном загоне. Цепи на стене висят свободно, но одна ещё качается.",
+      en: "The steps are slick, something brown darkening on them. Below it is warm and damp, like a byre. The chains on the wall hang slack, but one still swings."
+    }
+  };
+
   var ITEMS = {
     potion: {
       id: "potion", type: "potion",
@@ -5548,10 +6272,47 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
         { text: "На миг вы видите себя со стороны — и седину на висках.", hp: -1 },
         { text: "Где-то поёт женский голос. Через миг он обрывается." }
       ],
-      cmdPlaceholder: "команда: осмотреться, идти на север, атаковать…",
-      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти на север, атаковать, взять, обыскать.",
-      cmdNoChoice: "Сейчас выбирать нечего.",
+      cmdPlaceholder: "команда: осмотреться, идти вперёд, атаковать…",
       cmdExits: "Выходы: %s.",
+      cmdNoExits: "Выходов нет.",
+      slot: "Слот",
+      goalLine: "Цель: вернуть три печати. У вас %d из 3.",
+      goalHint: "Печать ждёт: %s.",
+      goalDone: "Все три печати собраны. Тронный зал открыт.",
+      saveShort: "записать",
+      loadShort: "загрузить",
+      roomHere: "Здесь: %s.",
+      altarName: "каменная чаша для подношений",
+      sealHere: "печать",
+      invTitle: "Вы несёте:",
+      invEmpty: "У вас ничего нет, кроме собственных рук.",
+      invGold: "Золото: %d",
+      invPotion: "Зелья лечения: %d",
+      invTorch: "Факелы: %d",
+      invSword: "Меч +1",
+      invArmor: "Кольчуга",
+      invShield: "Щит +1",
+      invAmulet: "Амулет Дома",
+      scoreLine: "Золото %d, убито %d, печатей %d из 3, ход %d.",
+      youWait: "Вы ждёте. Дом не спит.",
+      deathBy: "Вас убил(а) %s. Комната: %s.",
+      deathUnknown: "Дом забрал вас без имени.",
+      briefOn: "Краткие описания включены.",
+      briefOff: "Полные описания включены.",
+      noSuchItem: "Вы не видите такого предмета.",
+      scanLabel: "Скан-линии",
+      soundLabel: "Стук клавиш",
+      on: "вкл",
+      off: "выкл",
+      takeWhat: "Взять что?",
+      lookWhat: "Осмотреть что?",
+      useWhat: "Использовать что?",
+      useNothing: "Это нечего использовать.",
+      againNothing: "Повторять нечего.",
+
+      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти вперёд, атаковать, взять, обыскать.",
+      cmdNoChoice: "Сейчас выбирать нечего.",
+
       factionsTitle: "Фракции",
       faction_court: "Двор",
       faction_rebels: "Мятежники",
@@ -5593,6 +6354,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       silence: "тишина",
       roomDescOpen: "Нажмите, чтобы прочитать описание целиком.",
       mapTitle: "Карта",
+      mapOpenHint: "Открыть карту (M)",
+      sheetOpenHint: "Лист персонажа",
       legendYou: "ты", legendEnemy: "враг", legendLoot: "добыча", legendExit: "выход",
       legendUnknown: "не разведано", legendLocked: "заперто", legendClear: "чисто",
       sealsTitle: "Печати",
@@ -5769,10 +6532,47 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
         { text: "For a moment you see yourself from outside — and the grey at your temples.", hp: -1 },
         { text: "Somewhere a woman is singing. A moment later it stops." }
       ],
-      cmdPlaceholder: "command: look, go north, attack…",
-      cmdUnknown: "I don't understand. Try: look, go north, attack, take, search.",
-      cmdNoChoice: "There is nothing to choose right now.",
+      cmdPlaceholder: "command: look, go forward, attack…",
       cmdExits: "Exits: %s.",
+      cmdNoExits: "No exits.",
+      slot: "Slot",
+      goalLine: "Goal: bring back three seals. You have %d of 3.",
+      goalHint: "A seal waits in: %s.",
+      goalDone: "All three seals are yours. The throne hall is open.",
+      saveShort: "save",
+      loadShort: "load",
+      roomHere: "Here: %s.",
+      altarName: "a stone offering bowl",
+      sealHere: "a seal",
+      invTitle: "You carry:",
+      invEmpty: "You carry nothing but your own hands.",
+      invGold: "Gold: %d",
+      invPotion: "Potions of healing: %d",
+      invTorch: "Torches: %d",
+      invSword: "Sword +1",
+      invArmor: "Chain mail",
+      invShield: "Shield +1",
+      invAmulet: "House amulet",
+      scoreLine: "Gold %d, kills %d, seals %d of 3, turn %d.",
+      youWait: "You wait. The House does not sleep.",
+      deathBy: "You were killed by %s. Room: %s.",
+      deathUnknown: "The House took you without a name.",
+      briefOn: "Brief descriptions on.",
+      briefOff: "Full descriptions on.",
+      noSuchItem: "You see no such thing.",
+      scanLabel: "Scanlines",
+      soundLabel: "Key clicks",
+      on: "on",
+      off: "off",
+      takeWhat: "Take what?",
+      lookWhat: "Look at what?",
+      useWhat: "Use what?",
+      useNothing: "There is nothing to use.",
+      againNothing: "Nothing to repeat.",
+
+      cmdUnknown: "I don't understand. Try: look, go forward, attack, take, search.",
+      cmdNoChoice: "There is nothing to choose right now.",
+
       factionsTitle: "Factions",
       faction_court: "The Court",
       faction_rebels: "The Rebels",
@@ -5814,6 +6614,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       silence: "silence",
       roomDescOpen: "Click to read the full description.",
       mapTitle: "Map",
+      mapOpenHint: "Open the map (M)",
+      sheetOpenHint: "Character sheet",
       legendYou: "you", legendEnemy: "enemy", legendLoot: "loot", legendExit: "exit",
       legendUnknown: "unexplored", legendLocked: "locked", legendClear: "clear",
       sealsTitle: "Seals",
@@ -5981,6 +6783,13 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     tooStrong: "Слишком сильное существо для этого заклинания.",
     layHeal: "Возложение рук: +%d HP.",
     lead: "Три ночи багровой луны. Три печати. Дом ждёт того, кто вернёт имена.",
+    startNote: "Выберите класс, бросьте характеристики и введите имя. В игре пишите команды в строке ниже — или нажимайте подсказки.",
+    startClass: "Класс",
+    startName: "Имя",
+    startRoll: "бросить 4d6",
+    startEnter: "войти в дом",
+    startRolled: "Характеристики: %s",
+    startPickClass: "Сначала выберите класс.",
     aboutGame: "Короткая текстовая ролевая игра по правилам Old-School Essentials. Один герой входит в Дом под Багровой Луной, чтобы вернуть три печати: сражайтесь, обыскивайте залы, выбирайте сторону — и следите за светом и луной, которые идут вместе с вами.",
     altarLine10: "Подношение: 10 золота даёт +1 к максимуму хитов.",
     secret: "тайный ход",
@@ -6045,6 +6854,13 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     tooStrong: "The creature is too powerful for this spell.",
     layHeal: "Lay on hands: +%d HP.",
     lead: "Three nights under the crimson moon. Three seals. The House waits for the one who brings the names back.",
+    startNote: "Choose a class, roll your scores and type a name. In game, type commands below — or tap the hints.",
+    startClass: "Class",
+    startName: "Name",
+    startRoll: "roll 4d6",
+    startEnter: "enter the House",
+    startRolled: "Scores: %s",
+    startPickClass: "Pick a class first.",
     aboutGame: "A short text role-playing game built on Old-School Essentials. One hero enters the House to bring back three seals: fight, search rooms, take vows — and watch the light and the rising moon that travel with you.",
     altarLine10: "An offering of 10 gold grants +1 to maximum hit points.",
     secret: "secret passage",
@@ -6118,7 +6934,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     mapStairsHint: "Крипта → оссуарий, библиотека → кабинет, комната → печь.",
     mapStairsDown: "вниз",
     mapStairsUp: "вверх",
-    mapFullTitle: "План подземелья",
+    mapFullTitle: "Карта Дома",
     mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
     expandMap: "Развернуть карту",
@@ -6186,7 +7002,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     mapStairsHint: "Crypt → ossuary, library → scriptorium, cell → furnace.",
     mapStairsDown: "down",
     mapStairsUp: "up",
-    mapFullTitle: "Dungeon map",
+    mapFullTitle: "The House Map",
     mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
     expandMap: "Open map",
@@ -6197,6 +7013,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   root.DATA = {
     ROOMS: ROOMS,
+    EXTRA: EXTRA,
     ITEMS: ITEMS,
     UI: UI
   };
@@ -6211,6 +7028,20 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   var SCENES = {
     village: {
+      choices: [
+        {
+          id: "ask",
+          label: { ru: "Спросить смотрителя о печатях", en: "Ask the gatekeeper about the seals" },
+          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он врёт только про хозяина.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' Only the last part is a lie." },
+          effect: { xp: 20, faction: "hunters" }
+        },
+        {
+          id: "water",
+          label: { ru: "Попросить воды", en: "Ask for water" },
+          outcome: { ru: "Он зачерпывает из ведра и подаёт ковш. Вода отдаёт железом, но горло отпускает.", en: "He dips a ladle into the bucket and hands it over. The water tastes of iron, but your throat eases." },
+          effect: { hp: 2, faction: "servants" }
+        }
+      ],
       glyph: "⌂",
       omen: { ru: "Фонарь на столбе гаснет, как только вы отходите.", en: "The lantern on the gatepost goes out the moment you step away." }
     },
@@ -6298,6 +7129,20 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     },
 
     hall: {
+      choices: [
+        {
+          id: "sit",
+          label: { ru: "Сесть на отодвинутый стул", en: "Sit on the pushed-back chair" },
+          outcome: { ru: "Стул принимает вас, как будто ждал. На миг кажется, что за столом кто-то есть, и это не враги.", en: "The chair takes you as if it had been waiting. For a moment the table seems to have company, and not hostile." },
+          effect: { hp: 3, faction: "court" }
+        },
+        {
+          id: "sideboard",
+          label: { ru: "Открыть буфет", en: "Open the sideboard" },
+          outcome: { ru: "За посудой — кошель, забытый так давно, что ткань срослась с деревом.", en: "Behind the crockery lies a purse, forgotten so long the cloth has grown into the wood." },
+          effect: { gold: 12, faction: "rebels" }
+        }
+      ],
       glyph: "❧",
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью.\n\nОдин стул отодвинут, будто кто-то встал и не вернулся. Под столом шуршит — тихо, но не переставая.",
@@ -7751,6 +8596,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   function say(text) {
     state.log.unshift(text);
+    state.logVersion = (state.logVersion || 0) + 1;
     if (state.log.length > MAX_LOG) state.log.length = MAX_LOG;
   }
 
@@ -7843,6 +8689,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
     state.visited = ["village"];
+    state.visitedBefore = { village: true };
     state.monsterHp = {};
     Object.keys(D.ROOMS).forEach(function (id) {
       var r = D.ROOMS[id];
@@ -7854,6 +8701,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
+    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
     notify();
@@ -7873,8 +8721,10 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       loot: [],
       found: [],
       log: [],
+      logVersion: 0,
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
+      verbose: false,
       pending: null,
       pendingVow: null,
       chosen: {},
@@ -8010,6 +8860,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   function die() {
     state.over = "dead";
     state.phase = "end";
+    if (!state.deathCause) state.deathCause = { name: null, room: state.hero ? state.hero.location : null };
     say(t("youDie"));
   }
 
@@ -8062,6 +8913,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
       var dmg = rollDice(dice);
       h.hp -= dmg;
+      state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)));
       if (dmg >= 0 && h.hp <= 0) { die(); return; }
       if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
@@ -8302,6 +9154,58 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       say(state.manualRolls ? t("manualOn") : t("manualOff"));
     },
 
+    wait: function () {
+      if (!playing()) return;
+      tick();
+      say(t("youWait"));
+    },
+
+    goal: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      say(fmt(t("goalLine"), h.seals || 0));
+      if ((h.seals || 0) >= 3) { say(t("goalDone")); notify(); return; }
+      var places = [];
+      Object.keys(D.ROOMS).forEach(function (id) {
+        var r = D.ROOMS[id];
+        if (r.seal && state.visitedBefore && !state.visitedBefore[id]) places.push(pick(r.name));
+      });
+      if (places.length) say(fmt(t("goalHint"), places.slice(0, 3).join(", ")));
+      notify();
+    },
+
+    inventory: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      var out = [];
+      if (h.potions) out.push(fmt(t("invPotion"), h.potions));
+      if (h.items) {
+        if (h.items.sword) out.push(t("invSword"));
+        if (h.items.armor) out.push(t("invArmor"));
+        if (h.items.shield) out.push(t("invShield"));
+        if (h.items.amulet) out.push(t("invAmulet"));
+      }
+      if (h.torches) out.push(fmt(t("invTorch"), h.torches));
+      out.push(fmt(t("invGold"), h.gold || 0));
+      say(t("invTitle") + " " + (out.length ? out.join("; ") : t("invEmpty")));
+      notify();
+    },
+
+    score: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      say(fmt(t("scoreLine"), h.gold || 0, h.kills || 0, h.seals || 0, h.turn || 0));
+      notify();
+    },
+
+    toggleVerbose: function () {
+      if (!state) return;
+      state.verbose = state.verbose === false;
+      say(state.verbose ? t("briefOff") : t("briefOn"));
+      notify();
+      save(true);
+    },
+
     roll: function (sides) {
       var n = Number(sides) || 20;
       say(fmt(t("diceRoll"), n, d(n)));
@@ -8489,6 +9393,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
       if (e.potions) h.potions += e.potions;
       if (e.ash) addAsh(e.ash);
+      if (e.xp) gainXp(e.xp);
       if (e.faction) addFaction(e.faction, e.amount || 1);
       say(pick(ch.outcome));
       tick();
@@ -8613,6 +9518,29 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
   }
 
+  function briefLine(r) {
+    var names = [];
+    roomExits(r.id).forEach(function (e) {
+      var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+      if (d) names.push(pick(d));
+    });
+    var tail = names.length ? fmt(t("cmdExits"), names.join(", ")) : t("cmdNoExits");
+    return pick(r.name) + ". " + tail;
+  }
+
+  function roomObjects(r) {
+    var out = [];
+    if (r.items && r.items.length && state.loot.indexOf(r.id) === -1) {
+      r.items.forEach(function (entry) {
+        var def = D.ITEMS[entry.type];
+        if (def) out.push(pick(def.name));
+      });
+    }
+    if (r.altar) out.push(t("altarName"));
+    if (r.seal && (state.hero.seals || 0) < 3) out.push(t("sealHere"));
+    return out;
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -8621,13 +9549,26 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     h.paralysed = 0;
     tick();
     if (!state.visitedBefore) state.visitedBefore = {};
-    if (!state.visitedBefore[id]) {
+    var firstVisit = !state.visitedBefore[id];
+    if (firstVisit) {
       state.visitedBefore[id] = true;
-      var omen = room(id).omen;
-      if (omen) say(pick(omen));
       gainXp(25);
     }
-    say(fmt(t("enterLine"), pick(room(id).name)));
+    var here = room(id);
+    var full = firstVisit || state.verbose === true;
+    if (full && here.desc) {
+      describeRoom(here);
+    } else {
+      say(briefLine(here));
+    }
+    if (firstVisit) {
+      var objs = roomObjects(here);
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
+      var extra = D.EXTRA && D.EXTRA[id];
+      if (extra) say(pick(extra));
+    }
+    if (firstVisit && here.omen) say(pick(here.omen));
+    say(fmt(t("enterLine"), pick(here.name)));
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
@@ -8668,25 +9609,29 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     if (!ls) return;
     try { ls.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
   }
-  function hasSave() {
+  function slotKey(slot) {
+    var n = Number(slot) || 1;
+    return n > 1 ? SAVE_KEY + ":" + n : SAVE_KEY;
+  }
+  function hasSave(slot) {
     var ls = storage();
     if (!ls) return false;
-    try { return !!ls.getItem(SAVE_KEY); } catch (e) { return false; }
+    try { return !!ls.getItem(slotKey(slot)); } catch (e) { return false; }
   }
-  function save(silent) {
+  function save(silent, slot) {
     var ls = storage();
     if (!ls) return false;
     try {
-      ls.setItem(SAVE_KEY, JSON.stringify({ version: 2, savedAt: Date.now(), state: state }));
+      ls.setItem(slotKey(slot), JSON.stringify({ version: 2, savedAt: Date.now(), state: state }));
       if (!silent && state && state.hero) { say(t("saved")); notify(); }
       return true;
     } catch (e) { return false; }
   }
-  function load() {
+  function load(slot) {
     var ls = storage();
     if (!ls) return false;
     var raw;
-    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return false; }
+    try { raw = ls.getItem(slotKey(slot)); } catch (e) { return false; }
     if (!raw) return false;
     try {
       var parsed = JSON.parse(raw);
@@ -8715,11 +9660,11 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     } catch (e) { return false; }
   }
   /* Короткая сводка сохранения для стартового экрана: без загрузки партии. */
-  function peekSave() {
+  function peekSave(slot) {
     var ls = storage();
     if (!ls) return null;
     var raw;
-    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return null; }
+    try { raw = ls.getItem(slotKey(slot)); } catch (e) { return null; }
     if (!raw) return null;
     try {
       var parsed = JSON.parse(raw);
@@ -8878,7 +9823,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   var THEMES = [
     { id: "ash", name: { ru: "Терминал", en: "Terminal" }, color: "#050505" },
-    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" }
+    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" },
+    { id: "phosphor", name: { ru: "Фосфор", en: "Phosphor" }, color: "#04140a" }
   ];
 
   var draft = {
@@ -8893,6 +9839,44 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   var lastHp = null;
   var lastMapLoc = null;
   var activeView = "room";
+  var lastCommand = "";
+  var scanOn = readFlag("ashen-scan");
+  var soundOn = readFlag("ashen-sound");
+  var audioCtx = null;
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+  }
+  function writeFlag(key, value) {
+    try { localStorage.setItem(key, value ? "1" : "0"); } catch (e) { /* ignore */ }
+  }
+  function applyScan() {
+    document.body.dataset.scan = scanOn ? "on" : "off";
+  }
+  function sound(kind) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      var now = audioCtx.currentTime;
+      var freq = 1500 + Math.random() * 300;
+      var len = 0.035;
+      var vol = 0.015;
+      o.type = "square";
+      if (kind === "step") { freq = 150 + Math.random() * 40; len = 0.05; vol = 0.05; o.type = "triangle"; }
+      else if (kind === "door") { freq = 90; len = 0.22; vol = 0.06; o.type = "sawtooth"; }
+      else if (kind === "hit") { freq = 70 + Math.random() * 20; len = 0.12; vol = 0.08; o.type = "square"; }
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+      o.stop(now + len + 0.01);
+    } catch (e) { /* ignore */ }
+  }
+
+  function clickSound() { sound("click"); }
   var lastLive = null;
   var keepOpen = {};
   var modalReturnFocus = null;
@@ -9132,237 +10116,81 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   }
 
   function lobbyPanel() {
-    var wrap = el("div", "lobby");
+    var wrap = el("div", "start");
 
-    var intro = el("section", "lobby__intro");
-    var art = el("div", "lobby__art");
-    art.innerHTML = artSvg("lobby");
-    intro.appendChild(art);
+    wrap.appendChild(el("p", "start__lead", t("lead")));
+    wrap.appendChild(el("p", "start__note", t("startNote")));
 
-    var inner = el("div", "lobby__introInner");
-    inner.appendChild(el("p", "lobby__kicker", t("subtitle")));
-    inner.appendChild(el("p", "lobby__lead", t("lead")));
-    inner.appendChild(el("p", "lobby__about", t("aboutGame")));
-
-    var chips = el("div", "lobby__chips");
-    [
-      [R.CLASSES.length, t("classesWord")],
-      [Object.keys(D.ROOMS).length, t("roomsWord")],
-      [Object.keys(R.MONSTERS).length, t("monstersWord")]
-    ].forEach(function (row) {
-      chips.appendChild(el("span", "chip", row[0] + " " + plural(row[0], row[1])));
-    });
-    inner.appendChild(chips);
-    var beasts = el("button", "lobby__link", t("bestiaryOpen"));
-    beasts.type = "button";
-    beasts.addEventListener("click", showBestiary);
-    inner.appendChild(beasts);
-    intro.appendChild(inner);
-
-    var grid = el("div", "lobby__grid");
-    var left = el("div", "lobby__col");
-    left.appendChild(intro);
-    left.appendChild(enterBar());
     var resume = resumeCard();
-    if (resume) left.appendChild(resume);
-    left.appendChild(presetsPanel());
-    grid.appendChild(left);
-    grid.appendChild(createPanel());
-    wrap.appendChild(grid);
+    if (resume) wrap.appendChild(resume);
+
+    wrap.appendChild(el("p", "start__label", t("startClass")));
+    var list = el("div", "start__classes");
+    R.CLASSES.forEach(function (c, idx) {
+      var active = draft.classId === c.id;
+      var b = el("button", "start__class" + (active ? " start__class--on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+      b.appendChild(el("span", "start__num", "[" + (idx + 1) + "]"));
+      b.appendChild(el("span", "start__cname", pick(c.name)));
+      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
+      b.appendChild(el("span", "start__cstat", "d" + c.hd + " \u00b7 " + primes));
+      b.addEventListener("click", function () {
+        draft.classId = c.id;
+        render();
+      });
+      list.appendChild(b);
+    });
+    wrap.appendChild(list);
+
+    var nameRow = el("div", "start__row");
+    var nameLabel = el("label", "start__label", t("startName"));
+    var input = el("input", "start__input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.maxLength = 24;
+    input.value = draft.name || "";
+    input.placeholder = t("namePlaceholder");
+    input.addEventListener("input", function () { draft.name = input.value; });
+    nameLabel.appendChild(input);
+    nameRow.appendChild(nameLabel);
+    wrap.appendChild(nameRow);
+
+    var actions = el("div", "start__actions");
+    var roll = el("button", "start__btn", t("startRoll"));
+    roll.type = "button";
+    roll.addEventListener("click", function () {
+      draft.abilities = E.rollAbilities();
+      render();
+    });
+    actions.appendChild(roll);
+
+    var enter = el("button", "start__btn start__btn--primary", t("startEnter"));
+    enter.type = "button";
+    enter.addEventListener("click", function () {
+      if (!draft.classId) { showToast(t("startPickClass")); return; }
+      var abilities = draft.abilities || E.rollAbilities();
+      E.begin({
+        raceId: classRaceId(draft.classId),
+        classId: draft.classId,
+        abilities: abilities,
+        name: (draft.name || "").trim() || null
+      });
+    });
+    actions.appendChild(enter);
+    wrap.appendChild(actions);
+
+    if (draft.abilities) {
+      var scores = E.applyRacialMods(draft.abilities, classRaceId(draft.classId));
+      var parts = R.ABILITY_ORDER.map(function (k) {
+        return pick(R.ABILITY_NAMES[k].short) + " " + scores[k];
+      });
+      wrap.appendChild(el("p", "start__scores", fmt(t("startRolled"), parts.join("  "))));
+    }
+
+    wrap.appendChild(el("p", "start__hint", t("cmdPlaceholder")));
 
     return wrap;
-  }
-
-  function presetsPanel() {
-    var panel = el("details", "panel panel--presets");
-    panel.dataset.keep = "presets";
-    panel.open = keepOpen.presets === true;
-
-    var summary = el("summary", "panel__head");
-    summary.appendChild(el("span", "panel__title", t("presetsTitle")));
-    var preset = selectedPreset();
-    summary.appendChild(el("span", "panel__meta", preset ? pick(preset.name) : String(PRESETS.length)));
-    summary.appendChild(el("span", "foldmark", ""));
-    panel.appendChild(summary);
-
-    panel.appendChild(el("p", "hint", t("presetsHint")));
-
-    var grid = el("div", "presetgrid");
-    PRESETS.forEach(function (p) { grid.appendChild(presetCard(p)); });
-    panel.appendChild(grid);
-    return panel;
-  }
-
-  function createPanel() {
-    var panel = el("section", "panel panel--create");
-    var step = Math.max(0, Math.min(2, draft.step || 0));
-    var klass = H.klass(draft.classId);
-    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
-
-    var head = el("div", "panel__head");
-    head.appendChild(el("h2", "panel__title", t("customTitle")));
-    head.appendChild(el("span", "panel__meta", fmt(t("stepOf"), step + 1)));
-    panel.appendChild(head);
-
-    var dots = el("div", "stepdots");
-    for (var di = 0; di < 3; di++) {
-      dots.appendChild(el("span", "stepdot" + (di < step ? " stepdot--done" : "") + (di === step ? " stepdot--on" : "")));
-    }
-    panel.appendChild(dots);
-
-    if (step === 0) {
-      panel.appendChild(el("p", "label", t("classesTitle")));
-      var classGrid = el("div", "classgrid classgrid--ose");
-      R.CLASSES.forEach(function (c) {
-        var active = draft.classId === c.id;
-        var b = el("button", "classcard" + (active ? " classcard--on" : ""));
-        b.type = "button";
-        b.setAttribute("aria-pressed", active ? "true" : "false");
-        var headRow = el("div", "classcard__head");
-        headRow.appendChild(el("span", "classname", pick(c.name)));
-        b.appendChild(headRow);
-        var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
-        var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
-        b.appendChild(el("span", "classcard__stats", stats));
-        b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
-        classGrid.appendChild(b);
-      });
-      panel.appendChild(classGrid);
-
-      if (klass) {
-        var about = el("details", "manual");
-        about.dataset.keep = "about";
-        about.open = keepOpen.about === true;
-        about.addEventListener("click", function (ev) {
-          if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
-        });
-        about.appendChild(el("summary", null, t("classAbout")));
-        var traits = el("ul", "traits traits--class");
-        klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
-        about.appendChild(traits);
-        about.appendChild(el("p", "classnote", pick(klass.desc)));
-        panel.appendChild(about);
-      }
-    }
-
-    if (step === 1) {
-      panel.appendChild(el("p", "label", t("abilitiesTitle")));
-
-      var abGrid = el("div", "abgrid");
-      R.ABILITY_ORDER.forEach(function (key) {
-        var box = el("div", "abbox");
-        box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-        box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
-        var note = scores ? abilityNote(key, scores[key]) : "";
-        if (note) box.appendChild(el("span", "abbox__mod", note));
-        abGrid.appendChild(box);
-      });
-      panel.appendChild(abGrid);
-
-      var rollRow = el("div", "maker__row");
-      var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
-      rollBtn.type = "button";
-      rollBtn.addEventListener("click", function () {
-        draft.abilities = E.rollAbilities();
-        draft.presetId = null;
-        render();
-      });
-      rollRow.appendChild(rollBtn);
-      rollRow.appendChild(el("span", "hint", t("rollHintScores")));
-      panel.appendChild(rollRow);
-
-      var manual = el("details", "manual");
-      manual.dataset.keep = "manual";
-      manual.open = keepOpen.manual === true;
-      manual.addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
-      });
-      manual.appendChild(el("summary", null, t("abilitiesManual")));
-      var manualGrid = el("div", "abgrid abgrid--manual");
-      var abInputs = {};
-      R.ABILITY_ORDER.forEach(function (key) {
-        var inp = el("input", "abinput");
-        inp.type = "number";
-        inp.min = "3";
-        inp.max = "18";
-        inp.placeholder = pick(R.ABILITY_NAMES[key].short);
-        inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
-        abInputs[key] = inp;
-        manualGrid.appendChild(inp);
-      });
-      manual.appendChild(manualGrid);
-      var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
-      applyAb.type = "button";
-      applyAb.addEventListener("click", function () {
-        var out = {};
-        var ok = true;
-        R.ABILITY_ORDER.forEach(function (key) {
-          var v = Number(abInputs[key].value);
-          if (!v || v < 3 || v > 18) ok = false;
-          out[key] = v;
-        });
-        if (!ok) { showToast(t("abilitiesInvalid")); return; }
-        draft.abilities = out;
-        draft.presetId = null;
-        render();
-      });
-      manual.appendChild(applyAb);
-      panel.appendChild(manual);
-    }
-
-    if (step === 2) {
-      panel.appendChild(el("p", "label", t("nameLabel")));
-      var nameRow = el("label", "namerow");
-      var input = el("input", "nameinput");
-      input.type = "text";
-      input.maxLength = 24;
-      input.id = "hero-name";
-      input.placeholder = t("namePlaceholder");
-      input.value = draft.name;
-      input.addEventListener("input", function () { draft.name = input.value; });
-      nameRow.appendChild(input);
-      panel.appendChild(nameRow);
-
-      if (klass && scores) {
-        var total = el("p", "hint step-summary");
-        total.textContent = pick(klass.name) + " · " +
-          R.ABILITY_ORDER.map(function (k) { return pick(R.ABILITY_NAMES[k].short) + " " + scores[k]; }).join(" · ");
-        panel.appendChild(total);
-      }
-    }
-
-    var nav = el("div", "stepnav");
-    if (step > 0) {
-      var back = el("button", "btn btn--ghost", t("stepBack"));
-      back.type = "button";
-      back.addEventListener("click", function () { draft.step = step - 1; render(); });
-      nav.appendChild(back);
-    }
-    if (step < 2) {
-      var next = el("button", "btn btn--primary", t("stepNext"));
-      next.type = "button";
-      next.disabled = step === 1 && !draft.abilities;
-      if (step === 1 && !draft.abilities) next.title = t("rollHintScores");
-      next.addEventListener("click", function () { draft.step = step + 1; render(); });
-      nav.appendChild(next);
-    } else {
-      var begin = el("button", "btn btn--primary", t("begin"));
-      begin.type = "button";
-      begin.disabled = !draft.abilities;
-      begin.addEventListener("click", function () {
-        if (!draft.abilities) { draft.step = 1; render(); return; }
-        E.begin({
-          raceId: classRaceId(draft.classId),
-          classId: draft.classId,
-          abilities: draft.abilities,
-          name: draft.name.trim() || null
-        });
-      });
-      nav.appendChild(begin);
-    }
-    panel.appendChild(nav);
-
-    return panel;
   }
 
   function enterBar() {
@@ -9510,11 +10338,38 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   ];
 
   var CMD_DIRS = {
-    north: ["север", "сев", "с", "n", "north"],
-    south: ["юг", "ю", "s", "south"],
-    west: ["запад", "зап", "з", "w", "west"],
-    east: ["восток", "вос", "в", "e", "east"]
+    north: ["вперёд", "вперед", "вп", "forward", "fwd", "север", "сев", "с", "n", "north"],
+    south: ["назад", "наз", "back", "b", "юг", "ю", "s", "south"],
+    west: ["влево", "влев", "left", "l", "запад", "зап", "з", "w", "west"],
+    east: ["вправо", "вправ", "right", "r", "восток", "вос", "в", "e", "east"]
   };
+
+  var itemWords = [
+    ["potion", /зел|пить|potion/i],
+    ["sword", /меч|sword/i],
+    ["armor", /кольчуг|брон|armor|mail/i],
+    ["shield", /щит|shield/i],
+    ["amulet", /амулет|amulet/i],
+    ["torch", /факел|torch/i]
+  ];
+
+  function itemKey(text) {
+    for (var i = 0; i < itemWords.length; i++) {
+      if (itemWords[i][1].test(text)) return itemWords[i][0];
+    }
+    return null;
+  }
+
+  function itemDesc(key) {
+    var st = E.getState();
+    var h = st.hero;
+    var has = key === "potion" ? h.potions > 0
+      : key === "torch" ? (st.torches || 0) > 0
+      : !!(h.items && h.items[key]);
+    if (!has) return t("noSuchItem");
+    var def = D.ITEMS[key];
+    return def ? pick(def.name) + ". " + pick(def.desc) : t("noSuchItem");
+  }
 
   function runCommand(text) {
     var st = E.getState();
@@ -9522,6 +10377,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     var norm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
     if (!norm) return;
     var tokens = norm.split(/\s+/).filter(Boolean);
+    if (!/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) { lastCommand = norm; }
+
 
     /* Число — выбор в комнате. */
     if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
@@ -9538,6 +10395,12 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
     /* Осмотреться — повтор описания и выходы. */
     if (/^(осмотр|огляд|смотр|осмотрись|оглянись|look|examine|see)/.test(tokens[0])) {
+      var around = tokens.slice(1).join(" ");
+      if (around) {
+        var aroundKey = itemKey(around);
+        E.note(aroundKey ? itemDesc(aroundKey) : t("noSuchItem"));
+        return;
+      }
       E.describe();
       var exits = H.roomExits(st.hero.location).map(function (e) {
         var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
@@ -9547,8 +10410,28 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       return;
     }
 
+    /* Терминальные команды. */
+    if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
+    if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
+    if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
+    if (/^(ждать|жду|wait|z)$/.test(tokens[0])) { E.act("wait"); return; }
+    if (/^(кратко|brief|verbose|подробно)/.test(tokens[0])) { E.act("toggleVerbose"); return; }
+    if (/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) {
+      if (lastCommand) { runCommand(lastCommand); return; }
+      E.note(t("againNothing"));
+      return;
+    }
+    if (/^(использ|примен|use)/.test(tokens[0])) {
+      var use = tokens.slice(1).join(" ");
+      if (!use) { E.note(t("useWhat")); return; }
+      var useKey = itemKey(use);
+      if (useKey === "potion") { E.act("drink"); return; }
+      E.note(useKey ? t("useNothing") : t("noSuchItem"));
+      return;
+    }
+
     /* Команды интерфейса. */
-    if (/^(карт|map)/.test(tokens[0])) { activeView = "map"; renderNow(); return; }
+    if (/^(карт|map)/.test(tokens[0])) { showMap(); return; }
     if (/^(лист|персонаж|sheet)/.test(tokens[0])) { activeView = "sheet"; renderNow(); return; }
     if (/^(кост|dice)/.test(tokens[0])) {
       var dice = document.querySelector(".dicetray");
@@ -9606,6 +10489,17 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     E.note(t("cmdUnknown"));
   }
 
+  var cmdHistory = [];
+  var histPos = 0;
+
+  var CMD_WORDS = [
+    "осмотреться", "идти", "вперёд", "назад", "влево", "вправо",
+    "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
+    "изгнать", "спрятаться", "подношение", "заклинание",
+    "карта", "лист", "кости", "справка", "язык",
+    "счёт", "цели", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+  ];
+
   function buildCmdBar() {
     if (!nodes.cmd) return;
     var form = el("form", "cmd");
@@ -9622,9 +10516,36 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     form.appendChild(btn);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      runCommand(inp.value);
+      clickSound();
+      var text = String(inp.value || "").trim();
+      if (text) {
+        if (cmdHistory[cmdHistory.length - 1] !== text) cmdHistory.push(text);
+        if (cmdHistory.length > 40) cmdHistory.shift();
+      }
+      histPos = cmdHistory.length;
+      runCommand(text);
       inp.value = "";
       inp.focus();
+    });
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (!cmdHistory.length) return;
+        histPos = Math.max(0, (histPos === -1 ? cmdHistory.length : histPos) - 1);
+        inp.value = cmdHistory[histPos] || "";
+      } else if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (!cmdHistory.length) return;
+        histPos = Math.min(cmdHistory.length, histPos + 1);
+        inp.value = cmdHistory[histPos] || "";
+      } else if (ev.key === "Tab") {
+        ev.preventDefault();
+        var head = String(inp.value || "").trim().toLowerCase();
+        if (!head) return;
+        var pool = CMD_WORDS.filter(function (w) { return w.indexOf(head) === 0; });
+        if (!pool.length) return;
+        inp.value = pool[0] + (pool.length > 1 ? " " : "");
+      }
     });
     nodes.cmd.replaceChildren(form);
     nodes.cmd.__input = inp;
@@ -9654,6 +10575,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     return box;
   }
 
+  var seenLogVersion = null;
+
   function renderJournal() {
     var st = E.getState();
     var panel = el("section", "panel panel--journal");
@@ -9670,9 +10593,15 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     if (!st.log.length) {
       list.appendChild(el("li", "journal__empty", t("silence")));
     } else {
+      var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
+      fresh = Math.min(fresh, st.log.length, 8);
       st.log.forEach(function (entry, i) {
-        list.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
+        var cls = "journal__item";
+        if (i < fresh) cls += " journal__item--new";
+        if (i === 0) cls += " journal__item--latest";
+        list.appendChild(el("li", cls, hyphenate(entry)));
       });
+      seenLogVersion = st.logVersion || 0;
     }
     panel.appendChild(list);
 
@@ -9783,7 +10712,10 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     if (key) b.appendChild(el("kbd", null, key));
     if (opts.title) b.title = opts.title + (key ? " (" + key + ")" : "");
     if (opts.disabled) b.disabled = true;
-    else b.addEventListener("click", function () { E.act(action, opts.arg); });
+    else b.addEventListener("click", function () {
+      sound(action === "attack" ? "hit" : action === "move" ? "step" : "click");
+      E.act(action, opts.arg);
+    });
     return b;
   }
 
@@ -10207,9 +11139,8 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
     var dice = el("section", "panel panel--dice");
     dice.appendChild(renderDiceTray(st));
-    nodes.sheet.replaceChildren(panel, dice);
-    nodes.sheet.hidden = false;
     lastHp = c.hp;
+    return [panel, dice];
   }
 
   function renderEffects(c) {
@@ -10263,6 +11194,13 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       won ? (ending ? ending.title : t("winTitle")) : t("loseTitle")));
     inner.appendChild(el("p", "final__text",
       won ? (ending ? ending.text : t("winText")) : t("loseText")));
+
+    if (!won && st.deathCause) {
+      var cause = st.deathCause;
+      var roomName = cause.room && D.ROOMS[cause.room] ? pick(D.ROOMS[cause.room].name) : "?";
+      inner.appendChild(el("p", "final__cause",
+        cause.name ? fmt(t("deathBy"), cause.name, roomName) : t("deathUnknown")));
+    }
 
     var stats = el("div", "final__stats");
     [
@@ -10334,8 +11272,40 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
       pop.appendChild(b);
     }
     item(t("bestiaryOpen"), showBestiary);
-    item(t("save"), function () { if (!E.save()) showToast(t("noStorage")); });
-    item(t("load"), function () { if (!E.load()) showToast(t("noSave")); });
+    item(t("scanLabel") + ": " + (scanOn ? t("on") : t("off")), function () {
+      scanOn = !scanOn;
+      writeFlag("ashen-scan", scanOn);
+      applyScan();
+      renderNow();
+    });
+    item(t("soundLabel") + ": " + (soundOn ? t("on") : t("off")), function () {
+      soundOn = !soundOn;
+      writeFlag("ashen-sound", soundOn);
+      clickSound();
+      renderNow();
+    });
+    [1, 2, 3].forEach(function (n) {
+      var saveRow = el("div", "menu-slots");
+      saveRow.appendChild(el("span", "menu-slots__label", t("slot") + " " + n));
+      var doSave = el("button", null, t("saveShort"));
+      doSave.type = "button";
+      doSave.className = "menu-slots__btn";
+      doSave.addEventListener("click", function () {
+        wrap.classList.remove("is-open");
+        if (!E.save(false, n)) showToast(t("noStorage"));
+      });
+      var doLoad = el("button", null, t("loadShort"));
+      doLoad.type = "button";
+      doLoad.className = "menu-slots__btn";
+      doLoad.disabled = !E.hasSave(n);
+      doLoad.addEventListener("click", function () {
+        wrap.classList.remove("is-open");
+        if (!E.load(n)) showToast(t("noSave"));
+      });
+      saveRow.appendChild(doSave);
+      saveRow.appendChild(doLoad);
+      pop.appendChild(saveRow);
+    });
     item(t("menu"), function () { E.toMenu(); });
     wrap.appendChild(pop);
     return wrap;
@@ -10373,6 +11343,25 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
 
     if (st && st.phase === "play") {
+      var mapBtn = el("button", "tool tool--map");
+      mapBtn.type = "button";
+      mapBtn.title = t("mapOpenHint");
+      var mapIcon = el("span", null, "▦");
+      mapIcon.setAttribute("aria-hidden", "true");
+      mapBtn.appendChild(mapIcon);
+      mapBtn.appendChild(el("span", "tool__text", t("mapTitle")));
+      mapBtn.addEventListener("click", showMap);
+      list.push(mapBtn);
+
+      var sheetBtn = el("button", "tool tool--sheet");
+      sheetBtn.type = "button";
+      sheetBtn.title = t("sheetOpenHint");
+      var sheetIcon = el("span", null, "▤");
+      sheetIcon.setAttribute("aria-hidden", "true");
+      sheetBtn.appendChild(sheetIcon);
+      sheetBtn.appendChild(el("span", "tool__text", t("characterTitle")));
+      sheetBtn.addEventListener("click", showSheet);
+      list.push(sheetBtn);
       list.push(moreMenu(st));
     }
 
@@ -10390,16 +11379,27 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     var pieces = [];
 
     pieces.push(el("span", "statusbar__act", actLabel(r)));
+    var hpEl = el("span", "statusbar__hp", "\u2665 " + c.hp + "/" + c.maxHp);
+    hpEl.title = t("hp");
+    pieces.push(hpEl);
 
     var seals = el("span", "statusbar__seals");
     for (var i = 0; i < 3; i++) {
       seals.appendChild(el("span", "seal-dot" + (i < (c.seals || 0) ? " seal-dot--on" : "")));
     }
     pieces.push(seals);
-    pieces.push(el("span", "statusbar__count", (c.seals || 0) + "/3"));
-    pieces.push(el("span", "statusbar__light", t("lightLabel") + " " + (st.light || 0)));
-    pieces.push(el("span", "statusbar__ash", t("ashLabel") + " " + (st.ash || 0)));
-    pieces.push(el("span", null, fmt(t("turnLabel"), c.turn)));
+    var sealEl = el("span", "statusbar__count", "\u25c8 " + (c.seals || 0) + "/3");
+    sealEl.title = t("sealsTitle");
+    pieces.push(sealEl);
+    var lightEl = el("span", "statusbar__light", "\u2600 " + (st.light || 0));
+    lightEl.title = t("lightLabel");
+    pieces.push(lightEl);
+    var ashEl = el("span", "statusbar__ash", "\u263e " + (st.ash || 0));
+    ashEl.title = t("ashLabel");
+    pieces.push(ashEl);
+    var turnEl = el("span", null, "\u00b7 " + c.turn);
+    turnEl.title = t("turn");
+    pieces.push(turnEl);
 
     nodes.status.replaceChildren.apply(nodes.status, pieces);
   }
@@ -10431,8 +11431,6 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     nodes.mobilebar.hidden = false;
     var items = [
       ["room", "⌂", t("mobileRoom")],
-      ["map", "▦", t("mapTitle")],
-      ["actions", "✦", t("mobileActions")],
       ["sheet", "▤", t("mobileSheet")]
     ];
     var buttons = items.map(function (item) {
@@ -10455,21 +11453,19 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   function hideGame() {
     [nodes.map, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
+      if (!n) return;
       n.hidden = true;
       clear(n);
     });
   }
 
   function renderGame() {
-    nodes.map.hidden = false;
+    if (nodes.map) nodes.map.hidden = true;
     nodes.journal.hidden = false;
     nodes.actions.hidden = false;
-    nodes.sheet.hidden = false;
-    nodes.story.replaceChildren(renderRoom());
+    if (nodes.sheet) nodes.sheet.hidden = true;
     renderJournal();
-    renderMap();
     renderActions();
-    renderSheet();
   }
 
   function syncLive(st) {
@@ -10484,6 +11480,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     var st = E.getState();
     if (!st) return;
     if (st.phase !== "play") activeView = "room";
+    if (activeView === "actions") activeView = "room";
     document.body.dataset.phase = st.phase;
     document.body.dataset.view = activeView;
     if (nodes.cmd) {
@@ -10525,9 +11522,23 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     setTimeout(function () { node.remove(); }, 2200);
   }
 
+  function showSheet() {
+    var st = E.getState();
+    if (!st || !st.hero) return;
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
+    nodes.modal.classList.add("modal--sheet");
+    nodes.modalTitle.textContent = t("characterTitle");
+    var wrap = el("div", "sheet-modal");
+    renderSheet().forEach(function (node) { wrap.appendChild(node); });
+    nodes.modalBody.replaceChildren(wrap);
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
+  }
+
   function showHelp() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     nodes.modalTitle.textContent = t("helpTitle");
     nodes.modalBody.innerHTML = t("helpBody");
     nodes.modal.hidden = false;
@@ -10540,7 +11551,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   function showBestiary() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map");
+    nodes.modal.classList.remove("modal--map", "modal--sheet");
     nodes.modal.classList.add("modal--bestiary");
     nodes.modalTitle.textContent = t("bestiaryTitle");
 
@@ -10569,7 +11580,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   function showLicenses() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     nodes.modalTitle.textContent = t("licensesTitle");
     var box = el("div", "licenses");
     var data = root.LICENSES || {};
@@ -10586,7 +11597,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
     var st = E.getState();
     if (!st || !st.hero) return;
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--bestiary");
+    nodes.modal.classList.remove("modal--bestiary", "modal--sheet");
     nodes.modal.classList.add("modal--map");
     nodes.modalTitle.textContent = t("mapFullTitle");
 
@@ -10605,7 +11616,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   function hideHelp() {
     nodes.modal.hidden = true;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
     modalReturnFocus = null;
   }
@@ -10640,6 +11651,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
     if (event.key === "?") { showHelp(); return; }
     if (event.code === "KeyT") { E.toggleLang(); return; }
+    if (event.code === "KeyM" && st.phase === "play") { showMap(); return; }
     if (event.code === "KeyI") {
       var dice = document.querySelector(".dicetray");
       if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
@@ -10722,6 +11734,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   });
 
   applyTheme();
+  applyScan();
   E.start();
   E.onChange(render);
   buildCmdBar();

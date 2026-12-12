@@ -61,10 +61,10 @@
       },
       monster: "kobold",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
-      exits: { south: "gate", north: "great hall" }
+      exits: { south: "gate", north: "nave" }
     },
     nave: {
-      id: "great hall", x: 0, y: 2,
+      id: "nave", x: 0, y: 2,
       name: { ru: "Большой зал", en: "The Great Hall" },
       desc: {
         ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте. Стулья прогнили, а на возвышении лежит морская раковина: здесь молились не только камню. Рядом — каменная чаша для подношений, и золото в ней ещё имеет вес.",
@@ -85,7 +85,7 @@
       monster: "rat",
       items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }],
       stash: [{ type: "potion", n: 2 }],
-      exits: { east: "great hall", north: "crypt" }
+      exits: { east: "nave", north: "crypt" }
     },
     armory: {
       id: "armory", x: 1, y: 2,
@@ -96,7 +96,7 @@
       },
       monster: "stirge",
       items: [{ type: "sword", n: 1 }],
-      exits: { west: "great hall", north: "cell" }
+      exits: { west: "nave", north: "cell" }
     },
     cell: {
       id: "cell", x: 1, y: 3,
@@ -131,7 +131,7 @@
       monster: "orc",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }],
       stash: [{ type: "amulet", n: 1 }],
-      exits: { south: "great hall", west: "crypt", east: "cell", north: "scriptorium" }
+      exits: { south: "nave", west: "crypt", east: "cell", north: "scriptorium" }
     },
     ossuary: {
       id: "ossuary", x: -1, y: 4,
@@ -246,6 +246,98 @@
     }
   };
 
+  /* Дополнительные детали комнат: печатаются при первом входе, ниже описания. */
+  var EXTRA = {
+    village: {
+      ru: "Где-то за домами скрипит колодезный ворот, хотя ветра нет. Пахнет мокрой золой и хлебом, который давно не пекли. На пороге ближнего дома кто-то оставил миску с водой — она ещё тёплая.",
+      en: "Somewhere behind the houses a well windlass creaks, though there is no wind. It smells of wet ash and bread that has not been baked in years. On the nearest doorstep someone left a bowl of water — it is still warm."
+    },
+    chapel: {
+      ru: "Под скамьями сухо, а на стенах проступает соль. Свечи в подсвечниках оплыли так, будто горели до последнего. Если приложить ладонь к нижнему ярусу росписи, камень отзывается теплом.",
+      en: "It is dry under the benches, and salt seeps through the walls. The candles have guttered as if they burned to the very end. Press a palm to the lowest tier of the painting and the stone answers with warmth."
+    },
+    graveyard: {
+      ru: "Между плитами пробивается трава, но она седая, будто присыпана пеплом. Где-то капает вода — ровно, как метроном. На одном камне лежит детская рукавица, ещё мягкая.",
+      en: "Grass pushes between the slabs, but it is grey, as if dusted with ash. Water drips somewhere — steady as a metronome. A child's mitten lies on one stone, still soft."
+    },
+    road: {
+      ru: "Слева тянется сухая изгородь, справа — обрыв, и внизу шумит река, которой не видно. Столбы по обочине наклонены в одну сторону, будто их толкали годы. Пахнет пылью и железом.",
+      en: "A dead hedge runs on the left, a drop on the right, and below it a river sounds but cannot be seen. The roadside posts lean one way, as if years had pushed them. It smells of dust and iron."
+    },
+    gate: {
+      ru: "Металл холодный даже сквозь перчатку. На створках видны вмятины изнутри — по ним били, и не раз. Над аркой в гнезде лежит что-то белое, но птицы там нет.",
+      en: "The metal is cold even through a glove. The leaves are dented from the inside — struck, and more than once. In a nest above the arch something white lies, but there is no bird."
+    },
+    courtyard: {
+      ru: "Чёрная трава пахнет йодом. В окнах по кругу не горит ни огня, и всё же кажется, что за вами следят. Фонтан молчит, но вода в его чаше стоит, хотя дождя не было.",
+      en: "The black grass smells of iodine. Not a single window around the yard is lit, and yet you feel watched. The fountain is silent, but water stands in its basin, though there has been no rain."
+    },
+    nave: {
+      ru: "Плеск шагов уходит далеко вперёд и возвращается с опозданием. Где-то под водой лежит утварь — угадывается по тусклым бликам. Воздух густой, будто перед грозой.",
+      en: "Your steps splash far ahead and come back late. Something lies under the water — you can tell by dull glints. The air is thick, as before a storm."
+    },
+    hall: {
+      ru: "Столы накрыты с той аккуратностью, что бывает перед приходом хозяина. Салфетки сложены, приборы выровнены. Только стулья стоят немного не так, как сели бы живые.",
+      en: "The tables are laid with the neatness that comes before the master arrives. Napkins folded, cutlery aligned. Only the chairs stand a little wrong, as the living would not have sat."
+    },
+    armory: {
+      ru: "На полу — тёмные пятна там, где стояли доспехи. Масло в банке у стены ещё жидкое. Гул в воздухе идёт волнами, и на каждой волне паутина вздрагивает.",
+      en: "Dark patches mark the floor where armour once stood. The oil in a jar by the wall is still liquid. The hum comes in waves, and at each wave the cobwebs shiver."
+    },
+    cell: {
+      ru: "Койка заправлена, будто её ждут. На подоконнике — три камешка, выложенные в ряд. Пахнет мылом и старой шерстью, и от этого комнату хочется назвать жилой.",
+      en: "The cot is made as if expecting someone. Three pebbles are laid in a row on the sill. It smells of soap and old wool, and that makes the room feel lived in."
+    },
+    crypt: {
+      ru: "Воздух здесь тяжелее, чем снаружи, и пахнет землёй после дождя. Ниши уходят в темноту правильными рядами, и в каждой кто-то лежит. На ближней плите стёрта надпись — только след пальца.",
+      en: "The air is heavier here than outside, and smells of earth after rain. The niches recede in orderly rows, and someone lies in each. On the nearest slab the inscription is worn away — only a finger's trace remains."
+    },
+    library: {
+      ru: "Пахнет грибницей и чернилами. На полу — следы, будто кто-то ходил босиком. С потолка сыплется труха, и в ней кружатся пылинки, хотя окна забиты.",
+      en: "It smells of mildew and ink. Tracks on the floor, as of bare feet. Dust sifts from the ceiling, and motes turn in it, though the windows are boarded."
+    },
+    ossuary: {
+      ru: "Кости сложены с терпением, которого не бывает у спешащих. В воздухе стоит сухая пыль, и она не оседает. Кажется, что черепа повёрнуты к вам, куда бы вы ни отошли.",
+      en: "The bones are stacked with a patience no hurried hand has. Dry dust hangs in the air and will not settle. The skulls seem turned toward you, wherever you step."
+    },
+    scriptorium: {
+      ru: "Чернильницы пусты, но перья стоят в стакане, как солдаты. На одном листе — недописанная строка, и чернила на ней ещё блестят. Пахнет воском и бумажной пылью.",
+      en: "The inkpots are dry, yet the quills stand in a glass like soldiers. One sheet holds a half-written line, its ink still shining. It smells of wax and paper dust."
+    },
+    furnace: {
+      ru: "Жар идёт от стен, а не от топки. На полу — тёмный круг, будто кто-то стоял здесь очень долго. В углу лежат щипцы, и на них ещё не остыла сажа.",
+      en: "The heat comes from the walls, not the firebox. A dark ring marks the floor, as if someone stood here a very long time. Tongs lie in the corner, soot still warm on them."
+    },
+    choir: {
+      ru: "Звук здесь не живёт: шаг не отдаётся эхом. Свечи стоят ровно, но не горят. Пахнет воском, кровью и чем-то сладким, от чего сводит горло.",
+      en: "Sound does not live here: a step returns no echo. The candles stand straight but do not burn. It smells of wax, blood, and something sweet that tightens the throat."
+    },
+    throne: {
+      ru: "Кровь у пола гуще, и в ней плавает золотая нить. По стенам — портреты, и у всех лица закрашены. Тишина такая, что слышно, как бьётся ваше сердце.",
+      en: "The blood is thicker at the floor, and a gold thread floats in it. Portraits line the walls, every face painted over. The silence is such that you hear your own heart."
+    },
+    vault: {
+      ru: "Здесь не пахнет ничем — и это хуже всего. Пыль лежит ровным слоем, и на ней нет ни одного следа, кроме вашего. Шкатулка стоит точно по центру постамента.",
+      en: "Nothing smells here at all — and that is the worst of it. Dust lies evenly, with no print but yours. The strongbox sits exactly at the centre of the pedestal."
+    },
+    tomb: {
+      ru: "Каменные крышки сдвинуты на ладонь — все в одну сторону. В воздухе висит пыль, и в ней держится запах смолы. Где-то очень близко капает вода.",
+      en: "The stone lids are shifted a hand's width — all the same way. Dust hangs in the air and holds the smell of resin. Water drips somewhere very near."
+    },
+    pen: {
+      ru: "Солома примята кругом, будто здесь долго ходили. В стене — глубокие борозды, и в них застряла шерсть. Пахнет мокрой шкурой и железом.",
+      en: "The straw is pressed in a circle, as if something paced here long. Deep grooves score the wall, wool caught in them. It smells of wet hide and iron."
+    },
+    tower: {
+      ru: "Стекло телескопа треснуло звездой, и в трещинах стоит пыль. На полу — медная линейка и обрывок карты. Сверху тянет холодом, хотя окон нет.",
+      en: "The telescope's glass is cracked in a star, dust settled in the fractures. A brass rule and a scrap of chart lie on the floor. Cold drifts down from above, though there are no windows."
+    },
+    pit: {
+      ru: "Ступени скользкие, и на них темнеет что-то бурое. Внизу тепло и сыро, как в скотном загоне. Цепи на стене висят свободно, но одна ещё качается.",
+      en: "The steps are slick, something brown darkening on them. Below it is warm and damp, like a byre. The chains on the wall hang slack, but one still swings."
+    }
+  };
+
   var ITEMS = {
     potion: {
       id: "potion", type: "potion",
@@ -348,10 +440,47 @@
         { text: "На миг вы видите себя со стороны — и седину на висках.", hp: -1 },
         { text: "Где-то поёт женский голос. Через миг он обрывается." }
       ],
-      cmdPlaceholder: "команда: осмотреться, идти на север, атаковать…",
-      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти на север, атаковать, взять, обыскать.",
-      cmdNoChoice: "Сейчас выбирать нечего.",
+      cmdPlaceholder: "команда: осмотреться, идти вперёд, атаковать…",
       cmdExits: "Выходы: %s.",
+      cmdNoExits: "Выходов нет.",
+      slot: "Слот",
+      goalLine: "Цель: вернуть три печати. У вас %d из 3.",
+      goalHint: "Печать ждёт: %s.",
+      goalDone: "Все три печати собраны. Тронный зал открыт.",
+      saveShort: "записать",
+      loadShort: "загрузить",
+      roomHere: "Здесь: %s.",
+      altarName: "каменная чаша для подношений",
+      sealHere: "печать",
+      invTitle: "Вы несёте:",
+      invEmpty: "У вас ничего нет, кроме собственных рук.",
+      invGold: "Золото: %d",
+      invPotion: "Зелья лечения: %d",
+      invTorch: "Факелы: %d",
+      invSword: "Меч +1",
+      invArmor: "Кольчуга",
+      invShield: "Щит +1",
+      invAmulet: "Амулет Дома",
+      scoreLine: "Золото %d, убито %d, печатей %d из 3, ход %d.",
+      youWait: "Вы ждёте. Дом не спит.",
+      deathBy: "Вас убил(а) %s. Комната: %s.",
+      deathUnknown: "Дом забрал вас без имени.",
+      briefOn: "Краткие описания включены.",
+      briefOff: "Полные описания включены.",
+      noSuchItem: "Вы не видите такого предмета.",
+      scanLabel: "Скан-линии",
+      soundLabel: "Стук клавиш",
+      on: "вкл",
+      off: "выкл",
+      takeWhat: "Взять что?",
+      lookWhat: "Осмотреть что?",
+      useWhat: "Использовать что?",
+      useNothing: "Это нечего использовать.",
+      againNothing: "Повторять нечего.",
+
+      cmdUnknown: "Не понимаю. Попробуйте: осмотреться, идти вперёд, атаковать, взять, обыскать.",
+      cmdNoChoice: "Сейчас выбирать нечего.",
+
       factionsTitle: "Фракции",
       faction_court: "Двор",
       faction_rebels: "Мятежники",
@@ -393,6 +522,8 @@
       silence: "тишина",
       roomDescOpen: "Нажмите, чтобы прочитать описание целиком.",
       mapTitle: "Карта",
+      mapOpenHint: "Открыть карту (M)",
+      sheetOpenHint: "Лист персонажа",
       legendYou: "ты", legendEnemy: "враг", legendLoot: "добыча", legendExit: "выход",
       legendUnknown: "не разведано", legendLocked: "заперто", legendClear: "чисто",
       sealsTitle: "Печати",
@@ -569,10 +700,47 @@
         { text: "For a moment you see yourself from outside — and the grey at your temples.", hp: -1 },
         { text: "Somewhere a woman is singing. A moment later it stops." }
       ],
-      cmdPlaceholder: "command: look, go north, attack…",
-      cmdUnknown: "I don't understand. Try: look, go north, attack, take, search.",
-      cmdNoChoice: "There is nothing to choose right now.",
+      cmdPlaceholder: "command: look, go forward, attack…",
       cmdExits: "Exits: %s.",
+      cmdNoExits: "No exits.",
+      slot: "Slot",
+      goalLine: "Goal: bring back three seals. You have %d of 3.",
+      goalHint: "A seal waits in: %s.",
+      goalDone: "All three seals are yours. The throne hall is open.",
+      saveShort: "save",
+      loadShort: "load",
+      roomHere: "Here: %s.",
+      altarName: "a stone offering bowl",
+      sealHere: "a seal",
+      invTitle: "You carry:",
+      invEmpty: "You carry nothing but your own hands.",
+      invGold: "Gold: %d",
+      invPotion: "Potions of healing: %d",
+      invTorch: "Torches: %d",
+      invSword: "Sword +1",
+      invArmor: "Chain mail",
+      invShield: "Shield +1",
+      invAmulet: "House amulet",
+      scoreLine: "Gold %d, kills %d, seals %d of 3, turn %d.",
+      youWait: "You wait. The House does not sleep.",
+      deathBy: "You were killed by %s. Room: %s.",
+      deathUnknown: "The House took you without a name.",
+      briefOn: "Brief descriptions on.",
+      briefOff: "Full descriptions on.",
+      noSuchItem: "You see no such thing.",
+      scanLabel: "Scanlines",
+      soundLabel: "Key clicks",
+      on: "on",
+      off: "off",
+      takeWhat: "Take what?",
+      lookWhat: "Look at what?",
+      useWhat: "Use what?",
+      useNothing: "There is nothing to use.",
+      againNothing: "Nothing to repeat.",
+
+      cmdUnknown: "I don't understand. Try: look, go forward, attack, take, search.",
+      cmdNoChoice: "There is nothing to choose right now.",
+
       factionsTitle: "Factions",
       faction_court: "The Court",
       faction_rebels: "The Rebels",
@@ -614,6 +782,8 @@
       silence: "silence",
       roomDescOpen: "Click to read the full description.",
       mapTitle: "Map",
+      mapOpenHint: "Open the map (M)",
+      sheetOpenHint: "Character sheet",
       legendYou: "you", legendEnemy: "enemy", legendLoot: "loot", legendExit: "exit",
       legendUnknown: "unexplored", legendLocked: "locked", legendClear: "clear",
       sealsTitle: "Seals",
@@ -781,6 +951,13 @@
     tooStrong: "Слишком сильное существо для этого заклинания.",
     layHeal: "Возложение рук: +%d HP.",
     lead: "Три ночи багровой луны. Три печати. Дом ждёт того, кто вернёт имена.",
+    startNote: "Выберите класс, бросьте характеристики и введите имя. В игре пишите команды в строке ниже — или нажимайте подсказки.",
+    startClass: "Класс",
+    startName: "Имя",
+    startRoll: "бросить 4d6",
+    startEnter: "войти в дом",
+    startRolled: "Характеристики: %s",
+    startPickClass: "Сначала выберите класс.",
     aboutGame: "Короткая текстовая ролевая игра по правилам Old-School Essentials. Один герой входит в Дом под Багровой Луной, чтобы вернуть три печати: сражайтесь, обыскивайте залы, выбирайте сторону — и следите за светом и луной, которые идут вместе с вами.",
     altarLine10: "Подношение: 10 золота даёт +1 к максимуму хитов.",
     secret: "тайный ход",
@@ -845,6 +1022,13 @@
     tooStrong: "The creature is too powerful for this spell.",
     layHeal: "Lay on hands: +%d HP.",
     lead: "Three nights under the crimson moon. Three seals. The House waits for the one who brings the names back.",
+    startNote: "Choose a class, roll your scores and type a name. In game, type commands below — or tap the hints.",
+    startClass: "Class",
+    startName: "Name",
+    startRoll: "roll 4d6",
+    startEnter: "enter the House",
+    startRolled: "Scores: %s",
+    startPickClass: "Pick a class first.",
     aboutGame: "A short text role-playing game built on Old-School Essentials. One hero enters the House to bring back three seals: fight, search rooms, take vows — and watch the light and the rising moon that travel with you.",
     altarLine10: "An offering of 10 gold grants +1 to maximum hit points.",
     secret: "secret passage",
@@ -918,7 +1102,7 @@
     mapStairsHint: "Крипта → оссуарий, библиотека → кабинет, комната → печь.",
     mapStairsDown: "вниз",
     mapStairsUp: "вверх",
-    mapFullTitle: "План подземелья",
+    mapFullTitle: "Карта Дома",
     mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
     expandMap: "Развернуть карту",
@@ -986,7 +1170,7 @@
     mapStairsHint: "Crypt → ossuary, library → scriptorium, cell → furnace.",
     mapStairsDown: "down",
     mapStairsUp: "up",
-    mapFullTitle: "Dungeon map",
+    mapFullTitle: "The House Map",
     mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
     expandMap: "Open map",
@@ -997,6 +1181,7 @@
 
   root.DATA = {
     ROOMS: ROOMS,
+    EXTRA: EXTRA,
     ITEMS: ITEMS,
     UI: UI
   };

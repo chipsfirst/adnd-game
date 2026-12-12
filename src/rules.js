@@ -555,10 +555,10 @@
   };
 
   var DIRS = [
-    { id: "north", ru: "север", en: "north" },
-    { id: "east", ru: "восток", en: "east" },
-    { id: "south", ru: "юг", en: "south" },
-    { id: "west", ru: "запад", en: "west" }
+    { id: "north", ru: "вперёд", en: "forward" },
+    { id: "east", ru: "вправо", en: "right" },
+    { id: "south", ru: "назад", en: "back" },
+    { id: "west", ru: "влево", en: "left" }
   ];
 
   var SEALS = {

@@ -195,6 +195,7 @@
 
   function say(text) {
     state.log.unshift(text);
+    state.logVersion = (state.logVersion || 0) + 1;
     if (state.log.length > MAX_LOG) state.log.length = MAX_LOG;
   }
 
@@ -287,6 +288,7 @@
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
     state.visited = ["village"];
+    state.visitedBefore = { village: true };
     state.monsterHp = {};
     Object.keys(D.ROOMS).forEach(function (id) {
       var r = D.ROOMS[id];
@@ -298,6 +300,7 @@
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
+    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
     notify();
@@ -317,8 +320,10 @@
       loot: [],
       found: [],
       log: [],
+      logVersion: 0,
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
+      verbose: false,
       pending: null,
       pendingVow: null,
       chosen: {},
@@ -454,6 +459,7 @@
   function die() {
     state.over = "dead";
     state.phase = "end";
+    if (!state.deathCause) state.deathCause = { name: null, room: state.hero ? state.hero.location : null };
     say(t("youDie"));
   }
 
@@ -506,6 +512,7 @@
 
       var dmg = rollDice(dice);
       h.hp -= dmg;
+      state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)));
       if (dmg >= 0 && h.hp <= 0) { die(); return; }
       if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
@@ -746,6 +753,58 @@
       say(state.manualRolls ? t("manualOn") : t("manualOff"));
     },
 
+    wait: function () {
+      if (!playing()) return;
+      tick();
+      say(t("youWait"));
+    },
+
+    goal: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      say(fmt(t("goalLine"), h.seals || 0));
+      if ((h.seals || 0) >= 3) { say(t("goalDone")); notify(); return; }
+      var places = [];
+      Object.keys(D.ROOMS).forEach(function (id) {
+        var r = D.ROOMS[id];
+        if (r.seal && state.visitedBefore && !state.visitedBefore[id]) places.push(pick(r.name));
+      });
+      if (places.length) say(fmt(t("goalHint"), places.slice(0, 3).join(", ")));
+      notify();
+    },
+
+    inventory: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      var out = [];
+      if (h.potions) out.push(fmt(t("invPotion"), h.potions));
+      if (h.items) {
+        if (h.items.sword) out.push(t("invSword"));
+        if (h.items.armor) out.push(t("invArmor"));
+        if (h.items.shield) out.push(t("invShield"));
+        if (h.items.amulet) out.push(t("invAmulet"));
+      }
+      if (h.torches) out.push(fmt(t("invTorch"), h.torches));
+      out.push(fmt(t("invGold"), h.gold || 0));
+      say(t("invTitle") + " " + (out.length ? out.join("; ") : t("invEmpty")));
+      notify();
+    },
+
+    score: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      say(fmt(t("scoreLine"), h.gold || 0, h.kills || 0, h.seals || 0, h.turn || 0));
+      notify();
+    },
+
+    toggleVerbose: function () {
+      if (!state) return;
+      state.verbose = state.verbose === false;
+      say(state.verbose ? t("briefOff") : t("briefOn"));
+      notify();
+      save(true);
+    },
+
     roll: function (sides) {
       var n = Number(sides) || 20;
       say(fmt(t("diceRoll"), n, d(n)));
@@ -933,6 +992,7 @@
       if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
       if (e.potions) h.potions += e.potions;
       if (e.ash) addAsh(e.ash);
+      if (e.xp) gainXp(e.xp);
       if (e.faction) addFaction(e.faction, e.amount || 1);
       say(pick(ch.outcome));
       tick();
@@ -1057,6 +1117,29 @@
     for (var i = parts.length - 1; i >= 0; i--) say(parts[i]);
   }
 
+  function briefLine(r) {
+    var names = [];
+    roomExits(r.id).forEach(function (e) {
+      var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
+      if (d) names.push(pick(d));
+    });
+    var tail = names.length ? fmt(t("cmdExits"), names.join(", ")) : t("cmdNoExits");
+    return pick(r.name) + ". " + tail;
+  }
+
+  function roomObjects(r) {
+    var out = [];
+    if (r.items && r.items.length && state.loot.indexOf(r.id) === -1) {
+      r.items.forEach(function (entry) {
+        var def = D.ITEMS[entry.type];
+        if (def) out.push(pick(def.name));
+      });
+    }
+    if (r.altar) out.push(t("altarName"));
+    if (r.seal && (state.hero.seals || 0) < 3) out.push(t("sealHere"));
+    return out;
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -1065,13 +1148,26 @@
     h.paralysed = 0;
     tick();
     if (!state.visitedBefore) state.visitedBefore = {};
-    if (!state.visitedBefore[id]) {
+    var firstVisit = !state.visitedBefore[id];
+    if (firstVisit) {
       state.visitedBefore[id] = true;
-      var omen = room(id).omen;
-      if (omen) say(pick(omen));
       gainXp(25);
     }
-    say(fmt(t("enterLine"), pick(room(id).name)));
+    var here = room(id);
+    var full = firstVisit || state.verbose === true;
+    if (full && here.desc) {
+      describeRoom(here);
+    } else {
+      say(briefLine(here));
+    }
+    if (firstVisit) {
+      var objs = roomObjects(here);
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")));
+      var extra = D.EXTRA && D.EXTRA[id];
+      if (extra) say(pick(extra));
+    }
+    if (firstVisit && here.omen) say(pick(here.omen));
+    say(fmt(t("enterLine"), pick(here.name)));
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
@@ -1112,25 +1208,29 @@
     if (!ls) return;
     try { ls.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
   }
-  function hasSave() {
+  function slotKey(slot) {
+    var n = Number(slot) || 1;
+    return n > 1 ? SAVE_KEY + ":" + n : SAVE_KEY;
+  }
+  function hasSave(slot) {
     var ls = storage();
     if (!ls) return false;
-    try { return !!ls.getItem(SAVE_KEY); } catch (e) { return false; }
+    try { return !!ls.getItem(slotKey(slot)); } catch (e) { return false; }
   }
-  function save(silent) {
+  function save(silent, slot) {
     var ls = storage();
     if (!ls) return false;
     try {
-      ls.setItem(SAVE_KEY, JSON.stringify({ version: 2, savedAt: Date.now(), state: state }));
+      ls.setItem(slotKey(slot), JSON.stringify({ version: 2, savedAt: Date.now(), state: state }));
       if (!silent && state && state.hero) { say(t("saved")); notify(); }
       return true;
     } catch (e) { return false; }
   }
-  function load() {
+  function load(slot) {
     var ls = storage();
     if (!ls) return false;
     var raw;
-    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return false; }
+    try { raw = ls.getItem(slotKey(slot)); } catch (e) { return false; }
     if (!raw) return false;
     try {
       var parsed = JSON.parse(raw);
@@ -1159,11 +1259,11 @@
     } catch (e) { return false; }
   }
   /* Короткая сводка сохранения для стартового экрана: без загрузки партии. */
-  function peekSave() {
+  function peekSave(slot) {
     var ls = storage();
     if (!ls) return null;
     var raw;
-    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return null; }
+    try { raw = ls.getItem(slotKey(slot)); } catch (e) { return null; }
     if (!raw) return null;
     try {
       var parsed = JSON.parse(raw);

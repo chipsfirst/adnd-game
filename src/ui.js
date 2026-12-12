@@ -26,7 +26,8 @@
 
   var THEMES = [
     { id: "ash", name: { ru: "Терминал", en: "Terminal" }, color: "#050505" },
-    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" }
+    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" },
+    { id: "phosphor", name: { ru: "Фосфор", en: "Phosphor" }, color: "#04140a" }
   ];
 
   var draft = {
@@ -41,6 +42,44 @@
   var lastHp = null;
   var lastMapLoc = null;
   var activeView = "room";
+  var lastCommand = "";
+  var scanOn = readFlag("ashen-scan");
+  var soundOn = readFlag("ashen-sound");
+  var audioCtx = null;
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+  }
+  function writeFlag(key, value) {
+    try { localStorage.setItem(key, value ? "1" : "0"); } catch (e) { /* ignore */ }
+  }
+  function applyScan() {
+    document.body.dataset.scan = scanOn ? "on" : "off";
+  }
+  function sound(kind) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      var now = audioCtx.currentTime;
+      var freq = 1500 + Math.random() * 300;
+      var len = 0.035;
+      var vol = 0.015;
+      o.type = "square";
+      if (kind === "step") { freq = 150 + Math.random() * 40; len = 0.05; vol = 0.05; o.type = "triangle"; }
+      else if (kind === "door") { freq = 90; len = 0.22; vol = 0.06; o.type = "sawtooth"; }
+      else if (kind === "hit") { freq = 70 + Math.random() * 20; len = 0.12; vol = 0.08; o.type = "square"; }
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+      o.stop(now + len + 0.01);
+    } catch (e) { /* ignore */ }
+  }
+
+  function clickSound() { sound("click"); }
   var lastLive = null;
   var keepOpen = {};
   var modalReturnFocus = null;
@@ -280,237 +319,81 @@
   }
 
   function lobbyPanel() {
-    var wrap = el("div", "lobby");
+    var wrap = el("div", "start");
 
-    var intro = el("section", "lobby__intro");
-    var art = el("div", "lobby__art");
-    art.innerHTML = artSvg("lobby");
-    intro.appendChild(art);
+    wrap.appendChild(el("p", "start__lead", t("lead")));
+    wrap.appendChild(el("p", "start__note", t("startNote")));
 
-    var inner = el("div", "lobby__introInner");
-    inner.appendChild(el("p", "lobby__kicker", t("subtitle")));
-    inner.appendChild(el("p", "lobby__lead", t("lead")));
-    inner.appendChild(el("p", "lobby__about", t("aboutGame")));
-
-    var chips = el("div", "lobby__chips");
-    [
-      [R.CLASSES.length, t("classesWord")],
-      [Object.keys(D.ROOMS).length, t("roomsWord")],
-      [Object.keys(R.MONSTERS).length, t("monstersWord")]
-    ].forEach(function (row) {
-      chips.appendChild(el("span", "chip", row[0] + " " + plural(row[0], row[1])));
-    });
-    inner.appendChild(chips);
-    var beasts = el("button", "lobby__link", t("bestiaryOpen"));
-    beasts.type = "button";
-    beasts.addEventListener("click", showBestiary);
-    inner.appendChild(beasts);
-    intro.appendChild(inner);
-
-    var grid = el("div", "lobby__grid");
-    var left = el("div", "lobby__col");
-    left.appendChild(intro);
-    left.appendChild(enterBar());
     var resume = resumeCard();
-    if (resume) left.appendChild(resume);
-    left.appendChild(presetsPanel());
-    grid.appendChild(left);
-    grid.appendChild(createPanel());
-    wrap.appendChild(grid);
+    if (resume) wrap.appendChild(resume);
+
+    wrap.appendChild(el("p", "start__label", t("startClass")));
+    var list = el("div", "start__classes");
+    R.CLASSES.forEach(function (c, idx) {
+      var active = draft.classId === c.id;
+      var b = el("button", "start__class" + (active ? " start__class--on" : ""));
+      b.type = "button";
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+      b.appendChild(el("span", "start__num", "[" + (idx + 1) + "]"));
+      b.appendChild(el("span", "start__cname", pick(c.name)));
+      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
+      b.appendChild(el("span", "start__cstat", "d" + c.hd + " \u00b7 " + primes));
+      b.addEventListener("click", function () {
+        draft.classId = c.id;
+        render();
+      });
+      list.appendChild(b);
+    });
+    wrap.appendChild(list);
+
+    var nameRow = el("div", "start__row");
+    var nameLabel = el("label", "start__label", t("startName"));
+    var input = el("input", "start__input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.maxLength = 24;
+    input.value = draft.name || "";
+    input.placeholder = t("namePlaceholder");
+    input.addEventListener("input", function () { draft.name = input.value; });
+    nameLabel.appendChild(input);
+    nameRow.appendChild(nameLabel);
+    wrap.appendChild(nameRow);
+
+    var actions = el("div", "start__actions");
+    var roll = el("button", "start__btn", t("startRoll"));
+    roll.type = "button";
+    roll.addEventListener("click", function () {
+      draft.abilities = E.rollAbilities();
+      render();
+    });
+    actions.appendChild(roll);
+
+    var enter = el("button", "start__btn start__btn--primary", t("startEnter"));
+    enter.type = "button";
+    enter.addEventListener("click", function () {
+      if (!draft.classId) { showToast(t("startPickClass")); return; }
+      var abilities = draft.abilities || E.rollAbilities();
+      E.begin({
+        raceId: classRaceId(draft.classId),
+        classId: draft.classId,
+        abilities: abilities,
+        name: (draft.name || "").trim() || null
+      });
+    });
+    actions.appendChild(enter);
+    wrap.appendChild(actions);
+
+    if (draft.abilities) {
+      var scores = E.applyRacialMods(draft.abilities, classRaceId(draft.classId));
+      var parts = R.ABILITY_ORDER.map(function (k) {
+        return pick(R.ABILITY_NAMES[k].short) + " " + scores[k];
+      });
+      wrap.appendChild(el("p", "start__scores", fmt(t("startRolled"), parts.join("  "))));
+    }
+
+    wrap.appendChild(el("p", "start__hint", t("cmdPlaceholder")));
 
     return wrap;
-  }
-
-  function presetsPanel() {
-    var panel = el("details", "panel panel--presets");
-    panel.dataset.keep = "presets";
-    panel.open = keepOpen.presets === true;
-
-    var summary = el("summary", "panel__head");
-    summary.appendChild(el("span", "panel__title", t("presetsTitle")));
-    var preset = selectedPreset();
-    summary.appendChild(el("span", "panel__meta", preset ? pick(preset.name) : String(PRESETS.length)));
-    summary.appendChild(el("span", "foldmark", ""));
-    panel.appendChild(summary);
-
-    panel.appendChild(el("p", "hint", t("presetsHint")));
-
-    var grid = el("div", "presetgrid");
-    PRESETS.forEach(function (p) { grid.appendChild(presetCard(p)); });
-    panel.appendChild(grid);
-    return panel;
-  }
-
-  function createPanel() {
-    var panel = el("section", "panel panel--create");
-    var step = Math.max(0, Math.min(2, draft.step || 0));
-    var klass = H.klass(draft.classId);
-    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
-
-    var head = el("div", "panel__head");
-    head.appendChild(el("h2", "panel__title", t("customTitle")));
-    head.appendChild(el("span", "panel__meta", fmt(t("stepOf"), step + 1)));
-    panel.appendChild(head);
-
-    var dots = el("div", "stepdots");
-    for (var di = 0; di < 3; di++) {
-      dots.appendChild(el("span", "stepdot" + (di < step ? " stepdot--done" : "") + (di === step ? " stepdot--on" : "")));
-    }
-    panel.appendChild(dots);
-
-    if (step === 0) {
-      panel.appendChild(el("p", "label", t("classesTitle")));
-      var classGrid = el("div", "classgrid classgrid--ose");
-      R.CLASSES.forEach(function (c) {
-        var active = draft.classId === c.id;
-        var b = el("button", "classcard" + (active ? " classcard--on" : ""));
-        b.type = "button";
-        b.setAttribute("aria-pressed", active ? "true" : "false");
-        var headRow = el("div", "classcard__head");
-        headRow.appendChild(el("span", "classname", pick(c.name)));
-        b.appendChild(headRow);
-        var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
-        var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
-        b.appendChild(el("span", "classcard__stats", stats));
-        b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
-        classGrid.appendChild(b);
-      });
-      panel.appendChild(classGrid);
-
-      if (klass) {
-        var about = el("details", "manual");
-        about.dataset.keep = "about";
-        about.open = keepOpen.about === true;
-        about.addEventListener("click", function (ev) {
-          if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
-        });
-        about.appendChild(el("summary", null, t("classAbout")));
-        var traits = el("ul", "traits traits--class");
-        klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
-        about.appendChild(traits);
-        about.appendChild(el("p", "classnote", pick(klass.desc)));
-        panel.appendChild(about);
-      }
-    }
-
-    if (step === 1) {
-      panel.appendChild(el("p", "label", t("abilitiesTitle")));
-
-      var abGrid = el("div", "abgrid");
-      R.ABILITY_ORDER.forEach(function (key) {
-        var box = el("div", "abbox");
-        box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-        box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
-        var note = scores ? abilityNote(key, scores[key]) : "";
-        if (note) box.appendChild(el("span", "abbox__mod", note));
-        abGrid.appendChild(box);
-      });
-      panel.appendChild(abGrid);
-
-      var rollRow = el("div", "maker__row");
-      var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
-      rollBtn.type = "button";
-      rollBtn.addEventListener("click", function () {
-        draft.abilities = E.rollAbilities();
-        draft.presetId = null;
-        render();
-      });
-      rollRow.appendChild(rollBtn);
-      rollRow.appendChild(el("span", "hint", t("rollHintScores")));
-      panel.appendChild(rollRow);
-
-      var manual = el("details", "manual");
-      manual.dataset.keep = "manual";
-      manual.open = keepOpen.manual === true;
-      manual.addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
-      });
-      manual.appendChild(el("summary", null, t("abilitiesManual")));
-      var manualGrid = el("div", "abgrid abgrid--manual");
-      var abInputs = {};
-      R.ABILITY_ORDER.forEach(function (key) {
-        var inp = el("input", "abinput");
-        inp.type = "number";
-        inp.min = "3";
-        inp.max = "18";
-        inp.placeholder = pick(R.ABILITY_NAMES[key].short);
-        inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
-        abInputs[key] = inp;
-        manualGrid.appendChild(inp);
-      });
-      manual.appendChild(manualGrid);
-      var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
-      applyAb.type = "button";
-      applyAb.addEventListener("click", function () {
-        var out = {};
-        var ok = true;
-        R.ABILITY_ORDER.forEach(function (key) {
-          var v = Number(abInputs[key].value);
-          if (!v || v < 3 || v > 18) ok = false;
-          out[key] = v;
-        });
-        if (!ok) { showToast(t("abilitiesInvalid")); return; }
-        draft.abilities = out;
-        draft.presetId = null;
-        render();
-      });
-      manual.appendChild(applyAb);
-      panel.appendChild(manual);
-    }
-
-    if (step === 2) {
-      panel.appendChild(el("p", "label", t("nameLabel")));
-      var nameRow = el("label", "namerow");
-      var input = el("input", "nameinput");
-      input.type = "text";
-      input.maxLength = 24;
-      input.id = "hero-name";
-      input.placeholder = t("namePlaceholder");
-      input.value = draft.name;
-      input.addEventListener("input", function () { draft.name = input.value; });
-      nameRow.appendChild(input);
-      panel.appendChild(nameRow);
-
-      if (klass && scores) {
-        var total = el("p", "hint step-summary");
-        total.textContent = pick(klass.name) + " · " +
-          R.ABILITY_ORDER.map(function (k) { return pick(R.ABILITY_NAMES[k].short) + " " + scores[k]; }).join(" · ");
-        panel.appendChild(total);
-      }
-    }
-
-    var nav = el("div", "stepnav");
-    if (step > 0) {
-      var back = el("button", "btn btn--ghost", t("stepBack"));
-      back.type = "button";
-      back.addEventListener("click", function () { draft.step = step - 1; render(); });
-      nav.appendChild(back);
-    }
-    if (step < 2) {
-      var next = el("button", "btn btn--primary", t("stepNext"));
-      next.type = "button";
-      next.disabled = step === 1 && !draft.abilities;
-      if (step === 1 && !draft.abilities) next.title = t("rollHintScores");
-      next.addEventListener("click", function () { draft.step = step + 1; render(); });
-      nav.appendChild(next);
-    } else {
-      var begin = el("button", "btn btn--primary", t("begin"));
-      begin.type = "button";
-      begin.disabled = !draft.abilities;
-      begin.addEventListener("click", function () {
-        if (!draft.abilities) { draft.step = 1; render(); return; }
-        E.begin({
-          raceId: classRaceId(draft.classId),
-          classId: draft.classId,
-          abilities: draft.abilities,
-          name: draft.name.trim() || null
-        });
-      });
-      nav.appendChild(begin);
-    }
-    panel.appendChild(nav);
-
-    return panel;
   }
 
   function enterBar() {
@@ -658,11 +541,38 @@
   ];
 
   var CMD_DIRS = {
-    north: ["север", "сев", "с", "n", "north"],
-    south: ["юг", "ю", "s", "south"],
-    west: ["запад", "зап", "з", "w", "west"],
-    east: ["восток", "вос", "в", "e", "east"]
+    north: ["вперёд", "вперед", "вп", "forward", "fwd", "север", "сев", "с", "n", "north"],
+    south: ["назад", "наз", "back", "b", "юг", "ю", "s", "south"],
+    west: ["влево", "влев", "left", "l", "запад", "зап", "з", "w", "west"],
+    east: ["вправо", "вправ", "right", "r", "восток", "вос", "в", "e", "east"]
   };
+
+  var itemWords = [
+    ["potion", /зел|пить|potion/i],
+    ["sword", /меч|sword/i],
+    ["armor", /кольчуг|брон|armor|mail/i],
+    ["shield", /щит|shield/i],
+    ["amulet", /амулет|amulet/i],
+    ["torch", /факел|torch/i]
+  ];
+
+  function itemKey(text) {
+    for (var i = 0; i < itemWords.length; i++) {
+      if (itemWords[i][1].test(text)) return itemWords[i][0];
+    }
+    return null;
+  }
+
+  function itemDesc(key) {
+    var st = E.getState();
+    var h = st.hero;
+    var has = key === "potion" ? h.potions > 0
+      : key === "torch" ? (st.torches || 0) > 0
+      : !!(h.items && h.items[key]);
+    if (!has) return t("noSuchItem");
+    var def = D.ITEMS[key];
+    return def ? pick(def.name) + ". " + pick(def.desc) : t("noSuchItem");
+  }
 
   function runCommand(text) {
     var st = E.getState();
@@ -670,6 +580,8 @@
     var norm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
     if (!norm) return;
     var tokens = norm.split(/\s+/).filter(Boolean);
+    if (!/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) { lastCommand = norm; }
+
 
     /* Число — выбор в комнате. */
     if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
@@ -686,6 +598,12 @@
 
     /* Осмотреться — повтор описания и выходы. */
     if (/^(осмотр|огляд|смотр|осмотрись|оглянись|look|examine|see)/.test(tokens[0])) {
+      var around = tokens.slice(1).join(" ");
+      if (around) {
+        var aroundKey = itemKey(around);
+        E.note(aroundKey ? itemDesc(aroundKey) : t("noSuchItem"));
+        return;
+      }
       E.describe();
       var exits = H.roomExits(st.hero.location).map(function (e) {
         var d = R.DIRS.filter(function (x) { return x.id === e.dir; })[0];
@@ -695,8 +613,28 @@
       return;
     }
 
+    /* Терминальные команды. */
+    if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
+    if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
+    if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
+    if (/^(ждать|жду|wait|z)$/.test(tokens[0])) { E.act("wait"); return; }
+    if (/^(кратко|brief|verbose|подробно)/.test(tokens[0])) { E.act("toggleVerbose"); return; }
+    if (/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) {
+      if (lastCommand) { runCommand(lastCommand); return; }
+      E.note(t("againNothing"));
+      return;
+    }
+    if (/^(использ|примен|use)/.test(tokens[0])) {
+      var use = tokens.slice(1).join(" ");
+      if (!use) { E.note(t("useWhat")); return; }
+      var useKey = itemKey(use);
+      if (useKey === "potion") { E.act("drink"); return; }
+      E.note(useKey ? t("useNothing") : t("noSuchItem"));
+      return;
+    }
+
     /* Команды интерфейса. */
-    if (/^(карт|map)/.test(tokens[0])) { activeView = "map"; renderNow(); return; }
+    if (/^(карт|map)/.test(tokens[0])) { showMap(); return; }
     if (/^(лист|персонаж|sheet)/.test(tokens[0])) { activeView = "sheet"; renderNow(); return; }
     if (/^(кост|dice)/.test(tokens[0])) {
       var dice = document.querySelector(".dicetray");
@@ -754,6 +692,17 @@
     E.note(t("cmdUnknown"));
   }
 
+  var cmdHistory = [];
+  var histPos = 0;
+
+  var CMD_WORDS = [
+    "осмотреться", "идти", "вперёд", "назад", "влево", "вправо",
+    "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
+    "изгнать", "спрятаться", "подношение", "заклинание",
+    "карта", "лист", "кости", "справка", "язык",
+    "счёт", "цели", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+  ];
+
   function buildCmdBar() {
     if (!nodes.cmd) return;
     var form = el("form", "cmd");
@@ -770,9 +719,36 @@
     form.appendChild(btn);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      runCommand(inp.value);
+      clickSound();
+      var text = String(inp.value || "").trim();
+      if (text) {
+        if (cmdHistory[cmdHistory.length - 1] !== text) cmdHistory.push(text);
+        if (cmdHistory.length > 40) cmdHistory.shift();
+      }
+      histPos = cmdHistory.length;
+      runCommand(text);
       inp.value = "";
       inp.focus();
+    });
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (!cmdHistory.length) return;
+        histPos = Math.max(0, (histPos === -1 ? cmdHistory.length : histPos) - 1);
+        inp.value = cmdHistory[histPos] || "";
+      } else if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (!cmdHistory.length) return;
+        histPos = Math.min(cmdHistory.length, histPos + 1);
+        inp.value = cmdHistory[histPos] || "";
+      } else if (ev.key === "Tab") {
+        ev.preventDefault();
+        var head = String(inp.value || "").trim().toLowerCase();
+        if (!head) return;
+        var pool = CMD_WORDS.filter(function (w) { return w.indexOf(head) === 0; });
+        if (!pool.length) return;
+        inp.value = pool[0] + (pool.length > 1 ? " " : "");
+      }
     });
     nodes.cmd.replaceChildren(form);
     nodes.cmd.__input = inp;
@@ -802,6 +778,8 @@
     return box;
   }
 
+  var seenLogVersion = null;
+
   function renderJournal() {
     var st = E.getState();
     var panel = el("section", "panel panel--journal");
@@ -818,9 +796,15 @@
     if (!st.log.length) {
       list.appendChild(el("li", "journal__empty", t("silence")));
     } else {
+      var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
+      fresh = Math.min(fresh, st.log.length, 8);
       st.log.forEach(function (entry, i) {
-        list.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
+        var cls = "journal__item";
+        if (i < fresh) cls += " journal__item--new";
+        if (i === 0) cls += " journal__item--latest";
+        list.appendChild(el("li", cls, hyphenate(entry)));
       });
+      seenLogVersion = st.logVersion || 0;
     }
     panel.appendChild(list);
 
@@ -931,7 +915,10 @@
     if (key) b.appendChild(el("kbd", null, key));
     if (opts.title) b.title = opts.title + (key ? " (" + key + ")" : "");
     if (opts.disabled) b.disabled = true;
-    else b.addEventListener("click", function () { E.act(action, opts.arg); });
+    else b.addEventListener("click", function () {
+      sound(action === "attack" ? "hit" : action === "move" ? "step" : "click");
+      E.act(action, opts.arg);
+    });
     return b;
   }
 
@@ -1355,9 +1342,8 @@
 
     var dice = el("section", "panel panel--dice");
     dice.appendChild(renderDiceTray(st));
-    nodes.sheet.replaceChildren(panel, dice);
-    nodes.sheet.hidden = false;
     lastHp = c.hp;
+    return [panel, dice];
   }
 
   function renderEffects(c) {
@@ -1411,6 +1397,13 @@
       won ? (ending ? ending.title : t("winTitle")) : t("loseTitle")));
     inner.appendChild(el("p", "final__text",
       won ? (ending ? ending.text : t("winText")) : t("loseText")));
+
+    if (!won && st.deathCause) {
+      var cause = st.deathCause;
+      var roomName = cause.room && D.ROOMS[cause.room] ? pick(D.ROOMS[cause.room].name) : "?";
+      inner.appendChild(el("p", "final__cause",
+        cause.name ? fmt(t("deathBy"), cause.name, roomName) : t("deathUnknown")));
+    }
 
     var stats = el("div", "final__stats");
     [
@@ -1482,8 +1475,40 @@
       pop.appendChild(b);
     }
     item(t("bestiaryOpen"), showBestiary);
-    item(t("save"), function () { if (!E.save()) showToast(t("noStorage")); });
-    item(t("load"), function () { if (!E.load()) showToast(t("noSave")); });
+    item(t("scanLabel") + ": " + (scanOn ? t("on") : t("off")), function () {
+      scanOn = !scanOn;
+      writeFlag("ashen-scan", scanOn);
+      applyScan();
+      renderNow();
+    });
+    item(t("soundLabel") + ": " + (soundOn ? t("on") : t("off")), function () {
+      soundOn = !soundOn;
+      writeFlag("ashen-sound", soundOn);
+      clickSound();
+      renderNow();
+    });
+    [1, 2, 3].forEach(function (n) {
+      var saveRow = el("div", "menu-slots");
+      saveRow.appendChild(el("span", "menu-slots__label", t("slot") + " " + n));
+      var doSave = el("button", null, t("saveShort"));
+      doSave.type = "button";
+      doSave.className = "menu-slots__btn";
+      doSave.addEventListener("click", function () {
+        wrap.classList.remove("is-open");
+        if (!E.save(false, n)) showToast(t("noStorage"));
+      });
+      var doLoad = el("button", null, t("loadShort"));
+      doLoad.type = "button";
+      doLoad.className = "menu-slots__btn";
+      doLoad.disabled = !E.hasSave(n);
+      doLoad.addEventListener("click", function () {
+        wrap.classList.remove("is-open");
+        if (!E.load(n)) showToast(t("noSave"));
+      });
+      saveRow.appendChild(doSave);
+      saveRow.appendChild(doLoad);
+      pop.appendChild(saveRow);
+    });
     item(t("menu"), function () { E.toMenu(); });
     wrap.appendChild(pop);
     return wrap;
@@ -1521,6 +1546,25 @@
     list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
 
     if (st && st.phase === "play") {
+      var mapBtn = el("button", "tool tool--map");
+      mapBtn.type = "button";
+      mapBtn.title = t("mapOpenHint");
+      var mapIcon = el("span", null, "▦");
+      mapIcon.setAttribute("aria-hidden", "true");
+      mapBtn.appendChild(mapIcon);
+      mapBtn.appendChild(el("span", "tool__text", t("mapTitle")));
+      mapBtn.addEventListener("click", showMap);
+      list.push(mapBtn);
+
+      var sheetBtn = el("button", "tool tool--sheet");
+      sheetBtn.type = "button";
+      sheetBtn.title = t("sheetOpenHint");
+      var sheetIcon = el("span", null, "▤");
+      sheetIcon.setAttribute("aria-hidden", "true");
+      sheetBtn.appendChild(sheetIcon);
+      sheetBtn.appendChild(el("span", "tool__text", t("characterTitle")));
+      sheetBtn.addEventListener("click", showSheet);
+      list.push(sheetBtn);
       list.push(moreMenu(st));
     }
 
@@ -1538,16 +1582,27 @@
     var pieces = [];
 
     pieces.push(el("span", "statusbar__act", actLabel(r)));
+    var hpEl = el("span", "statusbar__hp", "\u2665 " + c.hp + "/" + c.maxHp);
+    hpEl.title = t("hp");
+    pieces.push(hpEl);
 
     var seals = el("span", "statusbar__seals");
     for (var i = 0; i < 3; i++) {
       seals.appendChild(el("span", "seal-dot" + (i < (c.seals || 0) ? " seal-dot--on" : "")));
     }
     pieces.push(seals);
-    pieces.push(el("span", "statusbar__count", (c.seals || 0) + "/3"));
-    pieces.push(el("span", "statusbar__light", t("lightLabel") + " " + (st.light || 0)));
-    pieces.push(el("span", "statusbar__ash", t("ashLabel") + " " + (st.ash || 0)));
-    pieces.push(el("span", null, fmt(t("turnLabel"), c.turn)));
+    var sealEl = el("span", "statusbar__count", "\u25c8 " + (c.seals || 0) + "/3");
+    sealEl.title = t("sealsTitle");
+    pieces.push(sealEl);
+    var lightEl = el("span", "statusbar__light", "\u2600 " + (st.light || 0));
+    lightEl.title = t("lightLabel");
+    pieces.push(lightEl);
+    var ashEl = el("span", "statusbar__ash", "\u263e " + (st.ash || 0));
+    ashEl.title = t("ashLabel");
+    pieces.push(ashEl);
+    var turnEl = el("span", null, "\u00b7 " + c.turn);
+    turnEl.title = t("turn");
+    pieces.push(turnEl);
 
     nodes.status.replaceChildren.apply(nodes.status, pieces);
   }
@@ -1579,8 +1634,6 @@
     nodes.mobilebar.hidden = false;
     var items = [
       ["room", "⌂", t("mobileRoom")],
-      ["map", "▦", t("mapTitle")],
-      ["actions", "✦", t("mobileActions")],
       ["sheet", "▤", t("mobileSheet")]
     ];
     var buttons = items.map(function (item) {
@@ -1603,21 +1656,19 @@
 
   function hideGame() {
     [nodes.map, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
+      if (!n) return;
       n.hidden = true;
       clear(n);
     });
   }
 
   function renderGame() {
-    nodes.map.hidden = false;
+    if (nodes.map) nodes.map.hidden = true;
     nodes.journal.hidden = false;
     nodes.actions.hidden = false;
-    nodes.sheet.hidden = false;
-    nodes.story.replaceChildren(renderRoom());
+    if (nodes.sheet) nodes.sheet.hidden = true;
     renderJournal();
-    renderMap();
     renderActions();
-    renderSheet();
   }
 
   function syncLive(st) {
@@ -1632,6 +1683,7 @@
     var st = E.getState();
     if (!st) return;
     if (st.phase !== "play") activeView = "room";
+    if (activeView === "actions") activeView = "room";
     document.body.dataset.phase = st.phase;
     document.body.dataset.view = activeView;
     if (nodes.cmd) {
@@ -1673,9 +1725,23 @@
     setTimeout(function () { node.remove(); }, 2200);
   }
 
+  function showSheet() {
+    var st = E.getState();
+    if (!st || !st.hero) return;
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
+    nodes.modal.classList.add("modal--sheet");
+    nodes.modalTitle.textContent = t("characterTitle");
+    var wrap = el("div", "sheet-modal");
+    renderSheet().forEach(function (node) { wrap.appendChild(node); });
+    nodes.modalBody.replaceChildren(wrap);
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
+  }
+
   function showHelp() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     nodes.modalTitle.textContent = t("helpTitle");
     nodes.modalBody.innerHTML = t("helpBody");
     nodes.modal.hidden = false;
@@ -1688,7 +1754,7 @@
 
   function showBestiary() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map");
+    nodes.modal.classList.remove("modal--map", "modal--sheet");
     nodes.modal.classList.add("modal--bestiary");
     nodes.modalTitle.textContent = t("bestiaryTitle");
 
@@ -1717,7 +1783,7 @@
 
   function showLicenses() {
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     nodes.modalTitle.textContent = t("licensesTitle");
     var box = el("div", "licenses");
     var data = root.LICENSES || {};
@@ -1734,7 +1800,7 @@
     var st = E.getState();
     if (!st || !st.hero) return;
     modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--bestiary");
+    nodes.modal.classList.remove("modal--bestiary", "modal--sheet");
     nodes.modal.classList.add("modal--map");
     nodes.modalTitle.textContent = t("mapFullTitle");
 
@@ -1753,7 +1819,7 @@
 
   function hideHelp() {
     nodes.modal.hidden = true;
-    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
     if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
     modalReturnFocus = null;
   }
@@ -1788,6 +1854,7 @@
 
     if (event.key === "?") { showHelp(); return; }
     if (event.code === "KeyT") { E.toggleLang(); return; }
+    if (event.code === "KeyM" && st.phase === "play") { showMap(); return; }
     if (event.code === "KeyI") {
       var dice = document.querySelector(".dicetray");
       if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
@@ -1870,6 +1937,7 @@
   });
 
   applyTheme();
+  applyScan();
   E.start();
   E.onChange(render);
   buildCmdBar();

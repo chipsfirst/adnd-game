@@ -5,6 +5,20 @@
 
   var SCENES = {
     village: {
+      choices: [
+        {
+          id: "ask",
+          label: { ru: "Спросить смотрителя о печатях", en: "Ask the gatekeeper about the seals" },
+          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он врёт только про хозяина.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' Only the last part is a lie." },
+          effect: { xp: 20, faction: "hunters" }
+        },
+        {
+          id: "water",
+          label: { ru: "Попросить воды", en: "Ask for water" },
+          outcome: { ru: "Он зачерпывает из ведра и подаёт ковш. Вода отдаёт железом, но горло отпускает.", en: "He dips a ladle into the bucket and hands it over. The water tastes of iron, but your throat eases." },
+          effect: { hp: 2, faction: "servants" }
+        }
+      ],
       glyph: "⌂",
       omen: { ru: "Фонарь на столбе гаснет, как только вы отходите.", en: "The lantern on the gatepost goes out the moment you step away." }
     },
@@ -92,6 +106,20 @@
     },
 
     hall: {
+      choices: [
+        {
+          id: "sit",
+          label: { ru: "Сесть на отодвинутый стул", en: "Sit on the pushed-back chair" },
+          outcome: { ru: "Стул принимает вас, как будто ждал. На миг кажется, что за столом кто-то есть, и это не враги.", en: "The chair takes you as if it had been waiting. For a moment the table seems to have company, and not hostile." },
+          effect: { hp: 3, faction: "court" }
+        },
+        {
+          id: "sideboard",
+          label: { ru: "Открыть буфет", en: "Open the sideboard" },
+          outcome: { ru: "За посудой — кошель, забытый так давно, что ткань срослась с деревом.", en: "Behind the crockery lies a purse, forgotten so long the cloth has grown into the wood." },
+          effect: { gold: 12, faction: "rebels" }
+        }
+      ],
       glyph: "❧",
       desc: {
         ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью.\n\nОдин стул отодвинут, будто кто-то встал и не вернулся. Под столом шуршит — тихо, но не переставая.",
