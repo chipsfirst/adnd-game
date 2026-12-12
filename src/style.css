@@ -4019,3 +4019,172 @@ body[data-phase="menu"] .footer { display: none; }
 }
 .choice__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .choice__done { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+
+/* ======================================================================
+   СВЕТЛАЯ ТЕМА «БУМАГА»: тёмный текст на светлой бумаге, без потери контраста.
+   ====================================================================== */
+
+html[data-theme="parchment"] {
+  --bg: #f4f1e8;
+  --bg-2: #efece2;
+  --surface: #ffffff;
+  --surface-2: #f8f5ed;
+  --surface-3: #efeade;
+  --panel-a: #ffffff;
+  --panel-b: #f8f5ed;
+  --field: #ffffff;
+  --field-strong: #f3efe4;
+  --ink: #111111;
+  --ink-2: #222222;
+  --muted: #555555;
+  --faint: #777777;
+  --line: rgba(0, 0, 0, 0.28);
+  --line-soft: rgba(0, 0, 0, 0.16);
+  --line-strong: rgba(0, 0, 0, 0.42);
+  --accent: #111111;
+  --accent-2: #333333;
+  --accent-ink: #ffffff;
+  --accent-line: rgba(0, 0, 0, 0.4);
+  --accent-wash: rgba(0, 0, 0, 0.06);
+  --accent-ring: rgba(0, 0, 0, 0.12);
+  --accent-glow: rgba(0, 0, 0, 0.16);
+  --sage: #333333;
+  --rose: #333333;
+  --lilac: #333333;
+  --sky: #333333;
+  --danger: #111111;
+  --paper: #ffffff;
+  --paper-2: #f4f1e8;
+  color-scheme: light;
+}
+
+html[data-theme="parchment"] body { background: #f4f1e8; color: #111111; }
+
+html[data-theme="parchment"] body::after {
+  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, 0.05) 3px);
+  opacity: 0.6;
+}
+
+/* Панели и карточки — белые с чёрной линией. */
+html[data-theme="parchment"] .panel,
+html[data-theme="parchment"] .foe,
+html[data-theme="parchment"] .preset,
+html[data-theme="parchment"] .classcard,
+html[data-theme="parchment"] .resume,
+html[data-theme="parchment"] .enterbar,
+html[data-theme="parchment"] .modal__card,
+html[data-theme="parchment"] .dicetray,
+html[data-theme="parchment"] .altar,
+html[data-theme="parchment"] .chip,
+html[data-theme="parchment"] .compass__btn {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="parchment"] .topbar,
+html[data-theme="parchment"] .footer,
+html[data-theme="parchment"] .mobilebar { background: #f4f1e8; }
+
+/* Текст, который раньше был светло-жёлтым — теперь чёрный. */
+html[data-theme="parchment"] .preset__name,
+html[data-theme="parchment"] .resume__title,
+html[data-theme="parchment"] .foe__name,
+html[data-theme="parchment"] .beast__name,
+html[data-theme="parchment"] .room__name,
+html[data-theme="parchment"] .hero__name,
+html[data-theme="parchment"] .panel__title,
+html[data-theme="parchment"] .brand__title,
+html[data-theme="parchment"] .final__title,
+html[data-theme="parchment"] .enterbar__info strong,
+html[data-theme="parchment"] .lobby__lead,
+html[data-theme="parchment"] .modal__title { color: #111111; text-shadow: none; }
+
+html[data-theme="parchment"] .room__desc,
+html[data-theme="parchment"] .journal__item,
+html[data-theme="parchment"] .choice__done { color: #1d1d1d; }
+
+html[data-theme="parchment"] .journal__item { color: #333333; }
+
+html[data-theme="parchment"] .hint,
+html[data-theme="parchment"] .panel__meta,
+html[data-theme="parchment"] .statusbar__count,
+html[data-theme="parchment"] .statusbar__act,
+html[data-theme="parchment"] .preset__meta,
+html[data-theme="parchment"] .resume__meta,
+html[data-theme="parchment"] .saverow__label,
+html[data-theme="parchment"] .invslot__count,
+html[data-theme="parchment"] .skillrow__name,
+html[data-theme="parchment"] .choice__title { color: #444444; }
+
+html[data-theme="parchment"] .statusbar__light,
+html[data-theme="parchment"] .statusbar__ash { color: #111111; }
+
+html[data-theme="parchment"] .vital__bar,
+html[data-theme="parchment"] .bar,
+html[data-theme="parchment"] .skillrow__bar { background: rgba(0, 0, 0, 0.1); }
+
+html[data-theme="parchment"] .room__glyph { background: rgba(0, 0, 0, 0.04); border-color: var(--line); }
+
+html[data-theme="parchment"] .avatar { background: #ffffff; border-color: var(--line); }
+
+html[data-theme="parchment"] .iconbtn,
+html[data-theme="parchment"] .tool { color: #111111; border-color: var(--line); background: #ffffff; }
+
+html[data-theme="parchment"] .switch { background: #ffffff; }
+
+/* Кнопка входа — статичная, наверху, крупная. */
+.enterbar {
+  position: static;
+  margin-top: 2px;
+  border-width: 1px;
+}
+.enterbar .btn--primary {
+  min-height: 54px;
+  padding: 12px 26px;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.enterbar__info strong { font-size: 1.08rem; }
+
+/* --- Шаги создания героя --------------------------------------------- */
+.stepdots { display: flex; gap: 6px; margin: 2px 0 12px; }
+.stepdot { width: 24px; height: 3px; background: var(--line); }
+.stepdot--done { background: var(--ink); }
+.stepdot--on { background: var(--accent); }
+.stepnav { display: flex; gap: 8px; margin-top: 14px; }
+.stepnav .btn { flex: 1 1 0; justify-content: center; }
+.step-summary { margin-top: 10px; }
+
+/* --- Аватарки: крупнее и контрастнее ---------------------------------- */
+.avatar--lg { width: 78px; height: 78px; }
+.avatar--md { width: 62px; height: 62px; }
+.avatar--sm { width: 44px; height: 44px; }
+.avatar--xs { width: 32px; height: 32px; }
+.avatar__img { filter: grayscale(1) contrast(1.32) brightness(1.07); }
+
+@media (max-width: 1080px) {
+  .avatar--lg { width: 66px; height: 66px; }
+}
+@media (max-width: 760px) {
+  .avatar--lg { width: 60px; height: 60px; }
+  .panel--sheet .avatar--lg { width: 56px; height: 56px; }
+}
+
+/* Главная кнопка в светлой теме — залитая чёрным, чтобы её было видно. */
+html[data-theme="parchment"] .btn--primary {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .btn--primary:hover:not(:disabled) {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .btn--primary:disabled {
+  background: #e2dccd;
+  border-color: #c9c0ad;
+  color: #7a7261;
+}

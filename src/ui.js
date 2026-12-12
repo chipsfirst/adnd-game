@@ -23,10 +23,8 @@
   };
 
   var THEMES = [
-    { id: "ash", name: { ru: "Пепел", en: "Ash" }, color: "#0a0e14" },
-    { id: "candle", name: { ru: "Свеча", en: "Candle" }, color: "#130e08" },
-    { id: "frost", name: { ru: "Иней", en: "Frost" }, color: "#070e18" },
-    { id: "parchment", name: { ru: "Пергамент", en: "Parchment" }, color: "#efe6d5" }
+    { id: "ash", name: { ru: "Терминал", en: "Terminal" }, color: "#050505" },
+    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" }
   ];
 
   var draft = {
@@ -309,11 +307,11 @@
     var grid = el("div", "lobby__grid");
     var left = el("div", "lobby__col");
     left.appendChild(intro);
+    left.appendChild(enterBar());
     left.appendChild(presetsPanel());
     grid.appendChild(left);
     grid.appendChild(createPanel());
     wrap.appendChild(grid);
-    wrap.appendChild(enterBar());
 
     return wrap;
   }
@@ -337,125 +335,172 @@
 
   function createPanel() {
     var panel = el("section", "panel panel--create");
+    var step = Math.max(0, Math.min(2, draft.step || 0));
+    var klass = H.klass(draft.classId);
+    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
+
     var head = el("div", "panel__head");
     head.appendChild(el("h2", "panel__title", t("customTitle")));
-    head.appendChild(el("span", "panel__meta", "4d6"));
+    head.appendChild(el("span", "panel__meta", fmt(t("stepOf"), step + 1)));
     panel.appendChild(head);
 
-    panel.appendChild(el("p", "label", t("classesTitle")));
+    var dots = el("div", "stepdots");
+    for (var di = 0; di < 3; di++) {
+      dots.appendChild(el("span", "stepdot" + (di < step ? " stepdot--done" : "") + (di === step ? " stepdot--on" : "")));
+    }
+    panel.appendChild(dots);
 
-    var classGrid = el("div", "classgrid classgrid--ose");
-    R.CLASSES.forEach(function (c) {
-      var active = draft.classId === c.id;
-      var b = el("button", "classcard" + (active ? " classcard--on" : ""));
-      b.type = "button";
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-      var headRow = el("div", "classcard__head");
-      headRow.appendChild(el("span", "classname", pick(c.name)));
-      b.appendChild(headRow);
-      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
-      var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
-      b.appendChild(el("span", "classcard__stats", stats));
-      b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
-      classGrid.appendChild(b);
-    });
-    panel.appendChild(classGrid);
-
-    var klass = H.klass(draft.classId);
-    if (klass) {
-      var about = el("details", "manual");
-      about.dataset.keep = "about";
-      about.open = keepOpen.about === true;
-      about.addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
+    if (step === 0) {
+      panel.appendChild(el("p", "label", t("classesTitle")));
+      var classGrid = el("div", "classgrid classgrid--ose");
+      R.CLASSES.forEach(function (c) {
+        var active = draft.classId === c.id;
+        var b = el("button", "classcard" + (active ? " classcard--on" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+        var headRow = el("div", "classcard__head");
+        headRow.appendChild(el("span", "classname", pick(c.name)));
+        b.appendChild(headRow);
+        var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
+        var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
+        b.appendChild(el("span", "classcard__stats", stats));
+        b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
+        classGrid.appendChild(b);
       });
-      about.appendChild(el("summary", null, t("classAbout")));
-      var traits = el("ul", "traits traits--class");
-      klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
-      about.appendChild(traits);
-      about.appendChild(el("p", "classnote", pick(klass.desc)));
-      panel.appendChild(about);
+      panel.appendChild(classGrid);
+
+      if (klass) {
+        var about = el("details", "manual");
+        about.dataset.keep = "about";
+        about.open = keepOpen.about === true;
+        about.addEventListener("click", function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
+        });
+        about.appendChild(el("summary", null, t("classAbout")));
+        var traits = el("ul", "traits traits--class");
+        klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
+        about.appendChild(traits);
+        about.appendChild(el("p", "classnote", pick(klass.desc)));
+        panel.appendChild(about);
+      }
     }
 
-    var abLabel = el("p", "label", t("abilitiesTitle"));
-    panel.appendChild(abLabel);
+    if (step === 1) {
+      panel.appendChild(el("p", "label", t("abilitiesTitle")));
 
-    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
-    var abGrid = el("div", "abgrid");
-    R.ABILITY_ORDER.forEach(function (key) {
-      var box = el("div", "abbox");
-      box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-      box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
-      var note = scores ? abilityNote(key, scores[key]) : "";
-      if (note) box.appendChild(el("span", "abbox__mod", note));
-      abGrid.appendChild(box);
-    });
-    panel.appendChild(abGrid);
-
-    var rollRow = el("div", "maker__row");
-    var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
-    rollBtn.type = "button";
-    rollBtn.addEventListener("click", function () {
-      draft.abilities = E.rollAbilities();
-      draft.presetId = null;
-      render();
-    });
-    rollRow.appendChild(rollBtn);
-    rollRow.appendChild(el("span", "hint", t("rollHintScores")));
-    panel.appendChild(rollRow);
-
-    var manual = el("details", "manual");
-    manual.dataset.keep = "manual";
-    manual.open = keepOpen.manual === true;
-    manual.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
-    });
-    manual.appendChild(el("summary", null, t("abilitiesManual")));
-    var manualGrid = el("div", "abgrid abgrid--manual");
-    var abInputs = {};
-    R.ABILITY_ORDER.forEach(function (key) {
-      var inp = el("input", "abinput");
-      inp.type = "number";
-      inp.min = "3";
-      inp.max = "18";
-      inp.placeholder = pick(R.ABILITY_NAMES[key].short);
-      inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
-      abInputs[key] = inp;
-      manualGrid.appendChild(inp);
-    });
-    manual.appendChild(manualGrid);
-    var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
-    applyAb.type = "button";
-    applyAb.addEventListener("click", function () {
-      var out = {};
-      var ok = true;
+      var abGrid = el("div", "abgrid");
       R.ABILITY_ORDER.forEach(function (key) {
-        var v = Number(abInputs[key].value);
-        if (!v || v < 3 || v > 18) ok = false;
-        out[key] = v;
+        var box = el("div", "abbox");
+        box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
+        box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
+        var note = scores ? abilityNote(key, scores[key]) : "";
+        if (note) box.appendChild(el("span", "abbox__mod", note));
+        abGrid.appendChild(box);
       });
-      if (!ok) { showToast(t("abilitiesInvalid")); return; }
-      draft.abilities = out;
-      draft.presetId = null;
-      render();
-    });
-    manual.appendChild(applyAb);
-    panel.appendChild(manual);
+      panel.appendChild(abGrid);
 
-    var nameRow = el("label", "namerow");
-    nameRow.appendChild(el("span", "label", t("nameLabel")));
-    var input = el("input", "nameinput");
-    input.type = "text";
-    input.maxLength = 24;
-    input.id = "hero-name";
-    input.placeholder = t("namePlaceholder");
-    input.value = draft.name;
-    input.addEventListener("input", function () {
-      draft.name = input.value;
-      draft.presetId = null;
-    });
-    nameRow.appendChild(input);
-    panel.appendChild(nameRow);
+      var rollRow = el("div", "maker__row");
+      var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
+      rollBtn.type = "button";
+      rollBtn.addEventListener("click", function () {
+        draft.abilities = E.rollAbilities();
+        draft.presetId = null;
+        render();
+      });
+      rollRow.appendChild(rollBtn);
+      rollRow.appendChild(el("span", "hint", t("rollHintScores")));
+      panel.appendChild(rollRow);
+
+      var manual = el("details", "manual");
+      manual.dataset.keep = "manual";
+      manual.open = keepOpen.manual === true;
+      manual.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
+      });
+      manual.appendChild(el("summary", null, t("abilitiesManual")));
+      var manualGrid = el("div", "abgrid abgrid--manual");
+      var abInputs = {};
+      R.ABILITY_ORDER.forEach(function (key) {
+        var inp = el("input", "abinput");
+        inp.type = "number";
+        inp.min = "3";
+        inp.max = "18";
+        inp.placeholder = pick(R.ABILITY_NAMES[key].short);
+        inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
+        abInputs[key] = inp;
+        manualGrid.appendChild(inp);
+      });
+      manual.appendChild(manualGrid);
+      var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
+      applyAb.type = "button";
+      applyAb.addEventListener("click", function () {
+        var out = {};
+        var ok = true;
+        R.ABILITY_ORDER.forEach(function (key) {
+          var v = Number(abInputs[key].value);
+          if (!v || v < 3 || v > 18) ok = false;
+          out[key] = v;
+        });
+        if (!ok) { showToast(t("abilitiesInvalid")); return; }
+        draft.abilities = out;
+        draft.presetId = null;
+        render();
+      });
+      manual.appendChild(applyAb);
+      panel.appendChild(manual);
+    }
+
+    if (step === 2) {
+      panel.appendChild(el("p", "label", t("nameLabel")));
+      var nameRow = el("label", "namerow");
+      var input = el("input", "nameinput");
+      input.type = "text";
+      input.maxLength = 24;
+      input.id = "hero-name";
+      input.placeholder = t("namePlaceholder");
+      input.value = draft.name;
+      input.addEventListener("input", function () { draft.name = input.value; });
+      nameRow.appendChild(input);
+      panel.appendChild(nameRow);
+
+      if (klass && scores) {
+        var total = el("p", "hint step-summary");
+        total.textContent = pick(klass.name) + " · " +
+          R.ABILITY_ORDER.map(function (k) { return pick(R.ABILITY_NAMES[k].short) + " " + scores[k]; }).join(" · ");
+        panel.appendChild(total);
+      }
+    }
+
+    var nav = el("div", "stepnav");
+    if (step > 0) {
+      var back = el("button", "btn btn--ghost", t("stepBack"));
+      back.type = "button";
+      back.addEventListener("click", function () { draft.step = step - 1; render(); });
+      nav.appendChild(back);
+    }
+    if (step < 2) {
+      var next = el("button", "btn btn--primary", t("stepNext"));
+      next.type = "button";
+      next.disabled = step === 1 && !draft.abilities;
+      if (step === 1 && !draft.abilities) next.title = t("rollHintScores");
+      next.addEventListener("click", function () { draft.step = step + 1; render(); });
+      nav.appendChild(next);
+    } else {
+      var begin = el("button", "btn btn--primary", t("begin"));
+      begin.type = "button";
+      begin.disabled = !draft.abilities;
+      begin.addEventListener("click", function () {
+        if (!draft.abilities) { draft.step = 1; render(); return; }
+        E.begin({
+          raceId: classRaceId(draft.classId),
+          classId: draft.classId,
+          abilities: draft.abilities,
+          name: draft.name.trim() || null
+        });
+      });
+      nav.appendChild(begin);
+    }
+    panel.appendChild(nav);
 
     return panel;
   }
@@ -489,7 +534,7 @@
     }
     bar.appendChild(who);
 
-    var enter = el("button", "btn btn--primary", config ? t("begin") : t("makeHero"));
+    var enter = el("button", "btn btn--primary", (config || custom) ? t("begin") : t("makeHero"));
     enter.type = "button";
     enter.disabled = !config && !custom;
     if (!config && !custom) enter.title = t("needHero");

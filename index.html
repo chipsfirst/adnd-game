@@ -4031,6 +4031,175 @@ body[data-phase="menu"] .footer { display: none; }
 .choice__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .choice__done { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
 
+/* ======================================================================
+   СВЕТЛАЯ ТЕМА «БУМАГА»: тёмный текст на светлой бумаге, без потери контраста.
+   ====================================================================== */
+
+html[data-theme="parchment"] {
+  --bg: #f4f1e8;
+  --bg-2: #efece2;
+  --surface: #ffffff;
+  --surface-2: #f8f5ed;
+  --surface-3: #efeade;
+  --panel-a: #ffffff;
+  --panel-b: #f8f5ed;
+  --field: #ffffff;
+  --field-strong: #f3efe4;
+  --ink: #111111;
+  --ink-2: #222222;
+  --muted: #555555;
+  --faint: #777777;
+  --line: rgba(0, 0, 0, 0.28);
+  --line-soft: rgba(0, 0, 0, 0.16);
+  --line-strong: rgba(0, 0, 0, 0.42);
+  --accent: #111111;
+  --accent-2: #333333;
+  --accent-ink: #ffffff;
+  --accent-line: rgba(0, 0, 0, 0.4);
+  --accent-wash: rgba(0, 0, 0, 0.06);
+  --accent-ring: rgba(0, 0, 0, 0.12);
+  --accent-glow: rgba(0, 0, 0, 0.16);
+  --sage: #333333;
+  --rose: #333333;
+  --lilac: #333333;
+  --sky: #333333;
+  --danger: #111111;
+  --paper: #ffffff;
+  --paper-2: #f4f1e8;
+  color-scheme: light;
+}
+
+html[data-theme="parchment"] body { background: #f4f1e8; color: #111111; }
+
+html[data-theme="parchment"] body::after {
+  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, 0.05) 3px);
+  opacity: 0.6;
+}
+
+/* Панели и карточки — белые с чёрной линией. */
+html[data-theme="parchment"] .panel,
+html[data-theme="parchment"] .foe,
+html[data-theme="parchment"] .preset,
+html[data-theme="parchment"] .classcard,
+html[data-theme="parchment"] .resume,
+html[data-theme="parchment"] .enterbar,
+html[data-theme="parchment"] .modal__card,
+html[data-theme="parchment"] .dicetray,
+html[data-theme="parchment"] .altar,
+html[data-theme="parchment"] .chip,
+html[data-theme="parchment"] .compass__btn {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="parchment"] .topbar,
+html[data-theme="parchment"] .footer,
+html[data-theme="parchment"] .mobilebar { background: #f4f1e8; }
+
+/* Текст, который раньше был светло-жёлтым — теперь чёрный. */
+html[data-theme="parchment"] .preset__name,
+html[data-theme="parchment"] .resume__title,
+html[data-theme="parchment"] .foe__name,
+html[data-theme="parchment"] .beast__name,
+html[data-theme="parchment"] .room__name,
+html[data-theme="parchment"] .hero__name,
+html[data-theme="parchment"] .panel__title,
+html[data-theme="parchment"] .brand__title,
+html[data-theme="parchment"] .final__title,
+html[data-theme="parchment"] .enterbar__info strong,
+html[data-theme="parchment"] .lobby__lead,
+html[data-theme="parchment"] .modal__title { color: #111111; text-shadow: none; }
+
+html[data-theme="parchment"] .room__desc,
+html[data-theme="parchment"] .journal__item,
+html[data-theme="parchment"] .choice__done { color: #1d1d1d; }
+
+html[data-theme="parchment"] .journal__item { color: #333333; }
+
+html[data-theme="parchment"] .hint,
+html[data-theme="parchment"] .panel__meta,
+html[data-theme="parchment"] .statusbar__count,
+html[data-theme="parchment"] .statusbar__act,
+html[data-theme="parchment"] .preset__meta,
+html[data-theme="parchment"] .resume__meta,
+html[data-theme="parchment"] .saverow__label,
+html[data-theme="parchment"] .invslot__count,
+html[data-theme="parchment"] .skillrow__name,
+html[data-theme="parchment"] .choice__title { color: #444444; }
+
+html[data-theme="parchment"] .statusbar__light,
+html[data-theme="parchment"] .statusbar__ash { color: #111111; }
+
+html[data-theme="parchment"] .vital__bar,
+html[data-theme="parchment"] .bar,
+html[data-theme="parchment"] .skillrow__bar { background: rgba(0, 0, 0, 0.1); }
+
+html[data-theme="parchment"] .room__glyph { background: rgba(0, 0, 0, 0.04); border-color: var(--line); }
+
+html[data-theme="parchment"] .avatar { background: #ffffff; border-color: var(--line); }
+
+html[data-theme="parchment"] .iconbtn,
+html[data-theme="parchment"] .tool { color: #111111; border-color: var(--line); background: #ffffff; }
+
+html[data-theme="parchment"] .switch { background: #ffffff; }
+
+/* Кнопка входа — статичная, наверху, крупная. */
+.enterbar {
+  position: static;
+  margin-top: 2px;
+  border-width: 1px;
+}
+.enterbar .btn--primary {
+  min-height: 54px;
+  padding: 12px 26px;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.enterbar__info strong { font-size: 1.08rem; }
+
+/* --- Шаги создания героя --------------------------------------------- */
+.stepdots { display: flex; gap: 6px; margin: 2px 0 12px; }
+.stepdot { width: 24px; height: 3px; background: var(--line); }
+.stepdot--done { background: var(--ink); }
+.stepdot--on { background: var(--accent); }
+.stepnav { display: flex; gap: 8px; margin-top: 14px; }
+.stepnav .btn { flex: 1 1 0; justify-content: center; }
+.step-summary { margin-top: 10px; }
+
+/* --- Аватарки: крупнее и контрастнее ---------------------------------- */
+.avatar--lg { width: 78px; height: 78px; }
+.avatar--md { width: 62px; height: 62px; }
+.avatar--sm { width: 44px; height: 44px; }
+.avatar--xs { width: 32px; height: 32px; }
+.avatar__img { filter: grayscale(1) contrast(1.32) brightness(1.07); }
+
+@media (max-width: 1080px) {
+  .avatar--lg { width: 66px; height: 66px; }
+}
+@media (max-width: 760px) {
+  .avatar--lg { width: 60px; height: 60px; }
+  .panel--sheet .avatar--lg { width: 56px; height: 56px; }
+}
+
+/* Главная кнопка в светлой теме — залитая чёрным, чтобы её было видно. */
+html[data-theme="parchment"] .btn--primary {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .btn--primary:hover:not(:disabled) {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+html[data-theme="parchment"] .btn--primary:disabled {
+  background: #e2dccd;
+  border-color: #c9c0ad;
+  color: #7a7261;
+}
+
 </style>
 </head>
 <body data-phase="menu">
@@ -5012,6 +5181,9 @@ body[data-phase="menu"] .footer { display: none; }
       vowAsh: "Пепел · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
+    stepOf: "Шаг %d из 3",
+    stepNext: "Далее",
+    stepBack: "Назад",
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
       ashOmens: [
@@ -5185,6 +5357,9 @@ body[data-phase="menu"] .footer { display: none; }
       vowAsh: "Ash · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
+    stepOf: "Step %d of 3",
+    stepNext: "Next",
+    stepBack: "Back",
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
       ashOmens: [
@@ -8206,10 +8381,8 @@ body[data-phase="menu"] .footer { display: none; }
   };
 
   var THEMES = [
-    { id: "ash", name: { ru: "Пепел", en: "Ash" }, color: "#0a0e14" },
-    { id: "candle", name: { ru: "Свеча", en: "Candle" }, color: "#130e08" },
-    { id: "frost", name: { ru: "Иней", en: "Frost" }, color: "#070e18" },
-    { id: "parchment", name: { ru: "Пергамент", en: "Parchment" }, color: "#efe6d5" }
+    { id: "ash", name: { ru: "Терминал", en: "Terminal" }, color: "#050505" },
+    { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" }
   ];
 
   var draft = {
@@ -8492,11 +8665,11 @@ body[data-phase="menu"] .footer { display: none; }
     var grid = el("div", "lobby__grid");
     var left = el("div", "lobby__col");
     left.appendChild(intro);
+    left.appendChild(enterBar());
     left.appendChild(presetsPanel());
     grid.appendChild(left);
     grid.appendChild(createPanel());
     wrap.appendChild(grid);
-    wrap.appendChild(enterBar());
 
     return wrap;
   }
@@ -8520,125 +8693,172 @@ body[data-phase="menu"] .footer { display: none; }
 
   function createPanel() {
     var panel = el("section", "panel panel--create");
+    var step = Math.max(0, Math.min(2, draft.step || 0));
+    var klass = H.klass(draft.classId);
+    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
+
     var head = el("div", "panel__head");
     head.appendChild(el("h2", "panel__title", t("customTitle")));
-    head.appendChild(el("span", "panel__meta", "4d6"));
+    head.appendChild(el("span", "panel__meta", fmt(t("stepOf"), step + 1)));
     panel.appendChild(head);
 
-    panel.appendChild(el("p", "label", t("classesTitle")));
+    var dots = el("div", "stepdots");
+    for (var di = 0; di < 3; di++) {
+      dots.appendChild(el("span", "stepdot" + (di < step ? " stepdot--done" : "") + (di === step ? " stepdot--on" : "")));
+    }
+    panel.appendChild(dots);
 
-    var classGrid = el("div", "classgrid classgrid--ose");
-    R.CLASSES.forEach(function (c) {
-      var active = draft.classId === c.id;
-      var b = el("button", "classcard" + (active ? " classcard--on" : ""));
-      b.type = "button";
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-      var headRow = el("div", "classcard__head");
-      headRow.appendChild(el("span", "classname", pick(c.name)));
-      b.appendChild(headRow);
-      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
-      var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
-      b.appendChild(el("span", "classcard__stats", stats));
-      b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
-      classGrid.appendChild(b);
-    });
-    panel.appendChild(classGrid);
-
-    var klass = H.klass(draft.classId);
-    if (klass) {
-      var about = el("details", "manual");
-      about.dataset.keep = "about";
-      about.open = keepOpen.about === true;
-      about.addEventListener("click", function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
+    if (step === 0) {
+      panel.appendChild(el("p", "label", t("classesTitle")));
+      var classGrid = el("div", "classgrid classgrid--ose");
+      R.CLASSES.forEach(function (c) {
+        var active = draft.classId === c.id;
+        var b = el("button", "classcard" + (active ? " classcard--on" : ""));
+        b.type = "button";
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+        var headRow = el("div", "classcard__head");
+        headRow.appendChild(el("span", "classname", pick(c.name)));
+        b.appendChild(headRow);
+        var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
+        var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
+        b.appendChild(el("span", "classcard__stats", stats));
+        b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
+        classGrid.appendChild(b);
       });
-      about.appendChild(el("summary", null, t("classAbout")));
-      var traits = el("ul", "traits traits--class");
-      klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
-      about.appendChild(traits);
-      about.appendChild(el("p", "classnote", pick(klass.desc)));
-      panel.appendChild(about);
+      panel.appendChild(classGrid);
+
+      if (klass) {
+        var about = el("details", "manual");
+        about.dataset.keep = "about";
+        about.open = keepOpen.about === true;
+        about.addEventListener("click", function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
+        });
+        about.appendChild(el("summary", null, t("classAbout")));
+        var traits = el("ul", "traits traits--class");
+        klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
+        about.appendChild(traits);
+        about.appendChild(el("p", "classnote", pick(klass.desc)));
+        panel.appendChild(about);
+      }
     }
 
-    var abLabel = el("p", "label", t("abilitiesTitle"));
-    panel.appendChild(abLabel);
+    if (step === 1) {
+      panel.appendChild(el("p", "label", t("abilitiesTitle")));
 
-    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
-    var abGrid = el("div", "abgrid");
-    R.ABILITY_ORDER.forEach(function (key) {
-      var box = el("div", "abbox");
-      box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-      box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
-      var note = scores ? abilityNote(key, scores[key]) : "";
-      if (note) box.appendChild(el("span", "abbox__mod", note));
-      abGrid.appendChild(box);
-    });
-    panel.appendChild(abGrid);
-
-    var rollRow = el("div", "maker__row");
-    var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
-    rollBtn.type = "button";
-    rollBtn.addEventListener("click", function () {
-      draft.abilities = E.rollAbilities();
-      draft.presetId = null;
-      render();
-    });
-    rollRow.appendChild(rollBtn);
-    rollRow.appendChild(el("span", "hint", t("rollHintScores")));
-    panel.appendChild(rollRow);
-
-    var manual = el("details", "manual");
-    manual.dataset.keep = "manual";
-    manual.open = keepOpen.manual === true;
-    manual.addEventListener("click", function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
-    });
-    manual.appendChild(el("summary", null, t("abilitiesManual")));
-    var manualGrid = el("div", "abgrid abgrid--manual");
-    var abInputs = {};
-    R.ABILITY_ORDER.forEach(function (key) {
-      var inp = el("input", "abinput");
-      inp.type = "number";
-      inp.min = "3";
-      inp.max = "18";
-      inp.placeholder = pick(R.ABILITY_NAMES[key].short);
-      inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
-      abInputs[key] = inp;
-      manualGrid.appendChild(inp);
-    });
-    manual.appendChild(manualGrid);
-    var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
-    applyAb.type = "button";
-    applyAb.addEventListener("click", function () {
-      var out = {};
-      var ok = true;
+      var abGrid = el("div", "abgrid");
       R.ABILITY_ORDER.forEach(function (key) {
-        var v = Number(abInputs[key].value);
-        if (!v || v < 3 || v > 18) ok = false;
-        out[key] = v;
+        var box = el("div", "abbox");
+        box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
+        box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
+        var note = scores ? abilityNote(key, scores[key]) : "";
+        if (note) box.appendChild(el("span", "abbox__mod", note));
+        abGrid.appendChild(box);
       });
-      if (!ok) { showToast(t("abilitiesInvalid")); return; }
-      draft.abilities = out;
-      draft.presetId = null;
-      render();
-    });
-    manual.appendChild(applyAb);
-    panel.appendChild(manual);
+      panel.appendChild(abGrid);
 
-    var nameRow = el("label", "namerow");
-    nameRow.appendChild(el("span", "label", t("nameLabel")));
-    var input = el("input", "nameinput");
-    input.type = "text";
-    input.maxLength = 24;
-    input.id = "hero-name";
-    input.placeholder = t("namePlaceholder");
-    input.value = draft.name;
-    input.addEventListener("input", function () {
-      draft.name = input.value;
-      draft.presetId = null;
-    });
-    nameRow.appendChild(input);
-    panel.appendChild(nameRow);
+      var rollRow = el("div", "maker__row");
+      var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
+      rollBtn.type = "button";
+      rollBtn.addEventListener("click", function () {
+        draft.abilities = E.rollAbilities();
+        draft.presetId = null;
+        render();
+      });
+      rollRow.appendChild(rollBtn);
+      rollRow.appendChild(el("span", "hint", t("rollHintScores")));
+      panel.appendChild(rollRow);
+
+      var manual = el("details", "manual");
+      manual.dataset.keep = "manual";
+      manual.open = keepOpen.manual === true;
+      manual.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
+      });
+      manual.appendChild(el("summary", null, t("abilitiesManual")));
+      var manualGrid = el("div", "abgrid abgrid--manual");
+      var abInputs = {};
+      R.ABILITY_ORDER.forEach(function (key) {
+        var inp = el("input", "abinput");
+        inp.type = "number";
+        inp.min = "3";
+        inp.max = "18";
+        inp.placeholder = pick(R.ABILITY_NAMES[key].short);
+        inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
+        abInputs[key] = inp;
+        manualGrid.appendChild(inp);
+      });
+      manual.appendChild(manualGrid);
+      var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
+      applyAb.type = "button";
+      applyAb.addEventListener("click", function () {
+        var out = {};
+        var ok = true;
+        R.ABILITY_ORDER.forEach(function (key) {
+          var v = Number(abInputs[key].value);
+          if (!v || v < 3 || v > 18) ok = false;
+          out[key] = v;
+        });
+        if (!ok) { showToast(t("abilitiesInvalid")); return; }
+        draft.abilities = out;
+        draft.presetId = null;
+        render();
+      });
+      manual.appendChild(applyAb);
+      panel.appendChild(manual);
+    }
+
+    if (step === 2) {
+      panel.appendChild(el("p", "label", t("nameLabel")));
+      var nameRow = el("label", "namerow");
+      var input = el("input", "nameinput");
+      input.type = "text";
+      input.maxLength = 24;
+      input.id = "hero-name";
+      input.placeholder = t("namePlaceholder");
+      input.value = draft.name;
+      input.addEventListener("input", function () { draft.name = input.value; });
+      nameRow.appendChild(input);
+      panel.appendChild(nameRow);
+
+      if (klass && scores) {
+        var total = el("p", "hint step-summary");
+        total.textContent = pick(klass.name) + " · " +
+          R.ABILITY_ORDER.map(function (k) { return pick(R.ABILITY_NAMES[k].short) + " " + scores[k]; }).join(" · ");
+        panel.appendChild(total);
+      }
+    }
+
+    var nav = el("div", "stepnav");
+    if (step > 0) {
+      var back = el("button", "btn btn--ghost", t("stepBack"));
+      back.type = "button";
+      back.addEventListener("click", function () { draft.step = step - 1; render(); });
+      nav.appendChild(back);
+    }
+    if (step < 2) {
+      var next = el("button", "btn btn--primary", t("stepNext"));
+      next.type = "button";
+      next.disabled = step === 1 && !draft.abilities;
+      if (step === 1 && !draft.abilities) next.title = t("rollHintScores");
+      next.addEventListener("click", function () { draft.step = step + 1; render(); });
+      nav.appendChild(next);
+    } else {
+      var begin = el("button", "btn btn--primary", t("begin"));
+      begin.type = "button";
+      begin.disabled = !draft.abilities;
+      begin.addEventListener("click", function () {
+        if (!draft.abilities) { draft.step = 1; render(); return; }
+        E.begin({
+          raceId: classRaceId(draft.classId),
+          classId: draft.classId,
+          abilities: draft.abilities,
+          name: draft.name.trim() || null
+        });
+      });
+      nav.appendChild(begin);
+    }
+    panel.appendChild(nav);
 
     return panel;
   }
@@ -8672,7 +8892,7 @@ body[data-phase="menu"] .footer { display: none; }
     }
     bar.appendChild(who);
 
-    var enter = el("button", "btn btn--primary", config ? t("begin") : t("makeHero"));
+    var enter = el("button", "btn btn--primary", (config || custom) ? t("begin") : t("makeHero"));
     enter.type = "button";
     enter.disabled = !config && !custom;
     if (!config && !custom) enter.title = t("needHero");

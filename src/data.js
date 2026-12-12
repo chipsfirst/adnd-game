@@ -324,6 +324,9 @@
       vowAsh: "Пепел · знание",
       vowEmber: "Уголь · сила",
       vowMade: "Обет принят: %s.",
+    stepOf: "Шаг %d из 3",
+    stepNext: "Далее",
+    stepBack: "Назад",
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
       ashOmens: [
@@ -497,6 +500,9 @@
       vowAsh: "Ash · knowledge",
       vowEmber: "Ember · strength",
       vowMade: "Vow taken: %s.",
+    stepOf: "Step %d of 3",
+    stepNext: "Next",
+    stepBack: "Back",
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
       ashOmens: [
