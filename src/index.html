@@ -2,34 +2,40 @@
 <html lang="ru" data-theme="ash">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Пепельный монастырь — текстовая игра</title>
-<meta name="description" content="Пепельный монастырь: текстовый квест по мотивам AD&D 1-й редакции. Расы, классы, бестиарий, броски d20. Работает офлайн.">
-<meta name="theme-color" content="#0e1117">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1117'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23e2b268' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23db958b'/%3E%3C/svg%3E">
+<meta name="description" content="Пепельный монастырь: текстовый квест на основе OSE SRD. Семь классов, бестиарий, броски d20. Работает офлайн.">
+<meta name="theme-color" content="#0a0e14">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e14'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23e6bd7d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e39a8c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-phase="menu">
-<div class="wrap">
-  <header class="masthead">
+<a class="skip-link" href="#main">К содержанию</a>
+
+<div class="app">
+  <header class="topbar">
     <div class="brand">
-      <h1 id="brand-title">Пепельный монастырь</h1>
-      <p id="brand-sub">Хроники Терна</p>
+      <span class="brand__mark" aria-hidden="true"><span></span></span>
+      <div class="brand__text">
+        <h1 class="brand__title" id="brand-title">Пепельный монастырь</h1>
+        <p class="brand__sub" id="brand-sub">Хроники Терна</p>
+      </div>
     </div>
+    <div class="statusbar" id="statusbar" hidden></div>
     <nav class="tools" id="tools" aria-label="Меню игры"></nav>
   </header>
 
-  <main class="board">
-    <section class="col col--story" id="story"></section>
-    <section class="col col--center">
+  <main class="board" id="main">
+    <section class="col col--story" id="story" aria-label="Комната и журнал"></section>
+    <section class="col col--center" id="center" aria-label="Карта и действия">
       <div id="map"></div>
       <div id="actions"></div>
     </section>
-    <aside class="col col--sheet" id="sheet" aria-label="Персонаж и инвентарь"></aside>
-    <section class="journalbar" id="journal" aria-label="Журнал событий"></section>
+    <aside class="col col--sheet" id="sheet" aria-label="Лист персонажа"></aside>
   </main>
 
-  <footer class="site-footer">
+  <footer class="footer" id="footer">
     <div class="footer__brand">
       <strong id="footer-title">Пепельный монастырь</strong>
       <p id="footer-text"></p>
@@ -45,8 +51,12 @@
   </footer>
 </div>
 
+<nav class="mobilebar" id="mobilebar" aria-label="Разделы игры" hidden></nav>
+
+<div class="live" id="live" aria-live="polite" aria-atomic="true"></div>
+
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal__card">
+  <div class="modal__card" role="document">
     <div class="modal__head">
       <h2 class="modal__title" id="modal-title">Как играть</h2>
       <button class="modal__close" id="modal-close" type="button" aria-label="Закрыть">×</button>
@@ -55,11 +65,15 @@
   </div>
 </div>
 
+<noscript><p class="noscript">Для игры нужен JavaScript. Игра работает офлайн: просто откройте файл в браузере.</p></noscript>
+
 <script src="rules.js"></script>
 <script src="data.js"></script>
 <script src="scenes.js"></script>
 <script src="avatars.js"></script>
 <script src="presets.js"></script>
+<script src="map.js"></script>
+<script src="licenses.js"></script>
 <script src="engine.js"></script>
 <script src="ui.js"></script>
 </body>

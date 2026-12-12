@@ -1,11 +1,13 @@
-/* Движок в духе AD&D 1e: d20 против AC, THAC0, спасброски, опыт за золото. */
+/* Движок Old-School Essentials: d20 против AC, таблицы атаки и спасбросков,
+   опыт за золото и монстров, раса-как-класс. */
 (function (root) {
   "use strict";
 
   var D = root.DATA;
   var R = root.RULES;
-  var SAVE_KEY = "ashen-monastery-save-v2";
-  var MAX_LOG = 12;
+  var SAVE_KEY = "ashen-monastery-save-v3";
+  var LANG_KEY = "ashen-lang";
+  var MAX_LOG = 40;
 
   var state = null;
   var listeners = [];
@@ -87,20 +89,17 @@
   function room(id) { return D.ROOMS[id]; }
   function itemDef(id) { return D.ITEMS[id]; }
 
+  /* Раса теперь часть класса: дварф, эльф и полурослик — отдельные классы. */
   function classAllowed(raceId, classId) {
     var c = klass(classId);
-    var rc = race(raceId);
-    if (!c || !rc) return false;
-    if (c.humanOnly && raceId !== "human") return false;
-    if (c.races && c.races.indexOf(raceId) === -1) return false;
-    if (rc.classes && rc.classes.indexOf(classId) === -1) return false;
+    if (!c) return false;
+    if (c.raceId && raceId && c.raceId !== raceId) return false;
     return true;
   }
 
-  function levelLimit(classId, raceId) {
-    var rid = raceId || (state.hero && state.hero.raceId) || "human";
-    var lim = race(rid).limits[classId];
-    return lim || 99;
+  function levelLimit(classId) {
+    var c = klass(classId);
+    return (c && c.maxLevel) || 14;
   }
 
   /* --- Производные значения -------------------------------------------- */
@@ -119,8 +118,8 @@
   function ac() {
     var h = hero();
     var c = klass(h.classId);
-    var base = h.items.armor ? 5 : c.baseAc;
-    if (c.id === "monk") base = Math.max(0, 10 - h.level);
+    /* OSE: без брони AC 9, кольчуга 5, пластинчатый доспех 3, щит −1. */
+    var base = h.items.armor ? 3 : c.baseAc;
     var value = base
       - R.dexAc(h.abilities.dex)
       - (h.items.shield ? 1 : 0)
@@ -131,29 +130,21 @@
     return value;
   }
 
+  /* Бросок, нужный для попадания по AC 0 (таблица OSE). */
   function thac0() {
     var h = hero();
     var c = klass(h.classId);
-    var base = c.thac0[Math.min(h.level, c.thac0.length) - 1];
+    var base = R.atLevel(c.attack, h.level);
     return base - R.strHit(h.abilities.str) - weaponHitBonus() - (h.effects.bless ? 1 : 0);
-  }
-
-  function raceSaveBonus(category) {
-    var r = hero().raceId;
-    if ((r === "dwarf" || r === "gnome") && (category === "sp" || category === "ppd")) return 1;
-    if (r === "halfling" && (category === "sp" || category === "ppd")) return 2;
-    return 0;
   }
 
   function saves() {
     var h = hero();
     var c = klass(h.classId);
-    var step = c.saveStep || 3;
-    var down = Math.floor((h.level - 1) / step);
+    var row = R.atLevel(c.saves, h.level);
     var out = {};
-    ["ppd", "pp", "rsw", "bw", "sp"].forEach(function (k) {
-      var v = c.saves[k] - down - (h.items.amulet ? 1 : 0) - (h.effects.protection ? 1 : 0) - raceSaveBonus(k);
-      if (c.id === "paladin") v -= 2;
+    ["ppd", "pp", "rsw", "bw", "sp"].forEach(function (k, i) {
+      var v = row[i] - (h.items.amulet ? 1 : 0) - (h.effects.protection ? 1 : 0) - (h.vows && h.vows.ash ? 1 : 0);
       out[k] = Math.max(2, v);
     });
     return out;
@@ -163,8 +154,9 @@
     var h = hero();
     var c = klass(h.classId);
     if (!c.spells) return [];
-    var table = R.SPELL_SLOTS[Math.min(h.level, R.SPELL_SLOTS.length) - 1];
-    return table.slice();
+    var table = c.slots || R.SPELL_SLOTS[c.spells] || R.SPELL_SLOTS.cleric;
+    var row = table[Math.min(h.level, table.length) - 1] || [];
+    return row.slice();
   }
 
   function spellsKnown() {
@@ -245,21 +237,20 @@
 
   function newHero(raceId, classId, abilities, name) {
     var c = klass(classId);
-    var scores = applyRacialMods(abilities, raceId);
+    var scores = applyRacialMods(abilities, c.raceId || raceId);
     /* Соло-игра: герой начинает третьим уровнем. Первый уровень в одиночку
        против подземелья не выживает — это честно по правилам, но не играбельно. */
     var level = 3;
     /* Хрупким классам добавляем по 2 HP за уровень: в одиночку d4 не тянет. */
     var frail = c.hd <= 4 ? 2 : 0;
-    var hp = c.hd + R.conHp(scores.con) + frail;
+    var hp = Math.max(1, c.hd + R.conHp(scores.con) + frail);
     for (var i = 1; i < level; i++) {
-      hp += Math.max(3, d(c.hd) + R.conHp(scores.con) + frail);
+      hp += Math.max(1, d(c.hd) + R.conHp(scores.con) + frail);
     }
     hp += 4;
-    if (c.group === "fighter" && scores.con >= 17) hp += level;
     return {
       name: name || D.UI[state.lang].namePlaceholder,
-      raceId: raceId,
+      raceId: c.raceId || raceId,
       classId: classId,
       level: level,
       xp: c.xp[level - 1] || 0,
@@ -269,7 +260,7 @@
       gold: 0,
       potions: 3,
       items: { sword: false, armor: false, shield: false, amulet: false },
-      slotsUsed: [0, 0],
+      slotsUsed: [0, 0, 0, 0, 0],
       layUsed: false,
       effects: {},
       hidden: false,
@@ -278,18 +269,22 @@
       turn: 0,
       kills: 0,
       seals: 0,
+      vows: { bone: false, ash: false, ember: false },
+      vowHit: 0,
       location: "village",
       dead: false
     };
   }
 
   function begin(config) {
-    if (!config || !config.raceId || !config.classId) return false;
-    if (!classAllowed(config.raceId, config.classId)) return false;
+    if (!config || !config.classId) return false;
+    var c = klass(config.classId);
+    if (!c) return false;
+    var raceId = c.raceId || config.raceId || "human";
     if (!config.abilities) return false;
     state.phase = "play";
     state.over = null;
-    state.hero = newHero(config.raceId, config.classId, config.abilities, config.name);
+    state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
     state.visited = ["village"];
     state.monsterHp = {};
@@ -301,7 +296,7 @@
     state.found = [];
     state.monsterStatus = {};
     state.log = [];
-    say(fmt(D.UI[state.lang].introLine, hero().name, pick(race(config.raceId).name), pick(klass(config.classId).name)));
+    say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
     notify();
     save(true);
@@ -310,7 +305,7 @@
 
   function start(lang) {
     state = {
-      lang: lang || "ru",
+      lang: lang || storedLang(),
       phase: "menu",
       over: null,
       hero: null,
@@ -323,7 +318,12 @@
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       manualRolls: false,
       pending: null,
-      menu: { raceId: "human", classId: "fighter", abilities: null }
+      pendingVow: null,
+      ash: 0,
+      light: 12,
+      peril: 0,
+      darkSaid: false,
+      menu: { classId: "fighter", abilities: null }
     };
     notify();
   }
@@ -341,8 +341,8 @@
   function toggleLang() {
     if (!state) return;
     state.lang = state.lang === "ru" ? "en" : "ru";
+    storeLang(state.lang);
     if (state.hero) {
-      state.log = [];
       if (state.hero.name === "Безымянный" || state.hero.name === "Nameless") {
         state.hero.name = state.lang === "ru" ? "Безымянный" : "Nameless";
       }
@@ -356,14 +356,16 @@
   function gainXp(amount) {
     if (!amount || amount <= 0) return;
     var h = hero();
+    var c = klass(h.classId);
+    /* Бонус опыта за главную характеристику (OSE: +5% / +10%). */
+    amount = Math.round(amount * (1 + R.xpBonus(c.prime, h.abilities)));
     h.xp += amount;
-    var table = klass(h.classId).xp;
+    var table = c.xp;
     var limit = levelLimit(h.classId);
     while (h.level < table.length && h.level < limit && h.xp >= table[h.level]) {
       h.level += 1;
-      var frail = klass(h.classId).hd <= 4 ? 2 : 0;
-      var gained = Math.max(3, d(klass(h.classId).hd) + R.conHp(h.abilities.con) + frail);
-      if (klass(h.classId).group === "fighter" && h.abilities.con >= 17) gained += 1;
+      var frail = c.hd <= 4 ? 2 : 0;
+      var gained = Math.max(1, d(c.hd) + R.conHp(h.abilities.con) + frail);
       h.maxHp += gained;
       h.hp += gained;
       say(fmt(t("levelUp"), h.level, gained));
@@ -389,6 +391,9 @@
       if (entry.type === "potion") {
         h.potions += entry.n;
         say(fmt(t("foundPotion"), entry.n));
+      } else if (entry.type === "torch") {
+        state.light = Math.min(24, (state.light || 0) + 6 * entry.n);
+        say(fmt(t("foundTorch"), 6 * entry.n));
       } else if (entry.type === "gold") {
         gainGold(entry.n);
       } else if (entry.type === "sword" && !h.items.sword) {
@@ -459,7 +464,7 @@
     if (st.daze > 0) { st.daze -= 1; say(fmt(t("dazed"), pick(m.name))); return; }
 
     if (m.special === "petrify" && h.turn % 2 === 0) {
-      if (saveThrow("pp")) {
+      if (saveThrow("rsw")) {
         h.petrifying = false;
       } else if (h.petrifying) {
         say(t("petrified")); h.hp = 0; die(); return;
@@ -501,7 +506,7 @@
       if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
 
       if (m.special === "paralysis" && !state.over && d(6) <= 3) {
-        if (!saveThrow("ppd")) {
+        if (!saveThrow("rsw")) {
           h.paralysed = 1;
           say(t("paralysed"));
         }
@@ -523,12 +528,42 @@
     h.effects.parry = false;
   }
 
+  var ASH_STEP = 10;
+
+  /* Пепел — часы подземелья. Каждый ход он растёт; на порогах — омен и беда. */
+  function addAsh(n) {
+    state.ash = (state.ash || 0) + n;
+    var step = Math.floor(state.ash / ASH_STEP);
+    if (step > (state.peril || 0)) {
+      state.peril = Math.min(step, 5);
+      var omens = (D.UI[state.lang] && D.UI[state.lang].ashOmens) || [];
+      if (omens.length) say(pick(omens[Math.min(state.peril - 1, omens.length - 1)]));
+    }
+  }
+
+  /* Ход: время идёт, свет горит. */
+  function tick() {
+    var h = hero();
+    h.turn = (h.turn || 0) + 1;
+    addAsh(1);
+    if ((state.light || 0) > 0) {
+      state.light -= 1;
+      if (state.light === 0 && !state.darkSaid) {
+        state.darkSaid = true;
+        say(t("lightOut"));
+      }
+    }
+  }
+
   function awardSeal() {
     var r = currentRoom();
     if (!r.seal) return;
-    hero().seals = (hero().seals || 0) + 1;
+    if (state.pendingVow) return;
+    /* Печать не считается сама: сперва игрок выбирает обет. */
+    state.pendingVow = { seal: r.seal };
     var nm = R.SEALS[r.seal] ? pick(R.SEALS[r.seal]) : r.seal;
     say(fmt(t("spReward"), nm));
+    say(t("vowPrompt"));
   }
 
   function slay() {
@@ -546,6 +581,12 @@
     if (r.boss) {
       state.over = "won";
       state.phase = "end";
+      var taken = ["bone", "ash", "ember"].filter(function (v) { return h.vows && h.vows[v]; });
+      if (taken.length) {
+        say(fmt(t("winVows"), taken.map(function (v) {
+          return t(v === "bone" ? "vowBone" : v === "ash" ? "vowAsh" : "vowEmber");
+        }).join(", ")));
+      }
       say(t("winText"));
     } else if (r.after) {
       say(pick(r.after));
@@ -577,7 +618,8 @@
     var h = hero();
     var m = monsterHere();
     if (!m) return;
-    var strikes = (h.classId === "monk" && h.level >= 3) ? 2 : 1;
+    /* OSE: воин бьёт дважды с 4-го уровня. */
+    var strikes = (h.classId === "fighter" && h.level >= 4) ? 2 : 1;
     for (var s = 0; s < strikes; s++) {
       if (!monsterHere() || monsterHp(h.location) <= 0) return true;
       if (!singleStrike(opts)) return false;
@@ -590,7 +632,8 @@
     var m = monsterHere();
     if (!m) return false;
     var hidden = h.hidden;
-    var bonusToHit = (hidden ? 4 : 0) + (h.effects.bless ? 1 : 0) - (h.diseased ? 1 : 0);
+    var bonusToHit = (hidden ? 4 : 0) + (h.effects.bless ? 1 : 0) - (h.diseased ? 1 : 0)
+      + (h.vowHit || 0) - ((state.light || 0) <= 0 ? 2 : 0);
     var need = thac0() - m.ac - bonusToHit;
     var roll = needRoll(20, fmt(t("rollAttackNeed"), need));
     var hit = roll === 20 || (roll !== 1 && roll >= need);
@@ -601,12 +644,7 @@
       return false;
     }
     var dice = opts.dice || klass(h.classId).weapon;
-    if (klass(h.classId).id === "monk") dice = h.level >= 7 ? "2d4" : h.level >= 4 ? "1d6" : "1d4";
     var dmg = rollDamage(dice, t("rollDamage")) + R.strDmg(h.abilities.str) + weaponHitBonus();
-    if (klass(h.classId).id === "ranger" && m.giant) {
-      dmg += h.level;
-      say(fmt(t("giantBonus"), h.level));
-    }
     if (hidden && (klass(h.classId).abilities || []).indexOf("backstab") !== -1) {
       dmg *= 2;
       say(t("backstab"));
@@ -658,7 +696,7 @@
     }
     if (state.over) return;
     checkMorale();
-    h.turn += 1;
+    tick();
   }
 
   /* --- Действия --------------------------------------------------------- */
@@ -677,7 +715,7 @@
     attack: function () {
       if (!playing()) return;
       if (!monsterAlive()) { say(t("noEnemy")); return; }
-      var blunt = hero().classId === "cleric" || hero().classId === "druid" || hero().classId === "monk";
+      var blunt = hero().classId === "cleric";
       round(function () { playerStrike({ blunt: blunt }); });
     },
 
@@ -724,13 +762,14 @@
       if (!r.items || !r.items.length) { say(t("nothingToTake")); return; }
       applyItems(r.items);
       state.loot.push(h.location);
-      h.turn += 1;
+      tick();
     },
 
     search: function () {
       if (!playing()) return;
       var h = hero();
       var r = currentRoom();
+      if ((state.light || 0) <= 0) { say(t("searchDark")); return; }
       if (state.found.indexOf(h.location) !== -1) { say(t("searchNothing")); return; }
       var stash = r.stash;
       var passages = r.secretExits ? Object.keys(r.secretExits) : [];
@@ -742,7 +781,7 @@
         } else {
           say(t("searchNothing"));
         }
-        h.turn += 1;
+        tick();
         return;
       }
       state.found.push(h.location);
@@ -751,21 +790,26 @@
         var dname = R.DIRS ? R.DIRS.filter(function (x) { return x.id === dir; })[0] : null;
         say(fmt(t("searchPass"), dname ? pick(dname) : dir));
       });
-      h.turn += 1;
+      tick();
     },
 
     rest: function () {
       if (!playing()) return;
       var h = hero();
       if (monsterAlive()) { say(t("restBlocked")); return; }
-      var heal = Math.min(Math.max(2, Math.ceil(h.maxHp / 3)), h.maxHp - h.hp);
+      var healBase = Math.max(2, Math.ceil(h.maxHp / 3));
+      if ((state.peril || 0) >= 2) healBase = Math.ceil(healBase / 2);
+      var heal = Math.min(healBase, h.maxHp - h.hp);
       h.hp += heal;
-      h.slotsUsed = [0, 0];
+      h.slotsUsed = [0, 0, 0, 0, 0];
       h.layUsed = false;
       h.diseased = false;
       h.paralysed = 0;
       h.effects = {};
-      h.turn += 1;
+      tick();
+      /* Отдых — это время: пепел растёт быстрее, и что-то может подняться. */
+      addAsh(4);
+      if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
       say(t("restDone"));
       if (heal > 0) say(fmt(t("restHeal"), heal));
     },
@@ -773,12 +817,19 @@
     turn: function () {
       if (!playing()) return;
       var h = hero();
+      if ((klass(h.classId).abilities || []).indexOf("turnUndead") === -1) { say(t("turnNone")); return; }
       var m = monsterHere();
       if (!m || monsterHp(h.location) <= 0 || !m.undead) { say(t("turnNone")); return; }
       if (m.boss) { say(t("turnBoss")); return; }
-      var roll = needRoll(20, t("turnBtn"));
-      var need = 9 + parseFloat(String(m.hd)) - h.level;
-      if (roll >= need) {
+      /* OSE: 2d6 против таблицы изгнания. Упрощённо: 7 + 2 за каждую HD
+         нежити сверх первой минус 2 за каждый уровень клирика сверх первого. */
+      var hd = Math.max(1, Math.floor(parseFloat(String(m.hd)) || 1));
+      var need = 7 + 2 * (hd - 1) - 2 * (h.level - 1);
+      if (need <= 2) { say(t("turnSuccess")); state.monsterHp[h.location] = 0; awardSeal(); gainXp(Math.floor((m.xp || 0) / 2)); tick(); return; }
+      if (need > 12) { say(t("turnFail")); tick(); return; }
+      var roll = needRoll(6, t("turnBtn"));
+      var extra = needRoll(6, t("turnBtn"));
+      if (roll + extra >= need) {
         state.monsterHp[h.location] = 0;
         say(t("turnSuccess"));
         awardSeal();
@@ -786,7 +837,7 @@
       } else {
         say(t("turnFail"));
       }
-      h.turn += 1;
+      tick();
     },
 
     hide: function () {
@@ -797,18 +848,19 @@
       var ok = d(100) <= chance;
       h.hidden = ok;
       say(ok ? t("hidden") : t("hideFail"));
-      if (!ok) { monsterAttack(); h.turn += 1; }
+      if (!ok) { monsterAttack(); tick(); }
     },
 
     lay: function () {
       if (!playing()) return;
       var h = hero();
+      if ((klass(h.classId).abilities || []).indexOf("layOnHands") === -1) return;
       if (h.layUsed) { say(t("notEnough")); return; }
       var heal = Math.min(2 * h.level, h.maxHp - h.hp);
       h.hp += heal;
       h.layUsed = true;
       say(fmt(t("layHeal"), heal));
-      h.turn += 1;
+      tick();
     },
 
     offering: function () {
@@ -820,8 +872,21 @@
       h.gold -= 10;
       h.maxHp += 1;
       h.hp += 1;
-      h.turn += 1;
+      tick();
       say(t("offered"));
+    },
+
+    vow: function (which) {
+      if (!playing() || !state.pendingVow) return;
+      if (["bone", "ash", "ember"].indexOf(which) === -1) return;
+      var h = hero();
+      h.vows[which] = true;
+      h.seals = (h.seals || 0) + 1;
+      if (which === "bone") { h.maxHp += 2; h.hp += 2; }
+      if (which === "ember") { h.vowHit = (h.vowHit || 0) + 1; }
+      state.pendingVow = null;
+      say(fmt(t("vowMade"), t(which === "bone" ? "vowBone" : which === "ash" ? "vowAsh" : "vowEmber")));
+      tick();
     },
 
     move: function (dir) {
@@ -888,7 +953,7 @@
         say(fmt(t("dazed"), pick(m.name)));
         break;
       case "autoDamage": {
-        var shots = spell.id === "magicMissile" ? 1 + Math.floor(h.level / 2) : 1;
+        var shots = spell.id === "magicMissile" ? 1 + Math.floor((h.level - 1) / 2) : 1;
         var dmg = 0;
         for (var i = 0; i < shots; i++) dmg += rollDamage(spell.dice, t("rollSpellDamage"));
         var left = Math.max(0, monsterHp(h.location) - dmg);
@@ -930,7 +995,7 @@
     if (state.visited.indexOf(id) === -1) state.visited.push(id);
     h.effects = {};
     h.paralysed = 0;
-    h.turn += 1;
+    tick();
     say(fmt(t("enterLine"), pick(room(id).name)));
     if (!state.visitedBefore) state.visitedBefore = {};
     if (!state.visitedBefore[id]) {
@@ -942,7 +1007,8 @@
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)));
-      if (d(6) <= 2) { say(t("surprise")); monsterAttack(); }
+      /* Чем гуще пепел, тем чаще твари застают врасплох. */
+      if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
   }
 
@@ -965,6 +1031,18 @@
       window.localStorage.removeItem("__probe__");
       return window.localStorage;
     } catch (e) { return null; }
+  }
+
+  function storedLang() {
+    var ls = storage();
+    if (!ls) return "ru";
+    try { return ls.getItem(LANG_KEY) === "en" ? "en" : "ru"; } catch (e) { return "ru"; }
+  }
+
+  function storeLang(lang) {
+    var ls = storage();
+    if (!ls) return;
+    try { ls.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
   }
   function hasSave() {
     var ls = storage();
@@ -991,6 +1069,17 @@
       if (!parsed || parsed.version !== 2 || !parsed.state || !parsed.state.hero) return false;
       var s = parsed.state;
       if (!D.ROOMS[s.hero.location]) return false;
+      var c = klass(s.hero.classId);
+      if (!c) return false;
+      s.hero.raceId = c.raceId;
+      if (!s.hero.vows) s.hero.vows = { bone: false, ash: false, ember: false };
+      if (typeof s.hero.vowHit !== "number") s.hero.vowHit = 0;
+      if (typeof s.ash !== "number") s.ash = 0;
+      if (typeof s.light !== "number") s.light = 12;
+      if (typeof s.peril !== "number") s.peril = 0;
+      if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
+      if (typeof s.pendingVow === "undefined") s.pendingVow = null;
+      if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
       state = s;
@@ -998,6 +1087,29 @@
       return true;
     } catch (e) { return false; }
   }
+  /* Короткая сводка сохранения для стартового экрана: без загрузки партии. */
+  function peekSave() {
+    var ls = storage();
+    if (!ls) return null;
+    var raw;
+    try { raw = ls.getItem(SAVE_KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      var h = parsed && parsed.state && parsed.state.hero;
+      if (!h || !D.ROOMS[h.location] || !klass(h.classId)) return null;
+      return {
+        name: h.name,
+        raceId: h.raceId,
+        classId: h.classId,
+        level: h.level,
+        turn: h.turn,
+        seals: h.seals || 0,
+        savedAt: parsed.savedAt || 0
+      };
+    } catch (e) { return null; }
+  }
+
   function clearSave() {
     var ls = storage();
     if (!ls) return;
@@ -1019,13 +1131,15 @@
       /* Пока висит незакрытый бросок, остальные действия заблокированы. */
       if (state && state.pending) return;
       opts = opts || {};
-      var snapshot = JSON.stringify(state);
+      /* Снимок нужен только для отката к ручному броску. В авторежиме
+         ни одно действие не бросает запрос, поэтому не сериализуем состояние. */
+      var snapshot = state.manualRolls ? JSON.stringify(state) : null;
       pendingRolls = opts.rolls ? opts.rolls.slice() : [];
       try {
         actions[name](arg);
       } catch (err) {
         pendingRolls = null;
-        if (err && err.__rollRequest) {
+        if (err && err.__rollRequest && snapshot) {
           state = JSON.parse(snapshot);
           state.pending = {
             label: err.label,
@@ -1059,6 +1173,7 @@
     save: save,
     load: load,
     hasSave: hasSave,
+    peekSave: peekSave,
     clearSave: clearSave,
     rollAbilities: rollAbilities,
     applyRacialMods: applyRacialMods,

@@ -8,46 +8,45 @@
   var R = root.RULES;
   var PRESETS = root.PRESETS || [];
 
-  var story = document.getElementById("story");
-  var mapCol = document.getElementById("map");
-  var actionsCol = document.getElementById("actions");
-  var sheetCol = document.getElementById("sheet");
-  var journalBar = document.getElementById("journal");
-  var tools = document.getElementById("tools");
-  var modal = document.getElementById("modal");
-  var modalBody = document.getElementById("modal-body");
-  var modalTitle = document.getElementById("modal-title");
+  var nodes = {
+    story: document.getElementById("story"),
+    map: document.getElementById("map"),
+    actions: document.getElementById("actions"),
+    sheet: document.getElementById("sheet"),
+    tools: document.getElementById("tools"),
+    status: document.getElementById("statusbar"),
+    mobilebar: document.getElementById("mobilebar"),
+    live: document.getElementById("live"),
+    modal: document.getElementById("modal"),
+    modalBody: document.getElementById("modal-body"),
+    modalTitle: document.getElementById("modal-title")
+  };
 
   var THEMES = [
-    { id: "ash", name: { ru: "Пепел", en: "Ash" } },
-    { id: "candle", name: { ru: "Свеча", en: "Candle" } },
-    { id: "frost", name: { ru: "Иней", en: "Frost" } },
-    { id: "parchment", name: { ru: "Пергамент", en: "Parchment" } }
+    { id: "ash", name: { ru: "Пепел", en: "Ash" }, color: "#0a0e14" },
+    { id: "candle", name: { ru: "Свеча", en: "Candle" }, color: "#130e08" },
+    { id: "frost", name: { ru: "Иней", en: "Frost" }, color: "#070e18" },
+    { id: "parchment", name: { ru: "Пергамент", en: "Parchment" }, color: "#efe6d5" }
   ];
 
   var draft = {
-    presetId: null,
+    presetId: (window.PRESETS && window.PRESETS[0]) ? window.PRESETS[0].id : null,
     custom: null,
-    raceId: "human",
     classId: "fighter",
     abilities: null,
     name: ""
   };
 
   var themeId = readTheme();
+  var lastHp = null;
+  var lastMapLoc = null;
+  var activeView = "room";
+  var lastLive = null;
+  var keepOpen = {};
+  var modalReturnFocus = null;
+  var lastWidth = window.innerWidth;
 
-  function readTheme() {
-    try {
-      var saved = localStorage.getItem("ashen-theme");
-      if (saved && THEMES.some(function (t) { return t.id === saved; })) return saved;
-    } catch (e) { /* ignore */ }
-    return "ash";
-  }
-
-  function applyTheme() {
-    document.documentElement.dataset.theme = themeId;
-    try { localStorage.setItem("ashen-theme", themeId); } catch (e) { /* ignore */ }
-  }
+  /* --- Помощники -------------------------------------------------------- */
 
   function t(key) { return H.t(key); }
   function pick(pair) { return H.pick(pair); }
@@ -60,32 +59,33 @@
     return node;
   }
 
-  function icon(name) {
-    var span = el("span", "ico", name);
-    span.setAttribute("aria-hidden", "true");
-    return span;
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) parent.appendChild(arguments[i]);
+    }
+    return parent;
   }
 
-  function avatar(classId, extra) {
-    var span = el("span", "avatar avatar--" + classId + (extra ? " " + extra : ""));
+  function clear(node) { node.replaceChildren(); }
+
+  function plural(n, forms) {
+    var f = String(forms).split("|");
+    var a = Math.abs(n) % 100;
+    var b = a % 10;
+    if (a > 10 && a < 20) return f[2];
+    if (b > 1 && b < 5) return f[1];
+    if (b === 1) return f[0];
+    return f[2];
+  }
+
+  function avatar(classId, size) {
+    var span = el("span", "avatar avatar--" + (size || "md"));
     span.innerHTML = root.AVATARS.build(classId);
     return span;
   }
 
-  function actionButton(label, key, action, opts) {
-    opts = opts || {};
-    var b = el("button", "act" + (opts.variant ? " act--" + opts.variant : ""));
-    b.type = "button";
-    b.appendChild(el("span", "act__label", label));
-    if (key) b.appendChild(el("kbd", null, key));
-    if (opts.title) b.title = opts.title + (key ? " (" + key + ")" : "");
-    if (opts.disabled) b.disabled = true;
-    else b.addEventListener("click", function () { E.act(action, opts.arg); });
-    return b;
-  }
-
-  function bar(value, max, variant) {
-    var wrap = el("div", "bar" + (variant ? " bar--" + variant : ""));
+  function bar(value, max, variant, size) {
+    var wrap = el("div", "bar bar--" + variant + (size ? " bar--" + size : ""));
     var fill = el("div", "bar__fill");
     var ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
     fill.style.width = (ratio * 100).toFixed(2) + "%";
@@ -101,10 +101,9 @@
 
   var RU_VOWELS = "аеёиоуыэюяАЕЁИОУЫЭЮЯ";
 
-  /* Мягкие переносы для русского: Chrome на Windows не всегда включает
-     словарную переноску, поэтому ставим U+00AD по гласным. */
   function hyphenate(text) {
-    if (E.getState() && E.getState().lang !== "ru") return text;
+    var st = E.getState();
+    if (!st || st.lang !== "ru") return text;
     return String(text).replace(/[А-Яа-яЁё]{7,}/g, function (word) {
       var out = "";
       for (var i = 0; i < word.length; i++) {
@@ -125,27 +124,118 @@
     return parts.length ? parts.join(" · ") : "—";
   }
 
+  /* --- Тема ------------------------------------------------------------- */
+
+  function readTheme() {
+    try {
+      var saved = localStorage.getItem("ashen-theme");
+      if (saved && THEMES.some(function (x) { return x.id === saved; })) return saved;
+    } catch (e) { /* ignore */ }
+    return "ash";
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = themeId;
+    var theme = THEMES.filter(function (x) { return x.id === themeId; })[0] || THEMES[0];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme.color);
+    try { localStorage.setItem("ashen-theme", themeId); } catch (e) { /* ignore */ }
+  }
+
+  /* --- Сцена в SVG ------------------------------------------------------ */
+
+  function artSvg(prefix) {
+    var parts = [];
+    parts.push('<svg class="art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">');
+    parts.push('<defs>');
+    parts.push('<linearGradient id="sky-__ID__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--art-sky-1)"/><stop offset="1" stop-color="var(--art-sky-2)"/></linearGradient>');
+    parts.push('<radialGradient id="moon-__ID__" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--art-moon)" stop-opacity=".5"/><stop offset=".4" stop-color="var(--art-moon)" stop-opacity=".13"/><stop offset="1" stop-color="var(--art-moon)" stop-opacity="0"/></radialGradient>');
+    parts.push('<linearGradient id="fade-__ID__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--art-near)" stop-opacity="0"/><stop offset="1" stop-color="var(--art-near)" stop-opacity=".92"/></linearGradient>');
+    parts.push('</defs>');
+    parts.push('<rect width="1200" height="420" fill="url(#sky-__ID__)"/>');
+    parts.push('<circle cx="812" cy="118" r="158" fill="url(#moon-__ID__)"/>');
+    parts.push('<circle cx="812" cy="118" r="42" fill="var(--art-moon)" opacity=".24"/>');
+    parts.push('<circle cx="812" cy="118" r="42" fill="none" stroke="var(--art-moon)" stroke-opacity=".18"/>');
+    parts.push('<path d="M0 252 L118 190 L232 242 L344 166 L470 250 L598 204 L722 256 L852 186 L982 246 L1104 200 L1200 250 L1200 420 L0 420 Z" fill="var(--art-far)" opacity=".9"/>');
+    parts.push('<path d="M0 302 L150 236 L282 294 L420 226 L558 298 L700 246 L842 302 L982 242 L1120 298 L1200 264 L1200 420 L0 420 Z" fill="var(--art-mid)"/>');
+    parts.push('<g fill="var(--art-stone)">');
+    parts.push('<rect x="702" y="252" width="236" height="88" rx="2"/>');
+    parts.push('<rect x="686" y="240" width="268" height="13" rx="2"/>');
+    parts.push('<rect x="720" y="206" width="34" height="48"/>');
+    parts.push('<rect x="714" y="198" width="46" height="9"/>');
+    parts.push('<path d="M737 148 L762 199 L712 199 Z"/>');
+    parts.push('<rect x="882" y="192" width="32" height="60"/>');
+    parts.push('<rect x="876" y="184" width="44" height="9"/>');
+    parts.push('<path d="M898 138 L922 186 L874 186 Z"/>');
+    parts.push('<rect x="790" y="204" width="8" height="48"/>');
+    parts.push('<path d="M786 204 L794 186 L802 204 Z"/>');
+    parts.push('</g>');
+    parts.push('<path d="M702 252 H938" stroke="var(--art-far)" stroke-width="2" opacity=".55"/>');
+    parts.push('<g fill="var(--art-lit)" opacity=".72">');
+    parts.push('<rect x="748" y="262" width="7" height="13" rx="3.5"/>');
+    parts.push('<rect x="812" y="262" width="7" height="13" rx="3.5"/>');
+    parts.push('<rect x="896" y="216" width="5" height="11" rx="2.5"/>');
+    parts.push('</g>');
+    parts.push('<path d="M0 360 L180 320 L322 356 L470 326 L620 362 L780 330 L930 364 L1080 332 L1200 356 L1200 420 L0 420 Z" fill="var(--art-near)"/>');
+    parts.push('<path d="M560 420 C 592 382, 614 360, 664 342 L 704 342 C 662 366, 640 392, 628 420 Z" fill="var(--art-path)" opacity=".5"/>');
+    parts.push('<rect y="372" width="1200" height="48" fill="url(#fade-__ID__)"/>');
+    parts.push('<g fill="var(--art-moon)" opacity=".3">');
+    var seeds = [46, 88, 132, 190, 245, 300, 355, 415, 468, 522, 575, 640, 704, 762, 836, 902, 948, 1004, 1058, 1114, 1168];
+    for (var i = 0; i < seeds.length; i++) {
+      var x = seeds[i];
+      var y = 60 + ((x * 37) % 250);
+      var r = 1 + (x % 3) * 0.45;
+      parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + r.toFixed(1) + '"/>');
+    }
+    parts.push('</g>');
+    parts.push('</svg>');
+    return parts.join("").split("__ID__").join(prefix);
+  }
+
   /* --- Создание героя --------------------------------------------------- */
 
   function allowedClasses(raceId) {
     return R.CLASSES.filter(function (c) { return E.classAllowed(raceId, c.id); });
   }
 
-  function selectedConfig() {
-    if (draft.presetId) {
-      var preset = PRESETS.filter(function (p) { return p.id === draft.presetId; })[0];
-      if (preset) {
-        return {
-          presetId: preset.id,
-          raceId: preset.raceId,
-          classId: preset.classId,
-          abilities: preset.abilities,
-          name: pick(preset.name)
-        };
-      }
+  /* Класс задаёт расу: дварф, эльф и полурослик — отдельные классы OSE. */
+  function classRaceId(classId) {
+    var c = H.klass(classId);
+    return (c && c.raceId) || "human";
+  }
+
+  function selectedPreset() {
+    return PRESETS.filter(function (p) { return p.id === draft.presetId; })[0] || null;
+  }
+
+  function presetConfig(preset) {
+    if (!preset) return null;
+    return {
+      presetId: preset.id,
+      raceId: classRaceId(preset.classId),
+      classId: preset.classId,
+      abilities: preset.abilities,
+      name: pick(preset.name)
+    };
+  }
+
+  function abilityNote(key, score) {
+    if (key === "str") {
+      var hit = R.strHit(score);
+      var dmg = R.strDmg(score);
+      if (!hit && !dmg) return "";
+      return (hit ? (hit > 0 ? "+" : "") + hit + " " + t("noteHit") : "") +
+        (dmg ? " " + (dmg > 0 ? "+" : "") + dmg + " " + t("noteDmg") : "");
     }
-    if (draft.custom && draft.custom.abilities) return draft.custom;
-    return null;
+    if (key === "dex") {
+      var acm = R.dexAc(score);
+      return acm ? "AC −" + acm : "";
+    }
+    if (key === "con") {
+      var hp = R.conHp(score);
+      return hp ? (hp > 0 ? "+" : "") + hp + " " + t("noteHp") : "";
+    }
+    return "";
   }
 
   function presetCard(preset) {
@@ -153,16 +243,13 @@
     var b = el("button", "preset" + (active ? " preset--on" : ""));
     b.type = "button";
     b.setAttribute("aria-pressed", active ? "true" : "false");
-
-    b.appendChild(avatar(preset.classId, "avatar--lg"));
+    b.appendChild(avatar(preset.classId, "md"));
 
     var body = el("span", "preset__body");
     body.appendChild(el("span", "preset__name", pick(preset.name)));
-    body.appendChild(el("span", "preset__meta",
-      pick(H.race(preset.raceId).name) + " · " + pick(H.klass(preset.classId).name) + " · " + t("level") + "\u00A03"));
-    body.appendChild(el("span", "preset__tag", pick(preset.tagline)));
+    body.appendChild(el("span", "preset__meta", pick(H.klass(preset.classId).name)));
     b.appendChild(body);
-
+    b.title = pick(preset.tagline);
     b.appendChild(el("span", "preset__check", "✓"));
     b.addEventListener("click", function () {
       draft.presetId = preset.id;
@@ -172,112 +259,159 @@
     return b;
   }
 
-  function buildEnterBar() {
-    var config = selectedConfig();
-    var bar = el("div", "enterbar");
-
-    var who = el("div", "enterbar__who");
-    if (config) {
-      who.appendChild(avatar(config.classId, "avatar--sm"));
-      var info = el("div", "enterbar__info");
-      info.appendChild(el("strong", null, config.name || t("namePlaceholder")));
-      info.appendChild(el("span", null, " · " + pick(H.race(config.raceId).name) + " · " + pick(H.klass(config.classId).name)));
-      who.appendChild(info);
-    } else {
-      who.appendChild(el("span", "enterbar__hint", t("needHero")));
-    }
-    bar.appendChild(who);
-
-    var enter = el("button", "btn btn--primary", t("begin"));
-    enter.type = "button";
-    enter.disabled = !config;
-    if (!config) enter.title = t("needHero");
-    enter.addEventListener("click", function () {
-      var cfg = selectedConfig();
-      if (cfg) E.begin(cfg);
+  function resumeCard() {
+    if (typeof E.peekSave !== "function") return null;
+    var info = E.peekSave();
+    if (!info) return null;
+    var b = el("button", "resume");
+    b.type = "button";
+    b.appendChild(avatar(info.classId, "sm"));
+    var body = el("span", "resume__body");
+    body.appendChild(el("span", "resume__title", t("continueGame")));
+    body.appendChild(el("span", "resume__meta",
+      info.name + " · " + pick(H.klass(info.classId).name) + " · " +
+      t("level") + " " + info.level + " · " + fmt(t("turnLabel"), info.turn)));
+    b.appendChild(body);
+    b.appendChild(el("span", "resume__go", "→"));
+    b.addEventListener("click", function () {
+      if (!E.load()) showToast(t("corrupt"));
     });
-    bar.appendChild(enter);
-
-    if (E.hasSave()) {
-      var cont = el("button", "btn", t("continueGame"));
-      cont.type = "button";
-      cont.addEventListener("click", function () { if (!E.load()) showToast(t("corrupt")); });
-      bar.appendChild(cont);
-    }
-    return bar;
+    return b;
   }
 
-  function renderMenu() {
-    var wrap = el("div", "screen screen--menu");
-    wrap.appendChild(el("p", "lead", t("lead")));
+  function lobbyPanel() {
+    var wrap = el("div", "lobby");
 
-    var presetPanel = el("section", "panel panel--presets");
-    presetPanel.appendChild(el("h2", "panel__title", t("presetsTitle")));
-    presetPanel.appendChild(el("p", "hint", t("presetsHint")));
+    var intro = el("section", "lobby__intro");
+    var art = el("div", "lobby__art");
+    art.innerHTML = artSvg("lobby");
+    intro.appendChild(art);
+
+    var inner = el("div", "lobby__introInner");
+    inner.appendChild(el("p", "lobby__kicker", t("subtitle")));
+    inner.appendChild(el("p", "lobby__lead", t("lead")));
+
+    var chips = el("div", "lobby__chips");
+    [
+      [R.CLASSES.length, t("classesWord")],
+      [Object.keys(D.ROOMS).length, t("roomsWord")],
+      [Object.keys(R.MONSTERS).length, t("monstersWord")]
+    ].forEach(function (row) {
+      chips.appendChild(el("span", "chip", row[0] + " " + plural(row[0], row[1])));
+    });
+    inner.appendChild(chips);
+    var beasts = el("button", "lobby__link", t("bestiaryOpen"));
+    beasts.type = "button";
+    beasts.addEventListener("click", showBestiary);
+    inner.appendChild(beasts);
+    intro.appendChild(inner);
+
+    var grid = el("div", "lobby__grid");
+    var left = el("div", "lobby__col");
+    left.appendChild(intro);
+    left.appendChild(presetsPanel());
+    grid.appendChild(left);
+    grid.appendChild(createPanel());
+    wrap.appendChild(grid);
+    wrap.appendChild(enterBar());
+
+    return wrap;
+  }
+
+  function presetsPanel() {
+    var panel = el("section", "panel panel--presets");
+    var head = el("div", "panel__head");
+    head.appendChild(el("h2", "panel__title", t("presetsTitle")));
+    head.appendChild(el("span", "panel__meta", String(PRESETS.length)));
+    panel.appendChild(head);
+    panel.appendChild(el("p", "hint", t("presetsHint")));
+
+    var resume = resumeCard();
+    if (resume) panel.appendChild(resume);
+
     var grid = el("div", "presetgrid");
     PRESETS.forEach(function (p) { grid.appendChild(presetCard(p)); });
-    presetPanel.appendChild(grid);
-    wrap.appendChild(presetPanel);
-    wrap.appendChild(buildEnterBar());
+    panel.appendChild(grid);
+    return panel;
+  }
 
-    var customPanel = el("section", "panel panel--create");
-    customPanel.appendChild(el("h2", "panel__title", t("customTitle")));
+  function createPanel() {
+    var panel = el("section", "panel panel--create");
+    var head = el("div", "panel__head");
+    head.appendChild(el("h2", "panel__title", t("customTitle")));
+    head.appendChild(el("span", "panel__meta", "4d6"));
+    panel.appendChild(head);
 
-    var raceGrid = el("div", "racegrid");
-    R.RACES.forEach(function (rc) {
-      var b = el("button", "racecard" + (draft.raceId === rc.id ? " racecard--on" : ""));
-      b.type = "button";
-      b.appendChild(el("span", "racecard__name", pick(rc.name)));
-      b.appendChild(el("span", "racecard__mods", modsLine(rc.mods)));
-      b.addEventListener("click", function () {
-        draft.raceId = rc.id;
-        if (!E.classAllowed(rc.id, draft.classId)) {
-          var first = allowedClasses(rc.id)[0];
-          if (first) draft.classId = first.id;
-        }
-        render();
-      });
-      raceGrid.appendChild(b);
-    });
-    customPanel.appendChild(raceGrid);
+    panel.appendChild(el("p", "label", t("classesTitle")));
 
-    var raceInfo = H.race(draft.raceId);
-    var traits = el("ul", "traits");
-    raceInfo.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
-    customPanel.appendChild(traits);
-
-    var classGrid = el("div", "classgrid");
-    allowedClasses(draft.raceId).forEach(function (c) {
+    var classGrid = el("div", "classgrid classgrid--ose");
+    R.CLASSES.forEach(function (c) {
       var active = draft.classId === c.id;
-      var b = el("button", "classcard classcard--" + c.group + (active ? " classcard--on" : ""));
+      var b = el("button", "classcard" + (active ? " classcard--on" : ""));
       b.type = "button";
-      var head = el("div", "classcard__head");
-      head.appendChild(el("span", "classname", pick(c.name)));
-      var lim = H.levelLimit(c.id, draft.raceId);
-      head.appendChild(el("span", "classlimit", lim < 99 ? fmt(t("levelLimit"), lim) : "∞"));
-      b.appendChild(head);
-      b.appendChild(el("span", "classcard__stats", "d" + c.hd + " · THAC0 " + c.thac0[0] + " · AC " + c.baseAc));
-      b.appendChild(el("p", "classcard__desc", pick(c.desc)));
-      b.addEventListener("click", function () { draft.classId = c.id; render(); });
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+      var headRow = el("div", "classcard__head");
+      headRow.appendChild(el("span", "classname", pick(c.name)));
+      b.appendChild(headRow);
+      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
+      var stats = "d" + c.hd + (c.maxLevel < 14 ? " · ≤" + c.maxLevel : "") + " · " + primes;
+      b.appendChild(el("span", "classcard__stats", stats));
+      b.addEventListener("click", function () { draft.classId = c.id; draft.presetId = null; render(); });
       classGrid.appendChild(b);
     });
-    customPanel.appendChild(classGrid);
+    panel.appendChild(classGrid);
 
+    var klass = H.klass(draft.classId);
+    if (klass) {
+      var about = el("details", "manual");
+      about.dataset.keep = "about";
+      about.open = keepOpen.about === true;
+      about.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.about = !about.open;
+      });
+      about.appendChild(el("summary", null, t("classAbout")));
+      var traits = el("ul", "traits traits--class");
+      klass.traits.forEach(function (tr) { traits.appendChild(el("li", null, pick(tr))); });
+      about.appendChild(traits);
+      about.appendChild(el("p", "classnote", pick(klass.desc)));
+      panel.appendChild(about);
+    }
+
+    var abLabel = el("p", "label", t("abilitiesTitle"));
+    panel.appendChild(abLabel);
+
+    var scores = draft.abilities ? E.applyRacialMods(draft.abilities, classRaceId(draft.classId)) : null;
     var abGrid = el("div", "abgrid");
     R.ABILITY_ORDER.forEach(function (key) {
       var box = el("div", "abbox");
       box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-      if (!draft.abilities) {
-        box.appendChild(el("span", "abbox__score", "—"));
-      } else {
-        var final = E.applyRacialMods(draft.abilities, draft.raceId)[key];
-        box.appendChild(el("span", "abbox__score", String(final)));
-      }
+      box.appendChild(el("span", "abbox__score", scores ? String(scores[key]) : "—"));
+      var note = scores ? abilityNote(key, scores[key]) : "";
+      if (note) box.appendChild(el("span", "abbox__mod", note));
       abGrid.appendChild(box);
     });
-    customPanel.appendChild(abGrid);
+    panel.appendChild(abGrid);
 
-    var manualAb = el("div", "abgrid abgrid--manual");
+    var rollRow = el("div", "maker__row");
+    var rollBtn = el("button", "btn btn--sm", draft.abilities ? t("reroll") : t("roll"));
+    rollBtn.type = "button";
+    rollBtn.addEventListener("click", function () {
+      draft.abilities = E.rollAbilities();
+      draft.presetId = null;
+      render();
+    });
+    rollRow.appendChild(rollBtn);
+    rollRow.appendChild(el("span", "hint", t("rollHintScores")));
+    panel.appendChild(rollRow);
+
+    var manual = el("details", "manual");
+    manual.dataset.keep = "manual";
+    manual.open = keepOpen.manual === true;
+    manual.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.manual = !manual.open;
+    });
+    manual.appendChild(el("summary", null, t("abilitiesManual")));
+    var manualGrid = el("div", "abgrid abgrid--manual");
     var abInputs = {};
     R.ABILITY_ORDER.forEach(function (key) {
       var inp = el("input", "abinput");
@@ -287,11 +421,10 @@
       inp.placeholder = pick(R.ABILITY_NAMES[key].short);
       inp.setAttribute("aria-label", pick(R.ABILITY_NAMES[key].short));
       abInputs[key] = inp;
-      manualAb.appendChild(inp);
+      manualGrid.appendChild(inp);
     });
-    customPanel.appendChild(el("p", "hint", t("abilitiesManual")));
-    customPanel.appendChild(manualAb);
-    var applyAb = el("button", "btn", t("abilitiesApply"));
+    manual.appendChild(manualGrid);
+    var applyAb = el("button", "btn btn--sm", t("abilitiesApply"));
     applyAb.type = "button";
     applyAb.addEventListener("click", function () {
       var out = {};
@@ -303,20 +436,11 @@
       });
       if (!ok) { showToast(t("abilitiesInvalid")); return; }
       draft.abilities = out;
+      draft.presetId = null;
       render();
     });
-    customPanel.appendChild(applyAb);
-
-    var rollRow = el("div", "rollrow");
-    var rollBtn = el("button", "btn btn--ghost", draft.abilities ? t("reroll") : t("roll"));
-    rollBtn.type = "button";
-    rollBtn.addEventListener("click", function () {
-      draft.abilities = E.rollAbilities();
-      render();
-    });
-    rollRow.appendChild(rollBtn);
-    rollRow.appendChild(el("span", "hint", t("rollHint")));
-    customPanel.appendChild(rollRow);
+    manual.appendChild(applyAb);
+    panel.appendChild(manual);
 
     var nameRow = el("label", "namerow");
     nameRow.appendChild(el("span", "label", t("nameLabel")));
@@ -326,218 +450,321 @@
     input.id = "hero-name";
     input.placeholder = t("namePlaceholder");
     input.value = draft.name;
-    input.addEventListener("input", function () { draft.name = input.value; });
-    nameRow.appendChild(input);
-    customPanel.appendChild(nameRow);
-
-    var makeBtn = el("button", "btn", t("makeHero"));
-    makeBtn.type = "button";
-    makeBtn.disabled = !draft.abilities;
-    makeBtn.addEventListener("click", function () {
-      if (!draft.abilities) return;
-      draft.custom = {
-        raceId: draft.raceId,
-        classId: draft.classId,
-        abilities: draft.abilities,
-        name: draft.name.trim() || null
-      };
+    input.addEventListener("input", function () {
+      draft.name = input.value;
       draft.presetId = null;
-      E.begin(draft.custom);
     });
-    customPanel.appendChild(makeBtn);
-    wrap.appendChild(customPanel);
+    nameRow.appendChild(input);
+    panel.appendChild(nameRow);
 
-    story.replaceChildren(wrap);
+    return panel;
   }
 
-  /* --- Левая колонка ---------------------------------------------------- */
+  function enterBar() {
+    var preset = selectedPreset();
+    var config = presetConfig(preset);
+    var custom = !preset && draft.abilities ? {
+      raceId: classRaceId(draft.classId),
+      classId: draft.classId,
+      abilities: draft.abilities,
+      name: draft.name.trim() || null
+    } : null;
+    var bar = el("div", "enterbar");
 
-  function renderRoom(r) {
-    var sec = el("section", "room");
-    if (r.glyph) {
-      var sigil = el("span", "room__sigil", r.glyph);
-      sigil.setAttribute("aria-hidden", "true");
-      sec.appendChild(sigil);
+    var who = el("div", "enterbar__who");
+    if (config) {
+      who.appendChild(avatar(config.classId, "sm"));
+      var info = el("div", "enterbar__info");
+      info.appendChild(el("strong", null, config.name));
+      info.appendChild(el("span", null, pick(H.klass(config.classId).name)));
+      who.appendChild(info);
+    } else if (custom) {
+      who.appendChild(avatar(custom.classId, "sm"));
+      var cinfo = el("div", "enterbar__info");
+      cinfo.appendChild(el("strong", null, custom.name || t("namePlaceholder")));
+      cinfo.appendChild(el("span", null, pick(H.klass(custom.classId).name)));
+      who.appendChild(cinfo);
+    } else {
+      who.appendChild(el("span", "enterbar__hint", t("needHero")));
     }
-    var y = r.y;
-    var act = y < 0 ? t("actPrologue") : (y <= 3 ? t("actMonastery") : t("actDepths"));
-    sec.appendChild(el("p", "room__act", act));
-    var h = el("h2", "room__name");
-    h.appendChild(icon("▍"));
-    h.appendChild(document.createTextNode(pick(r.name)));
-    sec.appendChild(h);
-    String(pick(r.desc)).split("\n\n").forEach(function (text) {
-      sec.appendChild(el("p", "room__desc", hyphenate(text)));
+    bar.appendChild(who);
+
+    var enter = el("button", "btn btn--primary", config ? t("begin") : t("makeHero"));
+    enter.type = "button";
+    enter.disabled = !config && !custom;
+    if (!config && !custom) enter.title = t("needHero");
+    enter.addEventListener("click", function () {
+      if (config) E.begin(config);
+      else if (custom) E.begin(custom);
     });
+    bar.appendChild(enter);
+
+    return bar;
+  }
+
+  /* --- Комната ---------------------------------------------------------- */
+
+  function actLabel(r) {
+    if (r.y < 0) return t("actPrologue");
+    if (r.y <= 3) return t("actMonastery");
+    return t("actDepths");
+  }
+
+  function renderStory() {
+    var c = E.getState().hero;
+    var r = H.currentRoom();
+    var sec = el("section", "panel panel--story");
+    sec.id = "room";
+
+    var room = el("div", "story__room");
+    room.appendChild(el("p", "eyebrow", actLabel(r)));
+
+    var title = el("h2", "room__name");
+    if (r.glyph) {
+      var glyph = el("span", "room__glyph", r.glyph);
+      glyph.setAttribute("aria-hidden", "true");
+      title.appendChild(glyph);
+    }
+    title.appendChild(el("span", null, pick(r.name)));
+    room.appendChild(title);
+
+    var text = el("div", "room__text");
+    String(pick(r.desc)).split("\n\n").forEach(function (part) {
+      text.appendChild(el("p", "room__desc", hyphenate(part)));
+    });
+    room.appendChild(text);
+
+    var foe = renderFoe(c);
+    if (foe) room.appendChild(foe);
+    sec.appendChild(room);
+
+    sec.appendChild(renderJournal(true));
+
     return sec;
   }
 
-  function renderMonster(c, r) {
+  function renderRoom() {
+    return renderStory();
+  }
+
+  function renderFoe(c) {
     var m = H.monsterHere();
     if (!m) return null;
     var hp = H.monsterHp(c.location);
     if (hp <= 0) return null;
-    var card = el("section", "enemy");
-    var head = el("div", "enemy__head");
-    head.appendChild(icon("⚔"));
-    head.appendChild(el("span", "enemy__label", t("enemy")));
-    head.appendChild(el("span", "enemy__name", pick(m.name)));
-    head.appendChild(el("span", "enemy__hp", hp + "/" + m.hp + " HP"));
+
+    var card = el("section", "foe");
+    var head = el("div", "foe__head");
+    head.appendChild(el("span", "foe__mark", "!"));
+    head.appendChild(el("span", "foe__name", pick(m.name)));
+    head.appendChild(el("span", "foe__hp", hp + " / " + m.hp));
     card.appendChild(head);
-    card.appendChild(el("div", "enemy__meta",
-      "AC " + m.ac + " · THAC0 " + m.thac0 + " · HD " + m.hd + " · XP " + m.xp));
-    card.appendChild(bar(hp, m.hp, "enemy"));
+    card.appendChild(bar(hp, m.hp, "enemy", "sm"));
+
+    var meta = el("p", "foe__meta");
+    meta.textContent = [
+      "AC " + m.ac,
+      t("attackAC0") + " " + m.thac0,
+      "HD " + m.hd,
+      "XP " + m.xp,
+      (m.attacks || []).join(" + ")
+    ].join(" \u00b7 ");
+    card.appendChild(meta);
+
     if (m.special) {
-      card.appendChild(el("p", "enemy__special",
+      card.appendChild(el("p", "foe__special",
         t("special" + m.special.charAt(0).toUpperCase() + m.special.slice(1))));
     }
     return card;
   }
 
-  function renderStory() {
+  /* --- Журнал ----------------------------------------------------------- */
+
+  function renderJournal(inline) {
     var st = E.getState();
-    var c = st.hero;
-    var r = H.currentRoom();
-    var wrap = el("section", "panel panel--story");
-    wrap.appendChild(renderRoom(r));
-    var monster = renderMonster(c, r);
-    if (monster) wrap.appendChild(monster);
-    story.replaceChildren(wrap);
-  }
-
-  /* --- Центр: карта и действия ----------------------------------------- */
-
-  function mapCell(id, known) {
-    var c = E.getState().hero;
-    if (!id) return { text: "", cls: "empty" };
-    if (id === c.location) return { text: "◉", cls: "current", title: pick(D.ROOMS[id].name) };
-    if (known.indexOf(id) === -1) return { text: "", cls: "empty" };
-    var r = D.ROOMS[id];
-    if (r.sealsRequired && (c.seals || 0) < r.sealsRequired) return { text: "✕", cls: "locked", title: pick(r.name) };
-    if (E.getState().visited.indexOf(id) === -1) return { text: "?", cls: "unknown", title: pick(r.name) };
-    if (r.monster && H.monsterHp(id) > 0) return { text: "!", cls: "foe", title: pick(r.name) };
-    if (r.items && r.items.length && E.getState().loot.indexOf(id) === -1) return { text: "$", cls: "loot", title: pick(r.name) };
-    return { text: "·", cls: "clear", title: pick(r.name) };
-  }
-
-  function connected(a, b) {
-    var ra = D.ROOMS[a];
-    if (!ra) return false;
-    var dirs = Object.keys(ra.exits || {}).concat(ra.secretExits ? Object.keys(ra.secretExits) : []);
-    return dirs.some(function (dir) {
-      var to = (ra.exits && ra.exits[dir]) || (ra.secretExits && ra.secretExits[dir]);
-      return to === b;
-    });
-  }
-
-  function renderMapPanel() {
-    var st = E.getState();
-    var known = H.knownIds();
-    var xs = [], ys = [];
-    known.forEach(function (id) { xs.push(D.ROOMS[id].x); ys.push(D.ROOMS[id].y); });
-    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-    var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-    var cols = (maxX - minX) * 2 + 1;
-    var rows = (maxY - minY) * 2 + 1;
-
-    var panel = el("section", "panel panel--map");
-    panel.appendChild(el("h3", "panel__title panel__title--map", t("mapTitle")));
-
-    var grid = el("div", "map");
-    var narrow = window.innerWidth < 820;
-    var roomSize = narrow
-      ? (cols <= 5 ? 42 : 34)
-      : (cols <= 5 ? 62 : cols <= 7 ? 54 : 46);
-    var rowSizes = [];
-    for (var i = 0; i < rows; i++) rowSizes.push((i % 2 === 0 ? roomSize : 14) + "px");
-    grid.style.gap = "5px";
-    grid.style.gridTemplateColumns = "repeat(" + cols + ", " + roomSize + "px)";
-    grid.style.gridTemplateRows = rowSizes.join(" ");
-    grid.setAttribute("role", "img");
-    grid.setAttribute("aria-label", t("mapTitle"));
-
-    function idAt(x, y) {
-      var found = null;
-      Object.keys(D.ROOMS).forEach(function (id) {
-        var rr = D.ROOMS[id];
-        if (rr.x === x && rr.y === y) found = id;
+    var section = el("section", "journal" + (inline ? " story__journal" : " panel panel--journal"));
+    var list = el("ol", "journal__list");
+    list.setAttribute("aria-label", t("journal"));
+    if (!st.log.length) {
+      list.appendChild(el("li", "journal__empty", t("silence")));
+    } else {
+      st.log.forEach(function (entry, i) {
+        list.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
       });
-      return found;
     }
+    section.appendChild(list);
+    return section;
+  }
 
-    for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < cols; col++) {
-        var cell = el("div", "map__cell");
-        cell.style.gridRow = String(row + 1);
-        cell.style.gridColumn = String(col + 1);
-        var evenRow = row % 2 === 0, evenCol = col % 2 === 0;
-        var x = minX + Math.floor(col / 2);
-        var y = maxY - Math.floor(row / 2);
-        if (evenRow && evenCol) {
-          var info = mapCell(idAt(x, y), known);
-          cell.className += " map__room map__room--" + info.cls;
-          if (info.text) cell.textContent = info.text;
-          if (info.title) { cell.title = info.title; cell.setAttribute("aria-label", info.title); }
-        } else if (evenRow && !evenCol) {
-          var left = idAt(x, y), right = idAt(x + 1, y);
-          if (left && right && known.indexOf(left) !== -1 && known.indexOf(right) !== -1 && connected(left, right)) {
-            cell.className += " map__link map__link--h";
-          }
-        } else if (!evenRow && evenCol) {
-          var up = idAt(x, y), down = idAt(x, y - 1);
-          if (up && down && known.indexOf(up) !== -1 && known.indexOf(down) !== -1 && connected(up, down)) {
-            cell.className += " map__link map__link--v";
-          }
-        }
-        grid.appendChild(cell);
+  /* --- Карта ------------------------------------------------------------ */
+
+  function mapLegend() {
+    var ul = el("ul", "legend map-legend");
+    [
+      ["◉", t("legendYou"), "current"],
+      ["!", t("legendEnemy"), "foe"],
+      ["$", t("legendLoot"), "loot"],
+      ["✕", t("legendLocked"), "locked"],
+      ["→", t("legendExit"), "current"]
+    ].forEach(function (row) {
+      var li = el("li", "legend__item");
+      li.appendChild(el("span", "legend__mark legend__mark--" + row[2], row[0]));
+      li.appendChild(el("span", null, row[1]));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function mapSeals(st) {
+    var seals = el("div", "seals");
+    seals.appendChild(el("span", "seals__label", t("sealsTitle")));
+    for (var s = 0; s < 3; s++) {
+      seals.appendChild(el("span", "seal" + (s < (st.hero.seals || 0) ? " seal--open" : ""), "✦"));
+    }
+    seals.appendChild(el("span", "seals__count", (st.hero.seals || 0) + " / 3"));
+    return seals;
+  }
+
+  function renderMap() {
+    var st = E.getState();
+    var panel = el("section", "panel panel--map");
+
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("mapTitle")));
+
+    var danger = false;
+    var flags = el("div", "mapflags");
+    if (H.monsterAlive()) { flags.appendChild(el("span", "mapflag mapflag--foe", t("mapFoe"))); danger = true; }
+    if ((st.light || 0) <= 0) { flags.appendChild(el("span", "mapflag mapflag--dark", t("mapDark"))); danger = true; }
+    if (st.pendingVow) flags.appendChild(el("span", "mapflag mapflag--vow", t("mapVow")));
+    var here = H.currentRoom();
+    if (here.items && here.items.length && st.loot.indexOf(st.hero.location) === -1) {
+      flags.appendChild(el("span", "mapflag mapflag--loot", t("mapLoot")));
+    }
+    if (!flags.children.length) flags.appendChild(el("span", "mapflag mapflag--clear", t("mapClear")));
+    head.appendChild(flags);
+    if (danger) panel.classList.add("panel--map--alert");
+    panel.appendChild(head);
+
+    var body = el("div", "map-panel__body");
+
+    var entered = lastMapLoc !== null && lastMapLoc !== st.hero.location;
+    var stepX = 0, stepY = 0;
+    if (entered) {
+      var from = D.ROOMS[lastMapLoc], to = D.ROOMS[st.hero.location];
+      if (from && to) {
+        stepX = (to.x < from.x ? 1 : to.x > from.x ? -1 : 0) * 10;
+        stepY = (to.y < from.y ? 1 : to.y > from.y ? -1 : 0) * 10;
       }
     }
-    panel.appendChild(grid);
+    lastMapLoc = st.hero.location;
 
-    var legend = el("ul", "legend");
-    [["◉", t("legendYou"), "current"], ["!", t("legendEnemy"), "foe"],
-     ["$", t("legendLoot"), "loot"], ["?", t("legendUnknown"), "unknown"],
-     ["✕", t("legendLocked"), "locked"], ["·", t("legendClear"), "clear"]].forEach(function (row2) {
-      var li = el("li", "legend__item");
-      li.appendChild(el("span", "legend__mark legend__mark--" + row2[2], row2[0]));
-      li.appendChild(el("span", null, row2[1]));
-      legend.appendChild(li);
-    });
-    panel.appendChild(legend);
-
-    var seals = el("div", "seals");
-    for (var s = 0; s < 3; s++) {
-      seals.appendChild(el("span", "seal" + (s < (st.hero.seals || 0) ? " seal--open" : ""), s < (st.hero.seals || 0) ? "●" : "○"));
+    var sheet = el("div", "map-sheet" + (entered ? " map-sheet--enter" : ""));
+    if (entered) {
+      sheet.style.setProperty("--step-x", stepX + "px");
+      sheet.style.setProperty("--step-y", stepY + "px");
     }
-    seals.appendChild(el("span", "seals__count", (st.hero.seals || 0) + "/3"));
-    panel.appendChild(seals);
+    sheet.innerHTML = root.DUNGEON.render({
+      state: st, helpers: H, t: t, pick: pick, focus: true, entered: entered
+    });
+    body.appendChild(sheet);
 
-    mapCol.replaceChildren(panel);
-    mapCol.hidden = false;
+    var arrows = { north: "\u2191", south: "\u2193", west: "\u2190", east: "\u2192" };
+    var exitsLine = el("div", "exitline");
+    H.roomExits(st.hero.location).forEach(function (e) {
+      var visited = st.visited.indexOf(e.to) !== -1;
+      var nm = visited ? pick(D.ROOMS[e.to].name) : "?";
+      var blocked = e.to && (D.ROOMS[e.to].sealsRequired || 0) > (st.hero.seals || 0);
+      exitsLine.appendChild(el("span", "exitline__item" + (visited ? "" : " exitline__item--unknown"),
+        arrows[e.dir] + " " + nm + (blocked ? " \u2715" : "")));
+    });
+    if (exitsLine.children.length) body.appendChild(exitsLine);
+
+    body.appendChild(mapLegend());
+
+    panel.appendChild(body);
+    nodes.map.replaceChildren(panel);
+    nodes.map.hidden = false;
+  }
+
+  /* --- Действия --------------------------------------------------------- */
+
+  function actionButton(label, key, action, opts) {
+    opts = opts || {};
+    var b = el("button", "act" + (opts.variant ? " act--" + opts.variant : ""));
+    b.type = "button";
+    b.appendChild(el("span", "act__label", label));
+    if (key) b.appendChild(el("kbd", null, key));
+    if (opts.title) b.title = opts.title + (key ? " (" + key + ")" : "");
+    if (opts.disabled) b.disabled = true;
+    else b.addEventListener("click", function () { E.act(action, opts.arg); });
+    return b;
+  }
+
+  function group(title, buttons) {
+    if (!buttons.length) return null;
+    var g = el("div", "actgroup");
+    g.appendChild(el("p", "actgroup__title", title));
+    var row = el("div", "actions");
+    buttons.forEach(function (b) { row.appendChild(b); });
+    g.appendChild(row);
+    return g;
+  }
+
+  function renderCompass(c) {
+    var exits = H.roomExits(c.location);
+    var box = el("div", "compass");
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", t("exits"));
+
+    R.DIRS.forEach(function (dir) {
+      var exit = null;
+      exits.forEach(function (e) { if (e.dir === dir.id) exit = e; });
+      var b = el("button", "compass__btn compass__btn--" + dir.id.charAt(0) +
+        (exit && exit.secret ? " compass__btn--secret" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "compass__arrow", { north: "↑", east: "→", south: "↓", west: "←" }[dir.id]));
+      var label = pick(dir);
+      if (exit && exit.secret) label += " ✦";
+      b.appendChild(el("span", null, label));
+
+      if (!exit) {
+        b.disabled = true;
+        b.title = t("noWay");
+      } else {
+        var req = D.ROOMS[exit.to].sealsRequired;
+        var locked = req && (c.seals || 0) < req;
+        b.title = pick(D.ROOMS[exit.to].name) + (locked ? " · " + t("needSeals") : "");
+        if (locked) b.disabled = true;
+        else b.addEventListener("click", function () { E.act("move", dir.id); });
+      }
+      box.appendChild(b);
+    });
+
+    var center = el("div", "compass__center");
+    center.appendChild(el("span", "compass__dot"));
+    center.appendChild(el("span", null, t("youHereShort")));
+    box.appendChild(center);
+    return box;
   }
 
   function renderSpells(c) {
     var known = H.spellsKnown();
     if (!known.length) return null;
     var left = H.spellSlotsLeft();
+    var totals = H.slots();
     var box = el("section", "spellbook");
-    var head = el("h3", "section-title", "✧ " + t("spellsTitle"));
-    var parts = [];
-    left.forEach(function (n, i) {
-      if ((H.slots()[i] || 0) > 0) {
-        parts.push((E.getState().lang === "ru" ? (i + 1) + "-й" : "L" + (i + 1)) + ": " + n + "/" + H.slots()[i]);
-      }
-    });
-    head.appendChild(el("span", "spellslots", parts.join(" · ")));
+    var head = el("h3", "section-title", t("spellsTitle"));
     box.appendChild(head);
+
     var row = el("div", "spellrow");
     known.forEach(function (sp) {
       var uses = left[sp.level - 1] || 0;
-      var b = el("button", "spell" + (uses ? "" : " spell--spent"));
+      var total = totals[sp.level - 1] || 0;
+      var b = el("button", "spell");
       b.type = "button";
       b.appendChild(el("span", "spell__name", pick(sp.name)));
-      b.appendChild(el("span", "spell__lvl", "L" + sp.level));
-      b.appendChild(el("span", "spell__uses", uses > 0 ? t("prepared") : t("noSlots")));
+      b.appendChild(el("span", "spell__meta", sp.level + " · " + uses + "/" + total));
       b.title = pick(sp.desc);
       b.disabled = uses <= 0;
       b.addEventListener("click", function () { E.act("cast", sp.id); });
@@ -547,22 +774,71 @@
     return box;
   }
 
+  function renderDiceTray(st) {
+    var box = el("details", "dicetray");
+    box.dataset.keep = "dice";
+    box.open = keepOpen.dice === true;
+
+    var summary = el("summary");
+    summary.appendChild(el("span", null, t("diceShort")));
+    summary.appendChild(el("span", "dicetray__state" + (st.manualRolls ? " dicetray__state--on" : ""),
+      "\u00b7 " + (st.manualRolls ? t("manualShort") : t("autoShort"))));
+    box.appendChild(summary);
+
+    box.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.dice = !box.open;
+    });
+
+    var body = el("div", "dicetray__body");
+    var row = el("div", "dice");
+    [4, 6, 8, 10, 12, 20, 100].forEach(function (n) {
+      var b = el("button", "die", "d" + n);
+      b.type = "button";
+      b.title = t("diceTitle") + " d" + n;
+      b.addEventListener("click", function () { E.act("roll", n); });
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+
+    var toggle = el("button", "switch");
+    toggle.type = "button";
+    toggle.setAttribute("aria-pressed", st.manualRolls ? "true" : "false");
+    toggle.appendChild(el("span", null, t("manualToggle")));
+    var knob = el("span", "switch__knob");
+    knob.setAttribute("aria-hidden", "true");
+    toggle.appendChild(knob);
+    toggle.addEventListener("click", function () { E.act("toggleManual"); });
+    body.appendChild(toggle);
+    body.appendChild(el("p", "hint", t("rollHint")));
+
+    box.appendChild(body);
+    return box;
+  }
+
   function renderRollPrompt(st) {
     var p = st.pending;
-    var panel = el("section", "panel panel--actions panel--roll");
-    panel.appendChild(el("h3", "panel__title", t("actionsTitle")));
-    panel.appendChild(el("p", "rollbox__label", fmt(t("rollPrompt"), p.label, p.sides)));
-    panel.appendChild(el("p", "hint", fmt(t("rollRange"), (p.min || 1), p.sides)));
+    var panel = el("section", "panel panel--roll");
 
-    var row = el("div", "rollbox__row");
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("rollTitle")));
+    head.appendChild(el("span", "panel__meta", t("pendingNote")));
+    panel.appendChild(head);
+
+    var row = el("div", "roll__head");
+    row.appendChild(el("span", "roll__die", "d" + p.sides));
+    var labelBox = el("div");
+    labelBox.appendChild(el("p", "roll__label", p.label));
+    labelBox.appendChild(el("p", "roll__hint", fmt(t("rollRange"), (p.min || 1), p.sides)));
+    row.appendChild(labelBox);
+    panel.appendChild(row);
+
     var input = el("input", "rollinput");
     input.type = "number";
     input.min = String(p.min || 1);
     input.max = String(p.sides);
-    input.placeholder = "1–" + p.sides;
+    input.placeholder = (p.min || 1) + "–" + p.sides;
     input.id = "roll-input";
     input.setAttribute("aria-label", t("rollInputHint"));
-    row.appendChild(input);
 
     function apply(value) {
       var v = Number(value);
@@ -573,226 +849,231 @@
       E.resolvePending(v);
     }
 
+    var inputRow = el("div", "roll__row");
+    inputRow.appendChild(input);
+
     var applyBtn = el("button", "btn btn--primary", t("rollApply"));
     applyBtn.type = "button";
     applyBtn.addEventListener("click", function () { apply(input.value); });
-    row.appendChild(applyBtn);
+    inputRow.appendChild(applyBtn);
 
-    var randBtn = el("button", "btn", t("rollRandom"));
+    var randBtn = el("button", "btn btn--ghost", t("rollRandom"));
     randBtn.type = "button";
     randBtn.addEventListener("click", function () {
       apply((p.min || 1) + Math.floor(Math.random() * (p.sides - (p.min || 1) + 1)));
     });
-    row.appendChild(randBtn);
+    inputRow.appendChild(randBtn);
+    panel.appendChild(inputRow);
 
     input.addEventListener("keydown", function (event) {
       if (event.key === "Enter") { event.preventDefault(); apply(input.value); }
     });
 
-    panel.appendChild(row);
-    panel.appendChild(el("p", "hint", t("rollHint")));
-    panel.appendChild(el("p", "hint", t("pendingNote")));
-    actionsCol.replaceChildren(panel);
-    actionsCol.hidden = false;
+    panel.appendChild(el("p", "hint", t("manualNote")));
+
+    nodes.actions.replaceChildren(panel);
+    nodes.actions.hidden = false;
     setTimeout(function () { input.focus(); }, 30);
   }
 
-  function renderDiceTray() {
-    var st = E.getState();
-    var box = el("section", "dicetray");
-    box.appendChild(el("h3", "section-title", "⚄ " + t("diceTitle")));
-    var row = el("div", "dice");
-    [4, 6, 8, 10, 12, 20, 100].forEach(function (n) {
-      var b = el("button", "die", "d" + n);
-      b.type = "button";
-      b.title = t("diceTitle") + " d" + n;
-      b.addEventListener("click", function () { E.act("roll", n); });
-      row.appendChild(b);
-    });
-    var toggle = el("button", "die die--toggle" + (st.manualRolls ? " die--on" : ""),
-      t("manualToggle") + (st.manualRolls ? ": ✓" : ""));
-    toggle.type = "button";
-    toggle.addEventListener("click", function () { E.act("toggleManual"); });
-    row.appendChild(toggle);
-    box.appendChild(row);
-    return box;
-  }
-
-  function renderActionsPanel() {
+  function renderActions() {
     var st = E.getState();
     var c = st.hero;
     var r = H.currentRoom();
     if (st.pending) { renderRollPrompt(st); return; }
+
     var panel = el("section", "panel panel--actions");
-    panel.appendChild(el("h3", "panel__title", t("actionsTitle")));
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("actionsTitle")));
+    head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), c.turn)));
+    panel.appendChild(head);
 
-    var hint = el("p", "keyhint", t("controlsShort"));
-    panel.appendChild(hint);
-
-    var box = el("div", "actions");
+    var top = el("div", "actiontop");
+    var groups = el("div", "actgroups");
     var alive = H.monsterAlive();
     var cls = H.klass(c.classId);
     var abilities = cls.abilities || [];
 
+    if (st.pendingVow) {
+      var vowButtons = [["bone", "vowBone"], ["ash", "vowAsh"], ["ember", "vowEmber"]].map(function (p) {
+        return actionButton(t(p[1]), null, "vow", { arg: p[0], variant: "skill" });
+      });
+      groups.appendChild(group(t("vowPrompt"), vowButtons));
+    }
+
+    var combat = [];
     if (alive) {
-      box.appendChild(actionButton(t("attackBtn"), "f", "attack", { variant: "danger", title: t("attackBtn") }));
-      box.appendChild(actionButton(t("parryBtn"), "d", "parry", { variant: "guard", title: t("parryBtn") }));
+      combat.push(actionButton(t("attackBtn"), "F", "attack", { variant: "danger", title: t("attackHint") }));
+      combat.push(actionButton(t("parryBtn"), "D", "parry", { variant: "guard", title: t("parryHint") }));
     }
     if (abilities.indexOf("turnUndead") !== -1) {
       var undeadHere = alive && H.monsterHere() && H.monsterHere().undead && !H.monsterHere().boss;
-      box.appendChild(actionButton(t("turnBtn"), "u", "turn", { disabled: !undeadHere, variant: "skill" }));
+      combat.push(actionButton(t("turnBtn"), "U", "turn", { disabled: !undeadHere, variant: "skill", title: t("turnHint") }));
     }
     if (abilities.indexOf("thiefSkills") !== -1) {
-      box.appendChild(actionButton(t("hideBtn"), "b", "hide", {
+      combat.push(actionButton(t("hideBtn"), "B", "hide", {
         disabled: !alive, variant: "skill", title: Math.round(H.thiefSkill("hide")) + "%"
       }));
     }
     if (abilities.indexOf("layOnHands") !== -1) {
-      box.appendChild(actionButton(t("layBtn"), "y", "lay", { disabled: c.layUsed || c.hp >= c.maxHp }));
+      combat.push(actionButton(t("layBtn"), "Y", "lay", { disabled: c.layUsed || c.hp >= c.maxHp }));
     }
-    if (r.items && r.items.length && st.loot.indexOf(c.location) === -1) {
-      box.appendChild(actionButton(t("pickupBtn"), "g", "pickup", { variant: "loot" }));
-    }
-    box.appendChild(actionButton(t("searchBtn"), "x", "search"));
-    box.appendChild(actionButton(t("drinkBtn") + " (" + c.potions + ")", "p", "drink", {
-      disabled: c.potions <= 0 || c.hp >= c.maxHp
-    }));
-    if (!alive) box.appendChild(actionButton(t("restBtn"), "r", "rest"));
-    if (r.altar) {
-      box.appendChild(actionButton(t("offerBtn") + " · 10 " + t("gold"), "o", "offering", { variant: "altar" }));
-    }
-    panel.appendChild(box);
+    var combatGroup = group(t("combatGroup"), combat);
+    if (combatGroup) groups.appendChild(combatGroup);
 
-    panel.appendChild(renderDiceTray());
+    var travel = [];
+    if (r.items && r.items.length && st.loot.indexOf(c.location) === -1) {
+      var lootNames = r.items.map(function (entry) {
+        var def = D.ITEMS[entry.type];
+        var name = def ? pick(def.name) : entry.type;
+        return name + (entry.n > 1 ? " ×" + entry.n : "");
+      }).join(", ");
+      travel.push(actionButton(t("pickupBtn"), "G", "pickup", { variant: "loot", title: lootNames }));
+    }
+    travel.push(actionButton(t("searchBtn"), "X", "search"));
+    var potionBlocked = c.potions <= 0 ? t("noPotion") : (c.hp >= c.maxHp ? t("fullHp") : "");
+    travel.push(actionButton(t("drinkBtn") + " · " + c.potions, "P", "drink", {
+      disabled: c.potions <= 0 || c.hp >= c.maxHp,
+      title: potionBlocked
+    }));
+    if (!alive) travel.push(actionButton(t("restBtn"), "R", "rest"));
+    var travelGroup = group(t("travelGroup"), travel);
+    if (travelGroup) groups.appendChild(travelGroup);
+
+    top.appendChild(groups);
+    top.appendChild(renderCompass(c));
+    panel.appendChild(top);
 
     var spells = renderSpells(c);
     if (spells) panel.appendChild(spells);
 
-    if (r.items && r.items.length && st.loot.indexOf(c.location) === -1) {
-      var loot = el("section", "loot");
-      loot.appendChild(el("h3", "section-title", "◈ " + t("here")));
-      var ul = el("ul", "lootlist");
-      r.items.forEach(function (entry) {
-        var def = D.ITEMS[entry.type];
-        var li = el("li", "lootlist__item");
-        li.textContent = def ? pick(def.name) + (entry.n > 1 || def.type === "potion" || def.type === "gold" ? " ×" + entry.n : "") : entry.type;
-        ul.appendChild(li);
-      });
-      loot.appendChild(ul);
-      panel.appendChild(loot);
-    }
-
     if (r.altar) {
-      var altar = el("section", "altar");
-      altar.appendChild(el("h3", "section-title", "✦ " + t("altar")));
-      altar.appendChild(el("p", "altar__text", t("altarLine10")));
+      var altar = el("details", "altar");
+      altar.dataset.keep = "altar";
+      altar.open = keepOpen.altar === true;
+      altar.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("summary")) keepOpen.altar = !altar.open;
+      });
+      altar.appendChild(el("summary", null, t("altar")));
+      var altarBody = el("div", "altar__body");
+      altarBody.appendChild(el("p", "altar__text", t("altarLine10")));
+      altarBody.appendChild(actionButton(t("offerBtn") + " \u00b7 10", "O", "offering", { variant: "altar" }));
+      altar.appendChild(altarBody);
       panel.appendChild(altar);
     }
 
-    var exits = el("section", "exits");
-    exits.appendChild(el("h3", "section-title", "➤ " + t("exits")));
-    var row = el("div", "exits__row");
-    var list = H.roomExits(c.location);
-    R.DIRS.forEach(function (dir) {
-      var exit = null;
-      list.forEach(function (e) { if (e.dir === dir.id) exit = e; });
-      if (!exit) return;
-      var label = pick(dir);
-      if (exit.secret) label += " (" + t("secret") + ")";
-      var req = D.ROOMS[exit.to].sealsRequired;
-      var locked = req && (c.seals || 0) < req;
-      if (locked) label += " (" + t("locked") + ")";
-      var b = el("button", "exit" + (exit.secret ? " exit--secret" : "") + (locked ? " exit--locked" : ""), label);
-      b.type = "button";
-      if (locked) { b.disabled = true; b.title = t("needSeals"); }
-      else b.addEventListener("click", function () { E.act("move", dir.id); });
-      row.appendChild(b);
-    });
-    exits.appendChild(row);
-    panel.appendChild(exits);
+    panel.appendChild(renderDiceTray(st));
 
-    actionsCol.replaceChildren(panel);
-    actionsCol.hidden = false;
+    nodes.actions.replaceChildren(panel);
+    nodes.actions.hidden = false;
   }
 
-  /* --- Правая колонка --------------------------------------------------- */
+  /* --- Лист персонажа --------------------------------------------------- */
+
+  function heroDamageDice(c, cls) {
+    return cls.weapon;
+  }
 
   function renderSheet() {
     var st = E.getState();
     var c = st.hero;
     var cls = H.klass(c.classId);
-    var rc = H.race(c.raceId);
     var next = H.xpNext();
     var sv = H.saves();
 
     var panel = el("section", "panel panel--sheet");
-    panel.appendChild(el("h3", "panel__title panel__title--sheet", "▌ " + t("characterTitle")));
+    var head = el("div", "panel__head");
+    head.appendChild(el("h3", "panel__title", t("characterTitle")));
+    head.appendChild(el("span", "panel__meta", c.presetId ? t("presetShort") : t("customShort")));
+    panel.appendChild(head);
 
-    var card = el("div", "herocard");
-
-    var top = el("div", "herocard__top");
-    top.appendChild(avatar(c.classId, "avatar--lg"));
-    var id = el("div", "herocard__id");
-    id.appendChild(el("span", "herocard__name", c.name));
-    var meta = el("span", "herocard__meta");
-    meta.appendChild(el("span", "heroclass", pick(rc.name)));
-    meta.appendChild(document.createTextNode(" · " + pick(cls.name) + " · " + t("level") + " " + c.level));
+    var hero = el("div", "hero");
+    hero.appendChild(avatar(c.classId, "lg"));
+    var id = el("div", "hero__id");
+    id.appendChild(el("h2", "hero__name", c.name));
+    var meta = el("div", "hero__meta");
+    meta.appendChild(el("span", "heroclass heroclass--" + cls.group, pick(cls.name)));
     id.appendChild(meta);
-    top.appendChild(id);
-    card.appendChild(top);
+    hero.appendChild(id);
+    var lv = el("span", "hero__level", String(c.level));
+    lv.title = t("level") + " " + c.level;
+    hero.appendChild(lv);
+    panel.appendChild(hero);
 
-    var hpRow = el("div", "hpline");
-    hpRow.appendChild(el("span", "label", t("hp")));
-    hpRow.appendChild(bar(c.hp, c.maxHp, hpVariant(c)));
-    hpRow.appendChild(el("span", "hpnum hpnum--" + hpVariant(c), c.hp + "/" + c.maxHp));
-    card.appendChild(hpRow);
+    var vitals = el("div", "vitals");
+    var hpRow = el("div");
+    var hpTop = el("div", "vital__row");
+    hpTop.appendChild(el("span", "vital__label", t("hp")));
+    var hpNum = el("span", "vital__num vital__num--hp vital__num--" + hpVariant(c), c.hp + " / " + c.maxHp);
+    if (lastHp !== null && lastHp !== c.hp) hpNum.classList.add("hp-flash");
+    hpTop.appendChild(hpNum);
+    hpRow.appendChild(hpTop);
+    hpRow.appendChild(bar(c.hp, c.maxHp, hpVariant(c), "lg"));
+    vitals.appendChild(hpRow);
 
     if (next) {
-      var xpRow = el("div", "hpline");
-      xpRow.appendChild(el("span", "label", t("xp")));
-      xpRow.appendChild(bar(c.xp, next, "xp"));
-      xpRow.appendChild(el("span", "hpnum", c.xp + "/" + next));
-      card.appendChild(xpRow);
+      var xpRow = el("div");
+      var xpTop = el("div", "vital__row");
+      xpTop.appendChild(el("span", "vital__label", t("xp")));
+      xpTop.appendChild(el("span", "vital__num", c.xp + " / " + next));
+      xpRow.appendChild(xpTop);
+      xpRow.appendChild(bar(c.xp, next, "xp", "sm"));
+      vitals.appendChild(xpRow);
     }
+    panel.appendChild(vitals);
 
     var grid = el("div", "statgrid");
-    function stat(label, value, cls2) {
-      var rowEl = el("div", "statrow");
-      rowEl.appendChild(el("span", "label", label));
-      rowEl.appendChild(el("span", "statrow__value" + (cls2 ? " statrow__value--" + cls2 : ""), value));
-      grid.appendChild(rowEl);
+    function stat(label, value, modifier, title) {
+      var box = el("div", "stat" + (modifier ? " stat--" + modifier : ""));
+      box.appendChild(el("span", "stat__label", label));
+      box.appendChild(el("span", "stat__value", value));
+      if (title) box.title = title;
+      grid.appendChild(box);
     }
-    stat("AC", String(H.ac()), "sage");
-    stat("THAC0", String(H.thac0()));
-    stat(t("gold"), String(c.gold), "amber");
-    stat(t("kills"), String(c.kills));
-    card.appendChild(grid);
+    stat("AC", String(H.ac()), "ac", t("acHint"));
+    stat(t("attackLabel"), String(H.thac0()), null, t("attackHint"));
+    var dmgBonus = R.strDmg(c.abilities.str) + (c.items.sword ? 1 : 0);
+    stat(t("damageLabel"), heroDamageDice(c, cls) + (dmgBonus ? (dmgBonus > 0 ? "+" : "") + dmgBonus : ""), null, t("damageHint"));
+    stat(t("gold"), String(c.gold), "gold", t("goldHint"));
+    stat(t("lightLabel"), String(st.light || 0), (st.light || 0) <= 0 ? "danger" : null, t("lightHint"));
+    stat(t("ashLabel"), String(st.ash || 0), null, t("ashHint"));
+    panel.appendChild(grid);
 
-    var abGrid = el("div", "abgrid abgrid--compact");
+    var subline = el("p", "hint");
+    subline.textContent = t("kills") + " " + c.kills + " · " + t("turn") + " " + c.turn;
+    panel.appendChild(subline);
+
+    var abGrid = el("div", "abilitygrid");
     R.ABILITY_ORDER.forEach(function (key) {
-      var box = el("div", "abbox");
-      box.appendChild(el("span", "abbox__label", pick(R.ABILITY_NAMES[key].short)));
-      box.appendChild(el("span", "abbox__score", String(c.abilities[key])));
+      var box = el("div", "ability");
+      box.appendChild(el("span", "ability__label", pick(R.ABILITY_NAMES[key].short)));
+      box.appendChild(el("span", "ability__score", String(c.abilities[key])));
+      var note = abilityNote(key, c.abilities[key]);
+      if (note) box.appendChild(el("span", "ability__note", note));
       abGrid.appendChild(box);
     });
-    card.appendChild(abGrid);
+    panel.appendChild(abGrid);
 
-    var savesBox = el("div", "saves");
-    savesBox.appendChild(el("h4", "section-title", t("saves")));
-    var sgrid = el("div", "savegrid");
+    var effects = renderEffects(c);
+    if (effects) panel.appendChild(effects);
+
+    var foldSaves = el("details", "sheetfold");
+    foldSaves.appendChild(el("summary", null, t("saves")));
+    var saves = el("section", "saves");
     Object.keys(sv).forEach(function (k) {
       var rowEl = el("div", "saverow");
       rowEl.appendChild(el("span", "saverow__label", t("saveNames")[k]));
       rowEl.appendChild(el("span", "saverow__value", String(sv[k])));
-      sgrid.appendChild(rowEl);
+      saves.appendChild(rowEl);
     });
-    savesBox.appendChild(sgrid);
-    card.appendChild(savesBox);
+    foldSaves.appendChild(saves);
+    panel.appendChild(foldSaves);
 
-    var inv = el("div", "inventory");
-    inv.appendChild(el("h4", "section-title", t("inventory")));
+    var foldInv = el("details", "sheetfold");
+    foldInv.appendChild(el("summary", null, t("inventory")));
+    var inv = el("section", "inventory");
     function slot(name, count, have) {
-      var rowEl = el("div", "invslot" + (have ? " invslot--have" : " invslot--empty"));
+      var rowEl = el("div", "invslot " + (have ? "invslot--have" : "invslot--empty"));
       rowEl.appendChild(el("span", "invslot__name", name));
       rowEl.appendChild(el("span", "invslot__count", count));
       inv.appendChild(rowEl);
@@ -802,100 +1083,211 @@
     slot(pick(D.ITEMS.armor.name), c.items.armor ? "✓" : "—", c.items.armor);
     slot(pick(D.ITEMS.shield.name), c.items.shield ? "✓" : "—", c.items.shield);
     slot(pick(D.ITEMS.amulet.name), c.items.amulet ? "✓" : "—", c.items.amulet);
-    card.appendChild(inv);
+    foldInv.appendChild(inv);
+    panel.appendChild(foldInv);
 
-    panel.appendChild(card);
-    sheetCol.replaceChildren(panel);
-    sheetCol.hidden = false;
+    if ((cls.abilities || []).indexOf("thiefSkills") !== -1) {
+      var foldSkills = el("details", "sheetfold");
+      foldSkills.appendChild(el("summary", null, t("skillsTitle")));
+      var skills = el("section", "skills");
+      R.THIEF_SKILLS.forEach(function (skill) {
+        var value = H.thiefSkill(skill.id);
+        var rowEl = el("div", "skillrow");
+        rowEl.appendChild(el("span", "skillrow__name", pick(skill.name)));
+        rowEl.appendChild(el("span", "skillrow__value", value + "%"));
+        var b = el("div", "skillrow__bar");
+        var f = el("i", "skillrow__fill");
+        f.style.width = value + "%";
+        b.appendChild(f);
+        rowEl.appendChild(b);
+        skills.appendChild(rowEl);
+      });
+      foldSkills.appendChild(skills);
+      panel.appendChild(foldSkills);
+    }
+
+    nodes.sheet.replaceChildren(panel);
+    nodes.sheet.hidden = false;
+    lastHp = c.hp;
   }
 
-  /* --- Журнал ----------------------------------------------------------- */
+  function renderEffects(c) {
+    var list = [];
+    var e = c.effects || {};
+    if (e.bless) list.push([t("effectBless"), false]);
+    if (e.protection) list.push([t("effectProtection"), false]);
+    if (e.shield) list.push([t("effectShield"), false]);
+    if (e.blur) list.push([t("effectBlur"), false]);
+    if (e.parry) list.push([t("effectParry"), false]);
+    if (e.images) list.push([fmt(t("effectImages"), e.images), false]);
+    if (c.hidden) list.push([t("effectHidden"), false]);
+    if (c.diseased) list.push([t("effectDiseased"), true]);
+    if (c.paralysed > 0) list.push([t("effectParalysed"), true]);
+    if (c.petrifying) list.push([t("effectPetrifying"), true]);
+    if (!list.length) return null;
 
-  function renderJournal() {
-    var st = E.getState();
-    var panel = el("section", "panel panel--journal");
-    var head = el("div", "journal__head");
-    head.appendChild(el("h3", "journal__title", "▌ " + t("journal")));
-    head.appendChild(el("span", "journal__turn", fmt(t("turnLabel"), st.hero.turn)));
-    panel.appendChild(head);
-
-    var ul = el("ul", "journal__list");
-    if (!st.log.length) {
-      ul.appendChild(el("li", "journal__empty", t("silence")));
-    } else {
-      st.log.forEach(function (entry, i) {
-        ul.appendChild(el("li", i === 0 ? "journal__item journal__item--latest" : "journal__item", hyphenate(entry)));
-      });
-    }
-    panel.appendChild(ul);
-    journalBar.replaceChildren(panel);
-    journalBar.hidden = false;
-    ul.scrollTop = 0;
+    var box = el("div", "effects");
+    list.forEach(function (row) {
+      box.appendChild(el("span", "effect" + (row[1] ? " effect--bad" : ""), row[0]));
+    });
+    return box;
   }
 
   /* --- Финал ------------------------------------------------------------ */
 
-  function renderEnd() {
+  function renderFinal() {
     var st = E.getState();
     var c = st.hero;
     var won = st.over === "won";
-    var wrap = el("div", "screen screen--end");
-    wrap.appendChild(el("h2", "end__banner " + (won ? "end__banner--win" : "end__banner--lose"),
-      won ? t("winTitle") : t("loseTitle")));
-    wrap.appendChild(el("p", "end__text", won ? t("winText") : t("loseText")));
-    wrap.appendChild(el("p", "end__stats",
-      c.name + " · " + pick(H.race(c.raceId).name) + " · " + pick(H.klass(c.classId).name) +
-      " · " + t("level") + " " + c.level + " · " + c.xp + " XP"));
-    wrap.appendChild(el("p", "end__stats muted", fmt(t("endStats"), c.turn, c.kills, c.gold, c.seals || 0)));
-    var row = el("div", "end__actions");
+
+    var wrap = el("div", "final " + (won ? "final--win" : "final--lose"));
+    var art = el("div", "final__art");
+    art.innerHTML = artSvg("final");
+    wrap.appendChild(art);
+
+    var inner = el("div", "final__inner");
+
+    var hero = el("div", "final__hero");
+    hero.appendChild(avatar(c.classId, "md"));
+    var id = el("div");
+    id.appendChild(el("strong", null, c.name));
+    id.appendChild(el("div", "muted", pick(H.klass(c.classId).name) + " · " + t("level") + " " + c.level));
+    hero.appendChild(id);
+    inner.appendChild(hero);
+
+    inner.appendChild(el("h2", "final__banner", won ? t("winTitle") : t("loseTitle")));
+    inner.appendChild(el("p", "final__text", won ? t("winText") : t("loseText")));
+
+    var stats = el("div", "final__stats");
+    [
+      [t("turn"), String(c.turn)],
+      [t("kills"), String(c.kills)],
+      [t("gold"), String(c.gold)],
+      [t("sealsTitle"), (c.seals || 0) + "/3"],
+      ["XP", String(c.xp)]
+    ].forEach(function (row) {
+      stats.appendChild(el("span", "chip", row[0] + " " + row[1]));
+    });
+    inner.appendChild(stats);
+
+    var actions = el("div", "final__actions");
     var again = el("button", "btn btn--primary", t("restart"));
     again.type = "button";
     again.addEventListener("click", function () { E.restart(); });
-    row.appendChild(again);
+    actions.appendChild(again);
     var menu = el("button", "btn", t("menu"));
     menu.type = "button";
     menu.addEventListener("click", function () { E.toMenu(); });
-    row.appendChild(menu);
-    wrap.appendChild(row);
-    story.replaceChildren(wrap);
+    actions.appendChild(menu);
+    inner.appendChild(actions);
+
+    wrap.appendChild(inner);
+    nodes.story.replaceChildren(wrap);
   }
 
-  /* --- Инструменты и футер ---------------------------------------------- */
+  /* --- Шапка, статус, футер --------------------------------------------- */
 
-  function renderTools() {
-    var st = E.getState();
+  function toolButton(label, handler, opts) {
+    opts = opts || {};
+    var b = el("button", "tool" + (opts.cls ? " " + opts.cls : ""));
+    b.type = "button";
+    b.appendChild(el("span", opts.text ? "tool__text" : null, label));
+    if (opts.title) b.title = opts.title;
+    if (opts.pressed != null) b.setAttribute("aria-pressed", opts.pressed ? "true" : "false");
+    b.addEventListener("click", handler);
+    return b;
+  }
+
+  function moreMenu(st) {
+    var wrap = el("div", "menu-wrap");
+    var btn = toolButton("⋯", function (event) {
+      event.stopPropagation();
+      wrap.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", wrap.classList.contains("is-open") ? "true" : "false");
+    }, { cls: "tool--icon", title: t("more") });
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    wrap.appendChild(btn);
+
+    var pop = el("div", "menu-pop");
+    function item(label, handler) {
+      var b = el("button", null, label);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        wrap.classList.remove("is-open");
+        handler();
+      });
+      pop.appendChild(b);
+    }
+    item(t("bestiaryOpen"), showBestiary);
+    item(t("save"), function () { if (!E.save()) showToast(t("noStorage")); });
+    item(t("load"), function () { if (!E.load()) showToast(t("noSave")); });
+    item(t("menu"), function () { E.toMenu(); });
+    wrap.appendChild(pop);
+    return wrap;
+  }
+
+  function renderTools(st) {
     var lang = st ? st.lang : "ru";
-    var buttons = [];
-    var theme = THEMES.filter(function (x) { return x.id === themeId; })[0] || THEMES[0];
-
     document.documentElement.lang = lang;
     document.getElementById("brand-title").textContent = D.UI[lang].title;
     document.getElementById("brand-sub").textContent = D.UI[lang].subtitle;
     document.getElementById("modal-close").setAttribute("aria-label", D.UI[lang].close);
 
-    function tool(label, handler, cls) {
-      var b = el("button", "tool" + (cls ? " " + cls : ""), label);
-      b.type = "button";
-      b.addEventListener("click", handler);
-      buttons.push(b);
-    }
+    var theme = THEMES.filter(function (x) { return x.id === themeId; })[0] || THEMES[0];
+    var list = [];
 
-    tool(D.UI[lang].langBtn || (lang === "ru" ? "EN" : "RU"), function () { E.toggleLang(); }, "tool--lang");
-    tool(t("themeLabel") + ": " + pick(theme.name), function () {
+    var themeBtn = el("button", "tool tool--theme");
+    themeBtn.type = "button";
+    themeBtn.title = t("themeLabel");
+    var themeIcon = el("span", null, "◐");
+    themeIcon.setAttribute("aria-hidden", "true");
+    themeBtn.appendChild(themeIcon);
+    themeBtn.appendChild(el("span", "tool__text", t("themeLabel") + ": " + pick(theme.name)));
+    themeBtn.addEventListener("click", function () {
       var idx = THEMES.findIndex(function (x) { return x.id === themeId; });
       themeId = THEMES[(idx + 1) % THEMES.length].id;
       applyTheme();
       render();
-    }, "tool--theme");
-    tool(t("help"), showHelp);
-    if (st && st.hero) {
-      tool(t("save"), function () { if (!E.save()) showToast(t("noStorage")); });
-      tool(t("load"), function () { if (!E.load()) showToast(t("noSave")); });
-      tool(t("menu"), function () { E.toMenu(); });
-    }
-    tools.replaceChildren.apply(tools, buttons);
+    });
+    list.push(themeBtn);
 
-    renderFooter(lang);
+    list.push(toolButton(lang === "ru" ? "EN" : "RU", function () { E.toggleLang(); },
+      { cls: "tool--lang", title: t("langTitle") }));
+
+    list.push(toolButton("?", showHelp, { cls: "tool--icon", title: t("help") }));
+    list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
+
+    if (st && st.phase === "play") {
+      list.push(moreMenu(st));
+    }
+
+    nodes.tools.replaceChildren.apply(nodes.tools, list);
+  }
+
+  function renderStatus(st) {
+    if (!st || st.phase !== "play" || !st.hero) {
+      nodes.status.hidden = true;
+      return;
+    }
+    nodes.status.hidden = false;
+    var c = st.hero;
+    var r = H.currentRoom();
+    var pieces = [];
+
+    pieces.push(el("span", "statusbar__act", actLabel(r)));
+
+    var seals = el("span", "statusbar__seals");
+    for (var i = 0; i < 3; i++) {
+      seals.appendChild(el("span", "seal-dot" + (i < (c.seals || 0) ? " seal-dot--on" : "")));
+    }
+    pieces.push(seals);
+    pieces.push(el("span", "statusbar__count", (c.seals || 0) + "/3"));
+    pieces.push(el("span", "statusbar__light", t("lightLabel") + " " + (st.light || 0)));
+    pieces.push(el("span", "statusbar__ash", t("ashLabel") + " " + (st.ash || 0)));
+    pieces.push(el("span", null, fmt(t("turnLabel"), c.turn)));
+
+    nodes.status.replaceChildren.apply(nodes.status, pieces);
   }
 
   function renderFooter(lang) {
@@ -907,7 +1299,7 @@
     document.getElementById("footer-about").textContent = ui.footerAbout;
 
     var list = document.getElementById("footer-keys");
-    list.replaceChildren();
+    clear(list);
     (ui.footerKeys || []).forEach(function (pair) {
       var li = el("li", "footer__key");
       li.appendChild(el("kbd", null, pair[0]));
@@ -915,6 +1307,97 @@
       list.appendChild(li);
     });
   }
+
+  function renderMobilebar(st) {
+    if (!st || st.phase !== "play") {
+      nodes.mobilebar.hidden = true;
+      clear(nodes.mobilebar);
+      return;
+    }
+    nodes.mobilebar.hidden = false;
+    var items = [
+      ["room", "⌂", t("mobileRoom")],
+      ["map", "▦", t("mapTitle")],
+      ["actions", "✦", t("mobileActions")],
+      ["sheet", "▤", t("mobileSheet")]
+    ];
+    var buttons = items.map(function (item) {
+      var b = el("button", "mobilebar__btn" + (activeView === item[0] ? " mobilebar__btn--on" : ""));
+      b.type = "button";
+      b.dataset.go = item[0];
+      if (activeView === item[0]) b.setAttribute("aria-current", "page");
+      b.appendChild(el("span", null, item[1]));
+      b.appendChild(el("span", null, item[2]));
+      b.addEventListener("click", function () {
+        activeView = item[0];
+        renderNow();
+      });
+      return b;
+    });
+    nodes.mobilebar.replaceChildren.apply(nodes.mobilebar, buttons);
+  }
+
+  /* --- Сборка страницы -------------------------------------------------- */
+
+  function hideGame() {
+    [nodes.map, nodes.actions, nodes.sheet].forEach(function (n) {
+      n.hidden = true;
+      clear(n);
+    });
+  }
+
+  function renderGame() {
+    nodes.map.hidden = false;
+    nodes.actions.hidden = false;
+    nodes.sheet.hidden = false;
+    var room = renderRoom();
+    nodes.story.replaceChildren(room);
+    renderMap();
+    renderActions();
+    renderSheet();
+  }
+
+  function syncLive(st) {
+    var text = st && st.log && st.log.length && st.phase === "play" ? st.log[0] : "";
+    if (text !== lastLive) {
+      lastLive = text;
+      nodes.live.textContent = text;
+    }
+  }
+
+  function renderNow() {
+    var st = E.getState();
+    if (!st) return;
+    if (st.phase !== "play") activeView = "room";
+    document.body.dataset.phase = st.phase;
+    document.body.dataset.view = activeView;
+
+    if (st.phase === "menu") {
+      hideGame();
+      nodes.story.replaceChildren(lobbyPanel());
+      lastHp = null;
+    } else if (st.phase === "end") {
+      hideGame();
+      renderFinal();
+    } else {
+      renderGame();
+    }
+
+    renderTools(st);
+    renderStatus(st);
+    renderFooter(st.lang);
+    renderMobilebar(st);
+    syncLive(st);
+  }
+
+  function render() {
+    /* Синхронно: кадр requestAnimationFrame не приходит в фоновой вкладке,
+       и интерфейс расходился бы с состоянием игры. Полная перерисовка
+       занимает около 10 мс. */
+    renderNow();
+  }
+
+  /* --- Служебное -------------------------------------------------------- */
 
   function showToast(text) {
     var node = el("div", "toast", text);
@@ -924,43 +1407,88 @@
   }
 
   function showHelp() {
-    modalTitle.textContent = t("helpTitle");
-    modalBody.innerHTML = t("helpBody");
-    modal.hidden = false;
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modalTitle.textContent = t("helpTitle");
+    nodes.modalBody.innerHTML = t("helpBody");
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
   }
-  function hideHelp() { modal.hidden = true; }
 
-  /* --- Перерисовка ------------------------------------------------------ */
+  function specialName(key) {
+    return t("special" + key.charAt(0).toUpperCase() + key.slice(1)) || key;
+  }
 
-  function render() {
+  function showBestiary() {
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--map");
+    nodes.modal.classList.add("modal--bestiary");
+    nodes.modalTitle.textContent = t("bestiaryTitle");
+
+    var wrap = el("div", "bestiary");
+    wrap.appendChild(el("p", "hint", t("bestiaryLead")));
+    var grid = el("div", "beastgrid");
+    Object.keys(R.MONSTERS).map(function (id) { return R.MONSTERS[id]; })
+      .sort(function (a, b) { return (a.xp || 0) - (b.xp || 0); })
+      .forEach(function (m) {
+        var card = el("section", "beast");
+        var head = el("div", "beast__head");
+        head.appendChild(el("h3", "beast__name", pick(m.name)));
+        head.appendChild(el("span", "beast__xp", "XP " + m.xp));
+        card.appendChild(head);
+        card.appendChild(el("p", "beast__stats",
+          fmt(t("bestiaryStats"), m.hd, m.ac, (m.attacks || []).join(" + "), m.xp)));
+        card.appendChild(el("p", "beast__desc", pick(m.desc)));
+        if (m.special) card.appendChild(el("span", "beast__special", t("bestiarySpecial") + ": " + specialName(m.special)));
+        grid.appendChild(card);
+      });
+    wrap.appendChild(grid);
+    nodes.modalBody.replaceChildren(wrap);
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
+  }
+
+  function showLicenses() {
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    nodes.modalTitle.textContent = t("licensesTitle");
+    var box = el("div", "licenses");
+    var data = root.LICENSES || {};
+    box.appendChild(el("p", "licenses__notice", pick(data.notice)));
+    var pre = el("pre", "licenses__text");
+    pre.textContent = data.text || "";
+    box.appendChild(pre);
+    nodes.modalBody.replaceChildren(box);
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
+  }
+
+  function showMap() {
     var st = E.getState();
-    if (!st) return;
-    if (st.phase === "menu") {
-      hideChrome();
-      renderMenu();
-    } else if (st.phase === "end") {
-      hideChrome();
-      renderEnd();
-    } else {
-      renderStory();
-      renderMapPanel();
-      renderActionsPanel();
-      renderSheet();
-      renderJournal();
-    }
-    renderTools();
-    document.body.dataset.phase = st.phase;
+    if (!st || !st.hero) return;
+    modalReturnFocus = document.activeElement;
+    nodes.modal.classList.remove("modal--bestiary");
+    nodes.modal.classList.add("modal--map");
+    nodes.modalTitle.textContent = t("mapFullTitle");
+
+    var wrap = el("div", "map-full");
+    wrap.appendChild(el("p", "hint", t("mapFullLead")));
+    wrap.appendChild(el("p", "hint map-full__hint", t("mapScrollHint")));
+    var sheet = el("div", "map-full__sheet");
+    sheet.innerHTML = root.DUNGEON.render({ state: st, helpers: H, t: t, pick: pick, full: true });
+    wrap.appendChild(sheet);
+    wrap.appendChild(mapLegend());
+    nodes.modalBody.replaceChildren(wrap);
+
+    nodes.modal.hidden = false;
+    document.getElementById("modal-close").focus();
   }
 
-  function hideChrome() {
-    mapCol.hidden = true;
-    actionsCol.hidden = true;
-    sheetCol.hidden = true;
-    journalBar.hidden = true;
-    mapCol.replaceChildren();
-    actionsCol.replaceChildren();
-    sheetCol.replaceChildren();
-    journalBar.replaceChildren();
+  function hideHelp() {
+    nodes.modal.hidden = true;
+    nodes.modal.classList.remove("modal--map", "modal--bestiary");
+    if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+    modalReturnFocus = null;
   }
 
   /* --- Ввод ------------------------------------------------------------- */
@@ -971,19 +1499,30 @@
     h: ["move", "west"], ArrowLeft: ["move", "west"],
     l: ["move", "east"], ArrowRight: ["move", "east"],
     f: ["attack"], d: ["parry"], p: ["drink"], g: ["pickup"],
-    x: ["search"], r: ["rest"], u: ["turn"], b: ["hide"], y: ["lay"]
+    x: ["search"], r: ["rest"], u: ["turn"], b: ["hide"]
   };
 
   document.addEventListener("keydown", function (event) {
     var st = E.getState();
     if (!st) return;
-    if (event.key === "Escape" && !modal.hidden) { hideHelp(); return; }
+
+    if (event.key === "Escape") {
+      if (!nodes.modal.hidden) { hideHelp(); return; }
+      var open = document.querySelector(".menu-wrap.is-open");
+      if (open) { open.classList.remove("is-open"); return; }
+    }
+
     var tag = (event.target && event.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (!modal.hidden) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (!nodes.modal.hidden) return;
 
     if (event.key === "?") { showHelp(); return; }
     if (event.key === "t") { E.toggleLang(); return; }
+    if (event.key === "i") {
+      var dice = document.querySelector(".dicetray");
+      if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
+      return;
+    }
     if (event.key === "c" && st.phase === "play") {
       var left = H.spellSlotsLeft();
       var known = H.spellsKnown();
@@ -999,18 +1538,34 @@
     }
   });
 
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest || !event.target.closest(".menu-wrap")) {
+      document.querySelectorAll(".menu-wrap.is-open").forEach(function (m) { m.classList.remove("is-open"); });
+    }
+  });
+
+  document.addEventListener("toggle", function (event) {
+    var d = event.target;
+    if (d && d.tagName === "DETAILS" && d.dataset.keep) {
+      keepOpen[d.dataset.keep] = d.open;
+    }
+  }, true);
+
   document.getElementById("modal-close").addEventListener("click", hideHelp);
-  modal.addEventListener("click", function (event) { if (event.target === modal) hideHelp(); });
+  nodes.modal.addEventListener("click", function (event) {
+    if (event.target === nodes.modal) hideHelp();
+  });
 
   (function makeEmbers() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var wrap = el("div", "embers");
     wrap.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 12; i++) {
       var spark = el("span", "ember");
       spark.style.left = (Math.random() * 100).toFixed(2) + "%";
       spark.style.animationDelay = (-Math.random() * 18).toFixed(2) + "s";
-      spark.style.animationDuration = (12 + Math.random() * 14).toFixed(2) + "s";
-      spark.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+      spark.style.animationDuration = (13 + Math.random() * 14).toFixed(2) + "s";
+      spark.style.opacity = (0.2 + Math.random() * 0.45).toFixed(2);
       wrap.appendChild(spark);
     }
     document.body.appendChild(wrap);
@@ -1020,13 +1575,19 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      var width = window.innerWidth;
       var st = E.getState();
-      if (st && st.phase === "play") render();
-    }, 150);
+      if (st && st.phase === "play" && (width !== lastWidth || width < 940)) {
+        lastWidth = width;
+        renderNow();
+      } else {
+        lastWidth = width;
+      }
+    }, 160);
   });
 
   applyTheme();
+  E.start();
   E.onChange(render);
-  E.start("ru");
-  render();
+  renderNow();
 })(window);
