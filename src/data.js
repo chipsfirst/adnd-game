@@ -539,7 +539,22 @@
       dawnDeath: "Вы не успели. Дом ушёл с рассветом.",
       shopBtn: "Торговец",
       shopIntro: "У моста стоит человек с фонарём и ящиком. «Плачу вперёд», — говорит он.",
-      shopList: "Зелье — 10 золота. Факел — 5 золота.",
+      shopList: "Зелье — 10 золота. Факел — 5. Щит — 15. Слух — 6.",
+      shopHaveShield: "Щит у вас уже есть.",
+      invShield: "щит",
+      invRumor: "слух",
+      rumors: [
+        "«Мумия боится огня. Факел в лицо — и она отшатнётся».",
+
+        "«Призрака не взять простой сталью, но свет режет его, как нож».",
+
+        "«У Хозяина нет слабости. Есть только три печати и вы».",
+
+        "«Умертвие держится за жизнь, пока горит свет. Погаснет — станет смелее».",
+
+        "«Щит в оружейной ещё крепок. Даром — никому».",
+
+      ],
       shopBought: "Куплено: %s.",
       noGold: "Не хватает золота.",
       shopUnknown: "Он такого не продаёт.",
@@ -848,7 +863,22 @@
       dawnDeath: "You were too late. The House left with the dawn.",
       shopBtn: "Trader",
       shopIntro: "A man with a lantern and a crate stands by the bridge. 'Payment first,' he says.",
-      shopList: "Potion — 10 gold. Torch — 5 gold.",
+      shopList: "Potion — 10 gold. Torch — 5. Shield — 15. Rumour — 6.",
+      shopHaveShield: "You already carry a shield.",
+      invShield: "shield",
+      invRumor: "rumour",
+      rumors: [
+        "\"The mummy fears fire. A torch in its face and it recoils.\"",
+
+        "\"Steel alone will not hold a wraith, but light cuts it like a knife.\"",
+
+        "\"The Master has no weakness. Only three seals and you.\"",
+
+        "\"A wight clings to life while the light burns. Let it die and the wight grows bold.\"",
+
+        "\"The shield in the armoury is still sound. Nobody gets it for free.\"",
+
+      ],
       shopBought: "Bought: %s.",
       noGold: "Not enough gold.",
       shopUnknown: "He does not sell that.",
@@ -1119,6 +1149,8 @@
     enterLine: "Вы входите: %s.",
     airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
+    exitBlockedFoe: "%s не даёт пройти. Бейтесь или отступайте.",
+    windupTell: "%s замахивается — следующий удар будет тяжёлым.",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
     tooStrong: "Слишком сильное существо для этого заклинания.",
@@ -1191,6 +1223,8 @@
     enterLine: "You enter: %s.",
     airLine: "It smells",
     blocksLine: "%s blocks your way!",
+    exitBlockedFoe: "%s blocks the way. Fight or flee.",
+    windupTell: "%s winds up — the next blow will be heavy.",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
     tooStrong: "The creature is too powerful for this spell.",
@@ -1279,9 +1313,13 @@
     mapFullTitle: "Карта Дома",
     mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
+    legendTitle: "Обозначения",
+    noRoute: "Туда нет известного пути.",
+    mapFound: "План Дома найден: на карте теперь есть названия комнат.",
     expandMap: "Развернуть карту",
     mapFloorLabel: "Ярус",
     legendSecret: "тайный ход",
+    legendSeal: "печать",
     legendStairs: "лестница",
   });
 
@@ -1347,6 +1385,9 @@
     mapFullTitle: "The House Map",
     mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
+    legendTitle: "Legend",
+    noRoute: "There is no known path there.",
+    mapFound: "The House plan is found: room names now show on the map.",
     expandMap: "Open map",
     mapFloorLabel: "Level",
     legendSecret: "secret door",

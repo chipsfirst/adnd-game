@@ -10,7 +10,7 @@
 
   var nodes = {
     story: document.getElementById("storyBody"),
-    map: document.getElementById("map"),
+    map: document.getElementById("mapTop"),
     journal: document.getElementById("journal"),
     cmd: document.getElementById("cmdbar"),
     actions: document.getElementById("actions"),
@@ -118,17 +118,6 @@
   }
 
   function clear(node) { node.replaceChildren(); }
-
-  function plural(n, forms) {
-    var f = String(forms).split("|");
-    var a = Math.abs(n) % 100;
-    var b = a % 10;
-    if (a > 10 && a < 20) return f[2];
-    if (b > 1 && b < 5) return f[1];
-    if (b === 1) return f[0];
-    return f[2];
-  }
-
   function avatar(classId, size) {
     var span = el("span", "avatar avatar--" + (size || "md"));
     span.innerHTML = root.AVATARS.build(classId);
@@ -166,15 +155,6 @@
       return out;
     });
   }
-
-  function modsLine(mods) {
-    var parts = [];
-    R.ABILITY_ORDER.forEach(function (k) {
-      if (mods[k]) parts.push(pick(R.ABILITY_NAMES[k].short) + " " + (mods[k] > 0 ? "+" : "") + mods[k]);
-    });
-    return parts.length ? parts.join(" · ") : "—";
-  }
-
   /* --- Тема ------------------------------------------------------------- */
 
   function readTheme() {
@@ -244,11 +224,6 @@
   }
 
   /* --- Создание героя --------------------------------------------------- */
-
-  function allowedClasses(raceId) {
-    return R.CLASSES.filter(function (c) { return E.classAllowed(raceId, c.id); });
-  }
-
   /* Класс задаёт расу: дварф, эльф и полурослик — отдельные классы OSE. */
   function classRaceId(classId) {
     var c = H.klass(classId);
@@ -288,28 +263,6 @@
     }
     return "";
   }
-
-  function presetCard(preset) {
-    var active = draft.presetId === preset.id;
-    var b = el("button", "preset" + (active ? " preset--on" : ""));
-    b.type = "button";
-    b.setAttribute("aria-pressed", active ? "true" : "false");
-    b.appendChild(avatar(preset.classId, "sm"));
-
-    var body = el("span", "preset__body");
-    body.appendChild(el("span", "preset__name", pick(preset.name)));
-    body.appendChild(el("span", "preset__meta", pick(H.klass(preset.classId).name)));
-    b.appendChild(body);
-    b.title = pick(preset.tagline);
-    b.appendChild(el("span", "preset__check", "✓"));
-    b.addEventListener("click", function () {
-      draft.presetId = preset.id;
-      draft.custom = null;
-      render();
-    });
-    return b;
-  }
-
   function resumeCard() {
     if (typeof E.peekSave !== "function") return null;
     var info = E.peekSave();
@@ -407,49 +360,6 @@
 
     return wrap;
   }
-
-  function enterBar() {
-    var preset = selectedPreset();
-    var config = presetConfig(preset);
-    var custom = !preset && draft.abilities ? {
-      raceId: classRaceId(draft.classId),
-      classId: draft.classId,
-      abilities: draft.abilities,
-      name: draft.name.trim() || null
-    } : null;
-    var bar = el("div", "enterbar");
-
-    var who = el("div", "enterbar__who");
-    if (config) {
-      who.appendChild(avatar(config.classId, "sm"));
-      var info = el("div", "enterbar__info");
-      info.appendChild(el("strong", null, config.name));
-      info.appendChild(el("span", null, pick(H.klass(config.classId).name)));
-      who.appendChild(info);
-    } else if (custom) {
-      who.appendChild(avatar(custom.classId, "sm"));
-      var cinfo = el("div", "enterbar__info");
-      cinfo.appendChild(el("strong", null, custom.name || t("namePlaceholder")));
-      cinfo.appendChild(el("span", null, pick(H.klass(custom.classId).name)));
-      who.appendChild(cinfo);
-    } else {
-      who.appendChild(el("span", "enterbar__hint", t("needHero")));
-    }
-    bar.appendChild(who);
-
-    var enter = el("button", "btn btn--primary", (config || custom) ? t("begin") : t("makeHero"));
-    enter.type = "button";
-    enter.disabled = !config && !custom;
-    if (!config && !custom) enter.title = t("needHero");
-    enter.addEventListener("click", function () {
-      if (config) E.begin(config);
-      else if (custom) E.begin(custom);
-    });
-    bar.appendChild(enter);
-
-    return bar;
-  }
-
   /* --- Комната ---------------------------------------------------------- */
 
   function actLabel(r) {
@@ -498,11 +408,6 @@
 
     return sec;
   }
-
-  function renderRoom() {
-    return renderStory();
-  }
-
   function renderFoe(c) {
     var m = H.monsterHere();
     if (!m) return null;
@@ -894,92 +799,69 @@
 
   /* --- Карта ------------------------------------------------------------ */
 
-  function mapLegend() {
-    var ul = el("ul", "legend map-legend");
-    [
-      ["◉", t("legendYou"), "current"],
-      ["!", t("legendEnemy"), "foe"],
-      ["$", t("legendLoot"), "loot"],
-      ["✕", t("legendLocked"), "locked"],
-      ["→", t("legendExit"), "current"]
-    ].forEach(function (row) {
-      var li = el("li", "legend__item");
-      li.appendChild(el("span", "legend__mark legend__mark--" + row[2], row[0]));
-      li.appendChild(el("span", null, row[1]));
-      ul.appendChild(li);
-    });
-    return ul;
+
+  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */
+  function routeTo(from, to) {
+    var st = E.getState();
+    var seen = {};
+    var queue = [[from, []]];
+    seen[from] = true;
+    while (queue.length) {
+      var cur = queue.shift();
+      var here = cur[0], path = cur[1];
+      if (here === to) return path;
+      var exits = H.roomExits(here);
+      for (var i = 0; i < exits.length; i++) {
+        var next = exits[i].to;
+        if (seen[next] || !D.ROOMS[next]) continue;
+        if ((st.visited || []).indexOf(next) === -1 && H.knownIds().indexOf(next) === -1) continue;
+        if (D.ROOMS[next].sealsRequired && (st.hero.seals || 0) < D.ROOMS[next].sealsRequired) continue;
+        seen[next] = true;
+        queue.push([next, path.concat([exits[i].dir])]);
+      }
+    }
+    return null;
   }
 
-  function mapSeals(st) {
-    var seals = el("div", "seals");
-    seals.appendChild(el("span", "seals__label", t("sealsTitle")));
-    for (var s = 0; s < 3; s++) {
-      seals.appendChild(el("span", "seal" + (s < (st.hero.seals || 0) ? " seal--open" : ""), "✦"));
+  function travelTo(id) {
+    var st = E.getState();
+    if (!st || st.phase !== "play" || st.over) return;
+    if (!id || id === st.hero.location) return;
+    var path = routeTo(st.hero.location, id);
+    if (!path || !path.length) { showToast(t("noRoute")); return; }
+    for (var i = 0; i < path.length; i++) {
+      E.act("move", path[i]);
+      var now = E.getState();
+      if (!now || now.over || now.phase !== "play") return;
+      if (now.pendingVow) return;
+      if (H.monsterAlive() && H.monsterHp(now.hero.location) > 0) return;
+      if (now.hero.location === id) {
+        if (!nodes.modal.hidden && nodes.modal.classList.contains("modal--map")) showMap();
+        return;
+      }
     }
-    seals.appendChild(el("span", "seals__count", (st.hero.seals || 0) + " / 3"));
-    return seals;
+  }
+
+  function bindMap(scope) {
+    if (!scope) return;
+    scope.querySelectorAll(".amap__c[data-id]").forEach(function (node) {
+      function go() { travelTo(node.getAttribute("data-id")); }
+      node.addEventListener("click", go);
+      node.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); go(); }
+      });
+    });
   }
 
   function renderMap() {
     var st = E.getState();
-    var panel = el("section", "panel panel--map");
-
-    var head = el("div", "panel__head");
-    head.appendChild(el("h3", "panel__title", t("mapTitle")));
-
-    var danger = false;
-    var flags = el("div", "mapflags");
-    if (H.monsterAlive()) { flags.appendChild(el("span", "mapflag mapflag--foe", t("mapFoe"))); danger = true; }
-    if ((st.light || 0) <= 0) { flags.appendChild(el("span", "mapflag mapflag--dark", t("mapDark"))); danger = true; }
-    if (st.pendingVow) flags.appendChild(el("span", "mapflag mapflag--vow", t("mapVow")));
-    var here = H.currentRoom();
-    if (here.items && here.items.length && st.loot.indexOf(st.hero.location) === -1) {
-      flags.appendChild(el("span", "mapflag mapflag--loot", t("mapLoot")));
-    }
-    if (!flags.children.length) flags.appendChild(el("span", "mapflag mapflag--clear", t("mapClear")));
-    head.appendChild(flags);
-    if (danger) panel.classList.add("panel--map--alert");
-    panel.appendChild(head);
-
-    var body = el("div", "map-panel__body");
-
-    var entered = lastMapLoc !== null && lastMapLoc !== st.hero.location;
-    var stepX = 0, stepY = 0;
-    if (entered) {
-      var from = D.ROOMS[lastMapLoc], to = D.ROOMS[st.hero.location];
-      if (from && to) {
-        stepX = (to.x < from.x ? 1 : to.x > from.x ? -1 : 0) * 10;
-        stepY = (to.y < from.y ? 1 : to.y > from.y ? -1 : 0) * 10;
-      }
-    }
-    lastMapLoc = st.hero.location;
-
-    var sheet = el("div", "map-sheet" + (entered ? " map-sheet--enter" : ""));
-    if (entered) {
-      sheet.style.setProperty("--step-x", stepX + "px");
-      sheet.style.setProperty("--step-y", stepY + "px");
-    }
-    sheet.innerHTML = root.DUNGEON.render({
-      state: st, helpers: H, t: t, pick: pick, focus: true, entered: entered
+    if (!nodes.map || !st || !st.hero) return;
+    var bar = el("div", "mapbar");
+    bar.innerHTML = root.DUNGEON.render({
+      state: st, helpers: H, t: t, pick: pick, local: true
     });
-    body.appendChild(sheet);
-
-    var arrows = { north: "\u2191", south: "\u2193", west: "\u2190", east: "\u2192" };
-    var exitsLine = el("div", "exitline");
-    H.roomExits(st.hero.location).forEach(function (e) {
-      var visited = st.visited.indexOf(e.to) !== -1;
-      var nm = visited ? pick(D.ROOMS[e.to].name) : "?";
-      var blocked = e.to && (D.ROOMS[e.to].sealsRequired || 0) > (st.hero.seals || 0);
-      exitsLine.appendChild(el("span", "exitline__item" + (visited ? "" : " exitline__item--unknown"),
-        arrows[e.dir] + " " + nm + (blocked ? " \u2715" : "")));
-    });
-    if (exitsLine.children.length) body.appendChild(exitsLine);
-
-    body.appendChild(mapLegend());
-
-    panel.appendChild(body);
-    nodes.map.replaceChildren(panel);
+    nodes.map.replaceChildren(bar);
+    bindMap(nodes.map);
     nodes.map.hidden = false;
   }
 
@@ -1025,7 +907,8 @@
       b.appendChild(el("span", "compass__arrow", { north: "↑", east: "→", south: "↓", west: "←" }[dir.id]));
       var label = pick(dir);
       if (exit && exit.secret) label += " ✦";
-      b.appendChild(el("span", "compass__label", label));
+      /* На кнопке — только стрелка, название выхода остаётся в подсказке. */
+      b.setAttribute("aria-label", label);
 
       if (!exit) {
         b.disabled = true;
@@ -1814,8 +1697,6 @@
       renderFinal();
     } else {
       renderGame();
-      /* Живая карта справа: на узких экранах её прячет CSS, на широких она
-         всегда развёрнута и обновляется вместе с комнатой. */
       renderMap();
       if (nodes.map) nodes.map.hidden = false;
     }
@@ -1924,12 +1805,11 @@
 
     var wrap = el("div", "map-full");
     wrap.appendChild(el("p", "hint", t("mapFullLead")));
-    wrap.appendChild(el("p", "hint map-full__hint", t("mapScrollHint")));
     var sheet = el("div", "map-full__sheet");
     sheet.innerHTML = root.DUNGEON.render({ state: st, helpers: H, t: t, pick: pick, full: true });
     wrap.appendChild(sheet);
-    wrap.appendChild(mapLegend());
     nodes.modalBody.replaceChildren(wrap);
+    bindMap(wrap);
 
     nodes.modal.hidden = false;
     document.getElementById("modal-close").focus();

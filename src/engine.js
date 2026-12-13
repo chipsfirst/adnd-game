@@ -60,9 +60,7 @@
     return (x >>> 0) / 4294967296;
   }
 
-  function d(n) { return Math.floor(nextRandom() * n) + 1; }
-  function rnd(n) { return Math.floor(nextRandom() * n); }
-  function pick(pair) { if (!pair) return ""; return pair[state.lang] || pair.ru || ""; }
+  function d(n) { return Math.floor(nextRandom() * n) + 1; }  function pick(pair) { if (!pair) return ""; return pair[state.lang] || pair.ru || ""; }
   function t(key) { return D.UI[state.lang][key]; }
   function fmt() {
     var args = Array.prototype.slice.call(arguments, 1), i = 0;
@@ -294,6 +292,7 @@
     state.over = null;
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
+    state.mapKnown = false;
     state.light = 16;
     state.ash = 0;
     state.peril = 0;
@@ -338,6 +337,7 @@
       monsterStatus: {},
       loot: [],
       found: [],
+      mapKnown: false,
       log: [],
       logKinds: [],
       logVersion: 0,
@@ -455,12 +455,6 @@
     say(fmt(ok ? t("saveMade") : t("saveFailed"), roll));
     return ok;
   }
-
-  function monsterLabel() {
-    var m = monsterHere();
-    return m ? pick(m.name) : "";
-  }
-
   function levelDrain() {
     var h = hero();
     var st = monsterStatus();
@@ -512,6 +506,19 @@
       state.monsterHp[h.location] += regen;
       say(fmt(t("regenerated"), pick(m.name), regen));
     }
+    /* Телеграф: сильный враг тратит ход на замах, следующий удар — тяжелее.
+       У игрока появляется окно на защиту, факел или отступление. */
+    var hd = parseFloat(String(m.hd)) || 1;
+    if (m.boss || hd >= 4) {
+      if (st.windup) {
+        st.windup = 0;
+      } else if (d(6) <= 2) {
+        st.windup = 1;
+        say(fmt(t("windupTell"), pick(m.name)), "fight");
+        return;
+      }
+    }
+
     if (m.spells && h.turn % 3 === 2) {
       var blast = rollDice("1d6+1");
       var half = saveThrow("sp");
@@ -533,6 +540,7 @@
       if (!hit) { say(fmt(t("enemyMiss"), pick(m.name)), "fight"); return; }
 
       var dmg = rollDice(dice);
+      if (st.windup) { dmg = Math.ceil(dmg * 1.5); }
       h.hp -= dmg;
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
@@ -817,13 +825,19 @@
     buy: function (kind) {
       if (!playing()) return;
       var h = hero();
-      var price = kind === "potion" ? 10 : kind === "torch" ? 5 : 0;
+      var prices = { potion: 10, torch: 5, shield: 15, rumor: 6 };
+      var price = prices[kind];
       if (!price) { say(t("shopUnknown")); return; }
+      if (kind === "shield" && h.items.shield) { say(t("shopHaveShield")); return; }
       if ((h.gold || 0) < price) { say(t("noGold")); return; }
       h.gold -= price;
+      var name = kind === "potion" ? t("invPotion2") : kind === "torch" ? t("invTorch2")
+        : kind === "shield" ? t("invShield") : t("invRumor");
       if (kind === "potion") h.potions += 1;
       if (kind === "torch") state.light = Math.min(30, (state.light || 0) + 6);
-      say(fmt(t("shopBought"), kind === "potion" ? t("invPotion2") : t("invTorch2")));
+      if (kind === "shield") h.items.shield = true;
+      if (kind === "rumor") say(pick(t("rumors")), "event");
+      say(fmt(t("shopBought"), name));
       notify();
       save(true);
     },
@@ -1144,6 +1158,12 @@
       var dest = null;
       exits.forEach(function (e) { if (e.dir === dir) dest = e.to; });
       if (!dest) { say(t("noWay")); return; }
+      /* Боевой режим: из комнаты с живым врагом выйти нельзя — только бой
+         или отступление отдельным действием. */
+      if (monsterAlive() && monsterHp(h.location) > 0) {
+        say(fmt(t("exitBlockedFoe"), pick(monsterHere().name)), "foe");
+        return;
+      }
       var req = room(dest).sealsRequired;
       if (req && (h.seals || 0) < req) { say(fmt(t("sealed"), h.seals || 0)); return; }
       enter(dest);
@@ -1267,6 +1287,16 @@
     return out;
   }
 
+  function exitsLine(here) {
+    var names = [];
+    roomExits(here.id).forEach(function (e) {
+      var d = R.DIRS ? R.DIRS.filter(function (x) { return x.id === e.dir; })[0] : null;
+      var seen = state.visited.indexOf(e.to) !== -1;
+      names.push((d ? pick(d) : e.dir) + " " + pick(room(e.to).name) + (seen ? "" : " ?"));
+    });
+    return fmt(t("cmdExits"), names.join(", "));
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -1281,6 +1311,10 @@
       gainXp(25);
     }
     var here = room(id);
+    if (id === "library" && !state.mapKnown) {
+      state.mapKnown = true;
+      say(t("mapFound"), "event");
+    }
     /* Заголовок места — первым: лог разворачивается хронологически, и эта
        строка становится верхней в блоке «куда я пришёл». */
     say(fmt(t("enterLine"), pick(here.name)), "place");
@@ -1291,6 +1325,7 @@
       say(briefLine(here), "room");
     }
     if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
+    if (full) say(exitsLine(here), "system");
     if (firstVisit) {
       var objs = roomObjects(here);
       if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
@@ -1305,7 +1340,7 @@
     if (firstVisit && here.omen) say(pick(here.omen), "event");
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
-      say(fmt(t("blocksLine"), pick(m.name)));
+      say(fmt(t("blocksLine"), pick(m.name)), "foe");
       /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }

@@ -395,27 +395,6 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
   min-height: 0;
 }
 
-.col--center,
-.col--sheet {
-  overflow-y: auto;
-  padding-right: 3px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
-.col--center::-webkit-scrollbar,
-.col--sheet::-webkit-scrollbar,
-.journal__list::-webkit-scrollbar,
-.panel--story::-webkit-scrollbar { width: 8px; }
-
-.col--center::-webkit-scrollbar-thumb,
-.col--sheet::-webkit-scrollbar-thumb,
-.journal__list::-webkit-scrollbar-thumb,
-.panel--story::-webkit-scrollbar-thumb {
-  border-radius: 99px;
-  background: var(--line);
-}
-
 #story { overflow: hidden; }
 
 #map:empty, #actions:empty, #sheet:empty, #story:empty { display: none; }
@@ -724,94 +703,11 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
   font-style: italic;
 }
 
-/* --- Карта ------------------------------------------------------------ */
-
-.panel--map { padding: 11px 12px 9px; }
-
 .map {
   display: grid;
   justify-content: center;
   margin: 2px auto 0;
 }
-
-.map__cell { display: grid; place-items: center; min-width: 0; min-height: 0; }
-
-.map__room {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border: 1px solid var(--line-soft);
-  border-radius: 9px;
-  background: rgba(19, 27, 38, 0.55);
-  color: var(--muted);
-  font-family: var(--serif);
-  font-size: 1rem;
-  line-height: 1;
-  transition: background .2s, border-color .2s, color .2s;
-}
-
-.map__room--current {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 72%), var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 0 0 3px var(--accent-ring), 0 0 20px var(--accent-glow);
-  animation: lamp 3.4s ease-in-out infinite;
-}
-
-.map__room--current::after {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent-ink);
-}
-
-.map__room--foe {
-  color: #f0b3a4;
-  border-color: rgba(224, 126, 107, 0.5);
-  background: rgba(224, 126, 107, 0.12);
-  font-family: var(--sans);
-  font-weight: 700;
-}
-
-.map__room--loot {
-  color: var(--accent);
-  border-color: var(--accent-line);
-  background: var(--accent-wash);
-}
-
-.map__room--unknown {
-  color: var(--faint);
-  border-style: dashed;
-  background: transparent;
-}
-
-.map__room--locked {
-  color: #d9988c;
-  border-style: dashed;
-  border-color: rgba(224, 126, 107, 0.35);
-  background: rgba(224, 126, 107, 0.05);
-}
-
-.map__room--clear {
-  color: rgba(156, 199, 174, 0.72);
-  border-color: rgba(156, 199, 174, 0.18);
-  background: rgba(156, 199, 174, 0.05);
-}
-
-.map__room--empty { border-color: transparent; background: transparent; }
-
-.map__link--h::before,
-.map__link--v::before {
-  content: "";
-  display: block;
-  border-radius: 999px;
-  background: rgba(156, 199, 174, 0.26);
-}
-
-.map__link--h::before { width: 100%; height: 2px; }
-.map__link--v::before { width: 2px; height: 100%; }
 
 .legend {
   display: flex;
@@ -1571,11 +1467,6 @@ body[data-phase="end"] .board {
 }
 
 body[data-phase="end"] .final { width: 100%; }
-
-body[data-phase="menu"] .col--center,
-body[data-phase="menu"] .col--sheet,
-body[data-phase="end"] .col--center,
-body[data-phase="end"] .col--sheet { display: none; }
 
 body[data-phase="menu"] #story,
 body[data-phase="end"] #story { display: block; overflow: visible; }
@@ -2389,18 +2280,6 @@ html[data-theme="parchment"] .classcard--on {
   box-shadow: 0 0 0 2px rgba(154, 106, 31, 0.16);
 }
 
-html[data-theme="parchment"] .map__room { background: #f3ebd9; border-color: #e2d5be; }
-html[data-theme="parchment"] .map__room--current {
-  background: linear-gradient(180deg, #b17c2b, var(--accent));
-  color: #fff8e6;
-  border-color: #7d5313;
-  box-shadow: 0 0 0 3px rgba(154, 106, 31, 0.18);
-}
-html[data-theme="parchment"] .map__room--current::after { background: #fff8e6; }
-html[data-theme="parchment"] .map__room--empty { background: transparent; border-color: transparent; }
-html[data-theme="parchment"] .map__link--h::before,
-html[data-theme="parchment"] .map__link--v::before { background: #cbb99b; }
-
 html[data-theme="parchment"] .journal__list { border-left-color: #ddcfb6; }
 html[data-theme="parchment"] .journal__item { color: #6d6250; }
 html[data-theme="parchment"] .journal__item--latest { color: #2b241a; }
@@ -2523,11 +2402,6 @@ html[data-theme="parchment"] .foe__name { color: #7f3323; }
 html[data-theme="parchment"] .foe__hp { color: #9b4a37; }
 html[data-theme="parchment"] .foe__special { color: #8a4a3a; }
 html[data-theme="parchment"] .foe__meta span { background: #f1e6d2; color: #6f6350; border-color: #ddcfb6; }
-
-html[data-theme="parchment"] .map__room--foe { color: #9b4a37; border-color: rgba(155, 74, 55, 0.45); background: #f8e9e2; }
-html[data-theme="parchment"] .map__room--clear { color: #4f7350; border-color: #d9e2d2; background: #f1f5ec; }
-html[data-theme="parchment"] .map__room--locked { color: #9b4a37; border-color: rgba(155, 74, 55, 0.4); }
-html[data-theme="parchment"] .map__room--loot { color: #7d5313; border-color: #cdb28a; background: #f6ecd8; }
 html[data-theme="parchment"] .legend__mark--foe { color: #9b4a37; }
 html[data-theme="parchment"] .legend__mark--clear { color: #4f7350; }
 
@@ -2584,7 +2458,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
     align-content: start;
     overflow-y: auto;
   }
-  .col--center { grid-area: center; overflow: visible; }
   #story { grid-area: story; overflow: hidden; }
   .col--sheet { grid-area: sheet; overflow: visible; }
   body[data-phase="play"] .app { height: auto; min-height: 100dvh; }
@@ -2618,7 +2491,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   #story { display: contents; }
 
   .panel--story { order: 1; max-height: none; }
-  .col--center { order: 2; overflow: visible; }
   .story__journal { max-height: 320px; }
   .col--sheet { order: 4; overflow: visible; }
 
@@ -2726,13 +2598,10 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .embers { display: none; }
-  /* Без анимации вход в комнату всё равно виден: новая комната ярче. */
-  .dmap--entered .dmap__room--current { fill-opacity: 0.46; stroke-width: 3.4; }
 }
 
 @media print {
   body { background: #fff; color: #000; }
-  .topbar, .col--center, .col--sheet, .footer, .mobilebar { display: none; }
 }
 
 /* Короткие экраны: стартовый экран должен помещаться без наложения полосы входа. */
@@ -2849,39 +2718,10 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
 
 .iconbtn:hover { color: var(--accent); border-color: var(--accent-line); background: var(--surface-3); }
 
-.panel--map .panel__head { align-items: center; }
-
 .map-panel__body {
   display: grid;
   gap: 10px;
   min-width: 0;
-}
-
-.map-sheet {
-  min-width: 0;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 780px;
-}
-
-/* Увеличенный вид текущей комнаты — крупный квадрат по центру панели. */
-.dmap--focus {
-  width: 100%;
-  max-width: 420px;
-  height: 100%;
-  max-height: 70vh;
-  margin: 0 auto;
-  box-shadow: 0 16px 30px -20px #000, 0 0 0 1px rgba(0, 0, 0, 0.18);
-  border-radius: 6px;
-}
-
-.map-sheet .dmap,
-.map-full__sheet .dmap {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  box-shadow: 0 16px 30px -20px #000, 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
 .map-side {
@@ -2932,253 +2772,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
 .legend__mark--stairs { color: var(--muted); }
 .legend__mark--secret { color: var(--lilac); }
 
-/* Пергаментный лист: светлый в любой теме, как карта на столе. */
-.dmap {
-  --paper: #efe4cd;
-  --paper-2: #e7d8b8;
-  --ink: #3a3020;
-  --ink-soft: #7c6c52;
-  --ink-faint: #b6a68a;
-  --accent: #9a6a1f;
-  --accent-2: #c9a45c;
-  --foe: #9b4a37;
-  --loot: #9a6a1f;
-  --secret: #66548c;
-  --grass: #7f9068;
-}
-
-html[data-theme="candle"] .dmap {
-  --paper: #f0e3c9;
-  --paper-2: #e7d5b0;
-  --ink: #3a2a17;
-  --ink-soft: #7d6648;
-  --ink-faint: #b8a27d;
-  --accent: #9a6a1f;
-  --accent-2: #c9a45c;
-}
-
-html[data-theme="frost"] .dmap {
-  --paper: #e7edf3;
-  --paper-2: #d9e3ec;
-  --ink: #2d3c4d;
-  --ink-soft: #68798c;
-  --ink-faint: #a9b8c7;
-  --accent: #3f6787;
-  --accent-2: #7fa3c4;
-  --foe: #9b4a5c;
-  --loot: #3f6787;
-  --secret: #66548c;
-  --grass: #6f8f7f;
-}
-
-.dmap__paper { fill: var(--paper); }
-.dmap__grain { opacity: 0.55; }
-.dmap__border { fill: none; stroke: var(--ink-soft); stroke-opacity: 0.32; stroke-width: 1; }
-.dmap__fold { fill: none; stroke: var(--ink-faint); stroke-width: 0.6; opacity: 0.45; }
-
-.dmap__title {
-  fill: var(--ink);
-  font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: 1.35px;
-}
-
-.dmap__micro {
-  fill: var(--ink-soft);
-  font-family: var(--sans);
-  letter-spacing: 0.5px;
-}
-
-.dmap__section {
-  fill: var(--ink-soft);
-  font-family: var(--sans);
-  letter-spacing: 0.8px;
-}
-
-.dmap__compass-ring { fill: none; stroke: var(--ink-soft); stroke-width: 0.8; opacity: 0.6; }
-.dmap__compass-n { fill: var(--ink); }
-.dmap__compass-s { fill: var(--ink-faint); }
-.dmap__scale-line { fill: none; stroke: var(--ink-soft); stroke-width: 0.8; }
-
-.dmap__cartouche-text,
-.dmap__you-label { fill: var(--ink); font-family: var(--serif); }
-
-.dmap__you-dot { fill: var(--accent); }
-
-/* Токен персонажа в увеличенном виде комнаты. */
-.dmap--focus .dmap__token-ring {
-  fill: var(--accent);
-  fill-opacity: 0.18;
-  stroke: var(--accent);
-  stroke-width: 1.4;
-}
-.dmap--focus .dmap__token-body {
-  fill: var(--accent);
-  stroke: #0d1220;
-  stroke-width: 1.4;
-}
-.dmap--focus .dmap__token-core { fill: var(--paper); }
-.dmap--focus .dmap__token-nub { fill: var(--accent); }
-
-/* Схема комнаты: контур, выходы, метки. */
-.dmap--focus .dmap__room {
-  fill: #18221b;
-  stroke: #e2a93e;
-  stroke-width: 3;
-}
-.dmap--focus .dmap__room--foe {
-  fill: #251615;
-  stroke: #d9694f;
-}
-.dmap__exit {
-  fill: #c9b07a;
-  font-family: var(--mono);
-  font-weight: 600;
-}
-.dmap__exit--locked { fill: #d9694f; }
-.dmap__exit--secret { fill: #c3a6d8; }
-.dmap__badge-bg {
-  fill: #d9694f;
-  stroke: #060a07;
-  stroke-width: 1.2;
-}
-.dmap__badge-bg--loot { fill: #e2a93e; }
-.dmap__badge-txt {
-  fill: #060a07;
-  font-family: var(--mono);
-  font-weight: 700;
-}
-.dmap__badge-txt--secret { fill: #c3a6d8; }
-
-/* Статус-флаги над картой. */
-.mapflags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-left: auto;
-  justify-content: flex-end;
-}
-.mapflag {
-  padding: 2px 7px;
-  border: 1px solid var(--line-strong);
-  color: var(--muted);
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.mapflag--foe { color: #e7a292; border-color: #8f3f32; background: rgba(217, 105, 79, 0.14); }
-.mapflag--dark { color: #bdb49a; border-color: var(--line-strong); background: rgba(0, 0, 0, 0.25); }
-.mapflag--loot { color: var(--accent); border-color: var(--accent-line); }
-.mapflag--vow { color: #c3a6d8; border-color: rgba(195, 166, 216, 0.4); }
-.mapflag--clear { color: var(--sage); border-color: rgba(159, 191, 122, 0.4); }
-.panel--map--alert { border-color: #8f3f32; }
-.panel--map--alert::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(217, 105, 79, 0.35);
-  pointer-events: none;
-}
-
-.dmap__wall-line { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
-.dmap__crenel { stroke: var(--ink); stroke-width: 1.1; }
-.dmap__tower { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.1; }
-
-.dmap__room {
-  fill: var(--paper-2);
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.dmap__room--outdoor {
-  fill: var(--paper);
-  stroke-dasharray: 2 3;
-  stroke-width: 1.2;
-}
-
-.dmap__room--unknown {
-  fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-}
-
-.dmap__room--current {
-  fill: var(--accent-2);
-  fill-opacity: 0.26;
-  stroke: var(--accent);
-  stroke-width: 2.3;
-}
-
-.dmap__room--locked { stroke: var(--foe); stroke-dasharray: 4 2; }
-.dmap__room--secret { stroke: var(--secret); stroke-dasharray: 3 3; }
-
-.dmap__glow { pointer-events: none; }
-
-.dmap__corr {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 1.2;
-}
-
-.dmap__corr--unknown {
-  fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: 0.9;
-  stroke-dasharray: 3 3;
-}
-
-.dmap__corr--secret { stroke: var(--secret); stroke-dasharray: 3 2; }
-.dmap__corr--locked { stroke: var(--foe); stroke-dasharray: 3 2; }
-
-.dmap__path {
-  fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: 1.2;
-  stroke-dasharray: 2 3;
-  stroke-linecap: round;
-  opacity: 0.75;
-}
-
-.dmap__path--unknown { opacity: 0.4; }
-
-.dmap__door-gap { stroke: var(--paper); stroke-width: 4; }
-.dmap__door { stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
-.dmap__door--secret { stroke: var(--secret); stroke-dasharray: 2 1; }
-.dmap__door--locked { stroke: var(--foe); }
-
-.dmap__furn {
-  fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: 0.9;
-  opacity: 0.62;
-}
-
-.dmap__waypoint { fill: none; stroke: var(--ink); stroke-width: 1.2; }
-.dmap__waypoint-dot { fill: var(--ink); }
-
-.dmap__unknown-mark { fill: var(--ink-soft); font-family: var(--serif); }
-
-.dmap__label-bg { fill: var(--paper); fill-opacity: 0.84; }
-.dmap__label { fill: var(--ink); font-family: var(--serif); }
-
-.dmap__mark-bg { stroke: none; }
-.dmap__mark-bg--foe { fill: var(--foe); }
-.dmap__mark-bg--loot { fill: var(--loot); }
-.dmap__mark { font-family: var(--sans); font-weight: 700; }
-.dmap__mark--foe { fill: var(--paper); }
-.dmap__mark--loot { fill: var(--paper); }
-.dmap__mark--secret { fill: var(--secret); }
-
-.dmap__lock-bg { fill: var(--foe); }
-.dmap__lock { fill: var(--paper); font-family: var(--sans); }
-
-.dmap__stair { fill: var(--paper); stroke: var(--ink); stroke-width: 0.9; }
-.dmap__stair-line { stroke: var(--ink-soft); stroke-width: 0.7; }
-.dmap__stair-mark { fill: var(--ink); font-family: var(--sans); }
-
 /* Полноэкранная карта */
 .modal--map .modal__card { max-width: 1180px; }
 
@@ -3190,8 +2783,6 @@ html[data-theme="frost"] .dmap {
 
 .map-full__sheet { overflow: auto; }
 
-.map-full__sheet .dmap { min-width: 0; }
-
 .map-full .legend {
   margin: 0;
   padding: 0;
@@ -3200,7 +2791,6 @@ html[data-theme="frost"] .dmap {
 
 @media (max-width: 1120px) {
   .map-panel__body { flex-direction: column; }
-  .map-sheet { max-width: 360px; margin: 0 auto; width: 100%; }
   .map-side {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3218,14 +2808,6 @@ html[data-theme="frost"] .dmap {
   .map-side { grid-template-columns: 1fr; }
   .map-side .map-legend { grid-template-columns: 1fr; }
   .map-expand { width: 100%; }
-  .map-full__sheet .dmap { min-width: 760px; }
-}
-
-.dmap__empty {
-  fill: var(--ink-faint);
-  font-family: var(--sans);
-  letter-spacing: 2.4px;
-  opacity: 0.65;
 }
 
 /* Мобильная карта: печати и «Развернуть» не конкурируют за колонки. */
@@ -3237,7 +2819,6 @@ html[data-theme="frost"] .dmap {
   .map-side .map-legend,
   .map-side .seals,
   .map-expand { grid-column: 1 / -1; }
-  .map-full__sheet .dmap { min-width: 1000px; }
 }
 
 .map-full__hint { display: none; }
@@ -3272,20 +2853,10 @@ html[data-theme="frost"] .dmap {
   overflow-wrap: anywhere;
 }
 
-
-/* Вход в комнату: короткий шаг карты и вспышка текущей комнаты. */
-.map-sheet--enter {
-  --step-x: 0px;
-  --step-y: 0px;
-  animation: map-step .55s cubic-bezier(.2, .7, .3, 1);
-}
-
 @keyframes map-step {
   0% { opacity: .2; transform: translate(var(--step-x), var(--step-y)) scale(1.03); }
   100% { opacity: 1; transform: none; }
 }
-
-.dmap--entered .dmap__room--current { animation: room-arrive .8s ease-out; }
 
 @keyframes room-arrive {
   0% { opacity: .25; }
@@ -3293,21 +2864,9 @@ html[data-theme="frost"] .dmap {
   100% { opacity: 1; }
 }
 
-.dmap--entered .dmap__glow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: glow-arrive .9s ease-out;
-}
-
 @keyframes glow-arrive {
   0% { opacity: .15; transform: scale(.55); }
   100% { opacity: 1; transform: scale(1); }
-}
-
-.dmap--entered .dmap__you-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dot-arrive .7s ease-out;
 }
 
 @keyframes dot-arrive {
@@ -3323,8 +2882,6 @@ body[data-phase="play"] { overflow: hidden; }
   color: var(--accent);
   background: var(--accent-wash);
 }
-
-.map-sheet { margin: 0 auto; }
 
 @media (max-width: 1320px) {
   body[data-phase="play"] { padding-bottom: 0; }
@@ -3343,18 +2900,9 @@ body[data-phase="play"] { overflow: hidden; }
   body[data-view="room"] .col--story,
   body[data-view="room"] #story { display: flex; overflow-y: auto; }
   body[data-view="sheet"] .col--sheet { display: flex; overflow-y: auto; }
-  body[data-view="map"] .col--center,
-  body[data-view="actions"] .col--center {
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
   body[data-view="map"] #actions { display: none; }
   body[data-view="actions"] #map { display: none; }
-  #story, .col--center, .col--sheet { overflow-x: hidden; }
   .story__journal { max-height: none; }
-  .map-sheet { width: 100%; }
 }
 
 /* Компактные заклинания: одна строка вместо карточки. */
@@ -3666,7 +3214,6 @@ h1, h2, h3, h4 {
   background: var(--bg-2);
   box-shadow: none;
 }
-.panel--map, .panel--actions { border-color: var(--line); }
 
 /* Кнопки: [клавиша] текст, инверсия при наведении. */
 .act {
@@ -3727,35 +3274,6 @@ h1, h2, h3, h4 {
 .room__name { text-transform: uppercase; letter-spacing: 0.06em; }
 .room__desc { font-family: var(--mono); font-size: 1.02rem; line-height: 1.72; text-align: left; }
 .room__glyph { border-radius: 0; border-color: var(--line); }
-
-/* Карта: вместо пергамента — схема на чёрном. */
-.dmap {
-  --paper: #0a0f0b;
-  --paper-2: #0d130e;
-  --ink: #a98f52;
-  --ink-soft: #6d6444;
-  --accent: #e2a93e;
-  --accent-2: #b8862c;
-}
-.map-sheet .dmap, .map-full__sheet .dmap, .dmap--focus {
-  border-radius: 0;
-  box-shadow: 0 0 0 1px var(--line);
-}
-.dmap__paper { fill: #060a07; }
-.dmap__grain { opacity: 0.9; }
-.dmap__label-bg { fill: #0c130d; fill-opacity: 0.92; }
-.dmap__label { fill: #e2a93e; font-weight: 500; letter-spacing: 0.04em; }
-.dmap__border { stroke: var(--line); }
-.dmap__fold { stroke: rgba(226, 169, 62, 0.12); }
-.dmap__title, .dmap__section, .dmap__micro, .dmap__cartouche-text,
-.dmap__label, .dmap__empty { fill: #a98f52; }
-.dmap__room { stroke: #a98f52; fill: #0d130e; }
-.dmap__room--current { stroke: #e2a93e; fill: #e2a93e; fill-opacity: 0.16; }
-.dmap--focus .dmap__room { fill: #18221b; stroke-width: 3; }
-.dmap__furn { stroke: #6d6444; }
-.dmap__corr { stroke: #7d7048; fill: #080c09; }
-.dmap__door { stroke: #a98f52; }
-.dmap__mark, .dmap__mark-bg { display: none; }
 
 /* Аватарки — монохром, прямые рамки. */
 .avatar { border-radius: 0; }
@@ -3839,100 +3357,10 @@ html[data-theme="parchment"] {
 .act--loot,
 .act--altar { color: var(--ink); }
 
-/* Карта — белая схема на чёрном. */
-.dmap--focus .dmap__room { fill: #141414; stroke: #e8e8e8; stroke-width: 3; }
-.dmap--focus .dmap__room--foe { fill: #1f1f1f; stroke: #ffffff; stroke-width: 4; }
-.dmap__exit { fill: #e8e8e8; }
-.dmap__exit--locked { fill: #ffffff; }
-.dmap__exit--secret { fill: #bdbdbd; }
-.dmap__badge-bg { fill: #ffffff; stroke: #050505; }
-.dmap__badge-bg--loot { fill: #9a9a9a; stroke: #050505; }
-.dmap__badge-txt { fill: #050505; }
-.dmap__badge-txt--secret { fill: #e8e8e8; }
-.dmap--focus .dmap__token-ring { fill: #ffffff; fill-opacity: 0.16; stroke: #ffffff; }
-.dmap--focus .dmap__token-body { fill: #ffffff; stroke: #050505; }
-.dmap--focus .dmap__token-core { fill: #050505; }
-.dmap--focus .dmap__token-nub { fill: #ffffff; }
-
-/* Флаги: тревога — инверсия, спокойствие — приглушённый контур. */
-.mapflag--foe { color: #050505; background: #ffffff; border-color: #ffffff; }
-.mapflag--dark { color: #d0d0d0; border-color: #9a9a9a; background: rgba(255, 255, 255, 0.06); }
-.mapflag--loot { color: #ededed; border-color: #8f8f8f; }
-.mapflag--vow { color: #dcdcdc; border-color: #9a9a9a; }
-.mapflag--clear { color: #bdbdbd; border-color: #5f5f5f; }
-
-/* Тревожная панель — яркая белая рамка. */
-.panel--map--alert { border-color: #ffffff; }
-.panel--map--alert::after { border-color: rgba(255, 255, 255, 0.6); }
-
 /* Эмблемы/печати и статусы — только яркость. */
 .seal-dot--on, .seal--open { background: #ffffff; border-color: #ffffff; box-shadow: none; color: #050505; }
 .statusbar__light { color: #dcdcdc; }
 .statusbar__ash { color: #ffffff; }
-
-/* --- Светлая карта: белая подложка, чёрные линии, коридоры ------------ */
-.dmap--focus .dmap__sheetlight { fill: #ffffff; }
-.dmap--focus .dmap__room { fill: #f4f4f4; stroke: #101010; stroke-width: 2.6; }
-.dmap--focus .dmap__room--foe { fill: #e9e9e9; stroke: #000000; stroke-width: 3.6; }
-.dmap__corridor { fill: none; stroke: #101010; stroke-width: 1.6; }
-.dmap__corridor--blocked { stroke: #000000; stroke-width: 2.6; }
-.dmap__bar { fill: #000000; }
-.dmap__exit { fill: #101010; }
-.dmap__exit--locked { fill: #000000; }
-.dmap__badge-bg { fill: #101010; stroke: #ffffff; stroke-width: 1.4; }
-.dmap__badge-bg--loot { fill: #ffffff; stroke: #101010; }
-.dmap__badge-txt { fill: #ffffff; }
-.dmap__badge-txt--loot { fill: #000000; }
-.dmap__badge-txt--secret { fill: #000000; }
-.dmap--focus .dmap__token-ring { fill: none; stroke: #101010; stroke-width: 2; fill-opacity: 1; }
-.dmap--focus .dmap__token-body { fill: #101010; stroke: #ffffff; stroke-width: 1.6; }
-.dmap--focus .dmap__token-core { fill: #ffffff; }
-.dmap--focus .dmap__token-nub { fill: #101010; }
-
-/* --- Панель карты целиком белая --------------------------------------- */
-.panel--map {
-  background: #ffffff;
-  border: 1px solid #111111;
-  color: #111111;
-}
-.panel--map .panel__title { color: #111111; text-shadow: none; }
-.panel--map .panel__title::before { color: #111111; }
-.panel--map .panel__head {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
-  padding-bottom: 8px;
-}
-.panel--map .mapflag {
-  border-color: rgba(0, 0, 0, 0.45);
-  color: #111111;
-  background: transparent;
-}
-.panel--map .mapflag--foe { background: #111111; color: #ffffff; border-color: #111111; }
-.panel--map .mapflag--dark { color: #111111; background: rgba(0, 0, 0, 0.07); border-color: #111111; }
-.panel--map .mapflag--loot { color: #111111; border-color: #111111; }
-.panel--map .mapflag--vow { color: #111111; border-color: #111111; }
-.panel--map .mapflag--clear { color: #333333; border-color: rgba(0, 0, 0, 0.4); }
-.panel--map .legend { border-top: 1px solid rgba(0, 0, 0, 0.35); }
-.panel--map .legend__item { color: #333333; }
-.panel--map .legend__mark,
-.panel--map .legend__mark--current,
-.panel--map .legend__mark--foe,
-.panel--map .legend__mark--loot,
-.panel--map .legend__mark--locked,
-.panel--map .legend__mark--secret,
-.panel--map .legend__mark--stairs { color: #111111; }
-.map-sheet .dmap { box-shadow: 0 0 0 1px #111111; }
-.panel--map--alert { border-color: #000000; box-shadow: inset 0 0 0 2px #000000; }
-.panel--map--alert::after { display: none; }
-
-/* --- Соседи и подписи выходов на белой карте --------------------------- */
-.dmap__neighbour { fill: #ffffff; stroke: #111111; stroke-width: 1.6; }
-.dmap__neighbour--seen { fill: #f2f2f2; }
-.dmap__neighbour--unknown { stroke-dasharray: 4 3; }
-.dmap__neighbour--blocked { stroke-width: 2.4; }
-.dmap__nlabel { fill: #111111; font-family: var(--mono); font-weight: 600; }
-.dmap__nmark { fill: #111111; font-family: var(--mono); font-weight: 700; }
-.dmap__nmark--unknown { fill: #444444; }
-.dmap__corridor--unknown { stroke-dasharray: 5 4; }
 .exitline {
   display: flex;
   flex-wrap: wrap;
@@ -4276,7 +3704,6 @@ html[data-theme="parchment"] .btn--primary:disabled {
 /* Компактнее все панели. */
 .panel { padding: 12px 14px; }
 .panel--story { padding: 15px 16px; }
-.panel--map { padding: 10px 12px 8px; }
 .panel--actions { padding: 9px 11px; gap: 5px; }
 .panel--journal { padding: 9px 12px 6px; }
 .panel--sheet { padding: 12px 14px; }
@@ -4302,18 +3729,6 @@ html[data-theme="parchment"] .btn--primary:disabled {
     min-height: 0;
     max-height: 100%;
   }
-}
-
-@media (max-width: 1320px) {
-  /* В режиме действий карта с журналом не нужны. */
-  body[data-view="actions"] .col--center { display: none; }
-  body[data-view="room"] .col--center { display: none; }
-}
-
-/* Легенда на белой панели: линия не должна перечёркивать текст. */
-.panel--map .legend {
-  padding-top: 7px;
-  border-top: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 /* На телефоне заголовок бренда переносится, а не обрезается. */
@@ -4652,9 +4067,6 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   body[data-view="map"] #story #actions { max-height: 200px; }
 }
 
-/* --- Карта открывается по кнопке, отдельной колонки больше нет ---------- */
-.col--center { display: none !important; }
-
 @media (min-width: 1321px) {
   .board {
     grid-template-columns: minmax(0, 820px) 330px;
@@ -4688,11 +4100,6 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   body[data-view="sheet"] .board { grid-template-columns: minmax(0, 1fr); }
   body[data-view="room"] .board { max-width: 900px; }
 }
-
-/* --- Экран истории: только текст и варианты действий -------------------- */
-body[data-phase="play"] #storyBody,
-body[data-phase="play"] .col--center,
-body[data-phase="play"] .col--sheet { display: none !important; }
 
 .mobilebar { display: none !important; }
 
@@ -5359,165 +4766,323 @@ body[data-phase="play"] #story #journal .journal__item--air::before {
   color: var(--faint);
   font-size: 1.05em;
 }
-HTML
-python3 build.py 2>&1 | tail -1
-/* --- Карта как пергамент: чернила, штриховка, рукописные подписи ------- */
-.dmap {
-  --paper: #ece0c3;
-  --paper-2: #ddcda6;
-  --ink: #3a2e20;
-  --ink-soft: #56452f;
-  --ink-faint: #7d6a4f;
-  --foe: #9d3a26;
-  --loot: #8f5f1d;
-  --secret: #6b4a79;
-  --accent: #9b3b25;
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-}
-
-.dmap__grid { opacity: .75; }
-.dmap__grain { opacity: .35; mix-blend-mode: multiply; }
-
-.dmap__border {
-  fill: none;
-  stroke: #6b5637;
-  stroke-width: .9;
-  opacity: .75;
-}
-.dmap__border--inner { stroke-width: .5; opacity: .5; }
-.dmap__fold { stroke: #7a6444; stroke-width: .5; opacity: .3; }
-
-.dmap__title {
-  fill: #3a2e20;
-  font-family: Georgia, serif;
-  font-size: 8.4px;
-  letter-spacing: .18em;
-}
-.dmap__micro, .dmap__section { fill: #6c5a3f; }
-.dmap__section { letter-spacing: .16em; }
-
-.dmap__room-wall {
-  fill: none;
-  stroke: #2b2116;
-  stroke-width: 3.6;
-  stroke-linejoin: round;
-  opacity: .85;
-}
-.dmap__room {
-  fill: #e2d2ad;
-  fill-opacity: .62;
-  stroke: #2b2116;
-  stroke-width: 1.15;
-}
-.dmap__room--outdoor { fill: #dfd0aa; fill-opacity: .35; stroke-dasharray: none; }
-.dmap__room--unknown { fill: none; stroke: #7d6a4f; stroke-dasharray: 4 3; stroke-width: .8; }
-.dmap__room--current { fill: #d9c49a; fill-opacity: .9; stroke: #9b3b25; stroke-width: 1.6; }
-.dmap__room--locked { stroke: #9d3a26; stroke-dasharray: 4 2; }
-.dmap__room--secret { stroke: #6b4a79; stroke-dasharray: 3 3; }
-
-.dmap__corr, .dmap__path {
-  fill: #e2d2ad;
-  fill-opacity: .55;
-  stroke: #2b2116;
-  stroke-width: 1;
-}
-.dmap__corr--unknown, .dmap__path--unknown { opacity: .45; stroke-dasharray: 3 3; }
-.dmap__corr--secret { stroke: #6b4a79; stroke-dasharray: 3 2; }
-.dmap__corr--locked { stroke: #9d3a26; stroke-dasharray: 3 2; }
-
-.dmap__door-gap { stroke: #ece0c3; stroke-width: 4; }
-.dmap__door { stroke: #3a2e20; stroke-width: 1.1; }
-.dmap__door--secret { stroke: #6b4a79; stroke-dasharray: 2 1; }
-.dmap__door--locked { stroke: #9d3a26; }
-
-.dmap__furn { fill: none; stroke: #5d4c35; stroke-width: .8; opacity: .9; }
-.dmap__waypoint { fill: none; stroke: #3a2e20; stroke-width: 1; }
-.dmap__waypoint-dot { fill: #9b3b25; }
-
-.dmap__label-bg { fill: #efe3c8; fill-opacity: .88; stroke: none; }
-.dmap__label {
-  fill: #241b11;
-  font-family: Georgia, "Iowan Old Style", serif;
-  font-style: italic;
-  letter-spacing: .02em;
-}
-.dmap__unknown-mark { fill: #7d6a4f; font-family: Georgia, serif; font-style: italic; }
-
-.dmap__mark-bg { stroke: none; }
-.dmap__mark-bg--foe { fill: #9d3a26; }
-.dmap__mark-bg--loot { fill: #8f5f1d; }
-.dmap__mark { font-family: Georgia, serif; font-weight: 700; }
-.dmap__mark--foe { fill: #f3e7cc; }
-.dmap__mark--loot { fill: #f3e7cc; }
-
-.dmap__wall-line { stroke: #3a2e20; stroke-width: 2.2; }
-.dmap__crenel { stroke: #3a2e20; stroke-width: 1; }
-.dmap__tower { fill: #ddcda6; stroke: #3a2e20; stroke-width: 1; }
-.dmap__wall-hatch { opacity: .35; }
-
-.dmap__compass-ring { fill: none; stroke: #4a3a27; stroke-width: .8; opacity: .8; }
-.dmap__compass-ring--inner { stroke-width: .5; opacity: .55; }
-.dmap__compass-ray { stroke: #4a3a27; stroke-width: .7; opacity: .7; }
-.dmap__compass-n { fill: #9b3b25; }
-.dmap__compass-s { fill: #7d6a4f; }
-.dmap__compass-letter { fill: #3a2e20; font-family: Georgia, serif; }
-
-.dmap__cartouche-text, .dmap__you-label { fill: #3a2e20; font-family: Georgia, serif; font-style: italic; }
-.dmap__you-dot { fill: #9b3b25; }
-.dmap__scale-line { stroke: #4a3a27; stroke-width: .7; }
-.dmap__empty { fill: #7d6a4f; font-family: Georgia, serif; font-style: italic; }
 
 /* Лист как найденный в доме: тень и лёгкий наклон. */
 .map-sheet, .map-full__sheet {
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));
 }
-.map-panel__body .map-sheet { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .4)); }
 
-/* --- Фокус-карта в той же пергаментной манере --------------------------- */
-.dmap--focus .dmap__sheetlight { fill: url(#fzsheet); fill: #ebe0c4; }
-.dmap--focus .dmap__grid { opacity: .45; }
-.dmap--focus .dmap__grain { opacity: .3; mix-blend-mode: multiply; }
+/* --- Карта: терминальная сетка со значками ----------------------------- */
+.amap-set { display: grid; gap: 16px; }
+.amap-set--full { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .amap-set--full { grid-template-columns: minmax(0, 1fr); } }
 
-.dmap__corridor { fill: none; stroke: #3a2e20; stroke-width: 1.3; }
-.dmap__corridor--unknown { stroke-dasharray: 4 3; opacity: .5; }
-.dmap__corridor--blocked { stroke: #9d3a26; stroke-width: 2; }
-
-.dmap__neighbour {
-  fill: #e6d8b8;
-  fill-opacity: .5;
-  stroke: #3a2e20;
-  stroke-width: .9;
+.amap {
+  font-family: var(--mono);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 12px 12px 10px;
 }
-.dmap__neighbour--unknown { fill: none; stroke: #7d6a4f; stroke-dasharray: 4 3; stroke-width: .8; }
-.dmap__neighbour--blocked { stroke: #9d3a26; stroke-dasharray: 4 2; }
-.dmap__nlabel {
-  fill: #2f2519;
-  font-family: Georgia, "Iowan Old Style", serif;
+
+.amap__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+.amap__title { text-transform: uppercase; }
+.amap__here {
+  font-family: var(--serif);
   font-style: italic;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-transform: none;
 }
-.dmap__nmark { fill: #7d6a4f; font-family: Georgia, serif; }
-.dmap__bar { fill: #9d3a26; }
 
-.dmap--focus .dmap__room {
-  fill: #dccaa2;
-  fill-opacity: .92;
-  stroke: #3a2e20;
-  stroke-width: 2.6;
+.amap__grid {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--faint);
 }
-.dmap--focus .dmap__room--foe { stroke: #9d3a26; stroke-width: 3.2; }
-.dmap__exit { fill: #3a2e20; }
-.dmap__exit--locked { fill: #9d3a26; }
-.dmap__exit--secret { fill: #6b4a79; }
 
-.dmap__badge-bg { fill: #3a2e20; stroke: #ece0c3; stroke-width: 1; }
-.dmap__badge-bg--loot { fill: #8f5f1d; stroke: #ece0c3; }
-.dmap__badge-txt { fill: #f3e7cc; font-family: Georgia, serif; }
-.dmap__badge-txt--secret { fill: #6b4a79; }
+.amap__c--current { color: var(--accent); font-weight: 700; }
+.amap__c--foe { color: var(--danger); }
+.amap__c--loot { color: #e2a93e; }
+.amap__c--unknown { color: var(--faint); }
+.amap__c--locked { color: #c9735b; }
+.amap__c--clear { color: var(--sage); }
+.amap__c--empty { color: transparent; }
+.amap__link { color: var(--line-strong); }
 
-.dmap--focus .dmap__token-ring { fill: none; stroke: #9b3b25; stroke-width: 1.2; }
-.dmap--focus .dmap__token-body { fill: #f3e7cc; stroke: #9b3b25; }
-.dmap--focus .dmap__token-core { fill: #9b3b25; }
-.dmap--focus .dmap__token-nub { fill: #f3e7cc; }
+.amap__legend { margin-top: 10px; }
+
+.amap__empty {
+  margin: 14px 0 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--faint);
+  text-align: center;
+}
+
+/* --- Карта: кликабельные комнаты, лестницы, легенда -------------------- */
+.amap__c[data-id] { cursor: pointer; }
+.amap__c[data-id]:hover,
+.amap__c[data-id]:focus-visible {
+  outline: none;
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
+.amap__stairs {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.amap__legendbox {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--faint);
+}
+.amap__legendbox > summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.amap__legendbox[open] > summary { margin-bottom: 8px; }
+.amap__legend { margin: 0; }
+
+/* Карта на белой панели темы «Фосфор»: чернила вместо неона. */
+html[data-theme="phosphor"] .panel--map .amap {
+  background: #ffffff;
+  border-color: #111111;
+}
+html[data-theme="phosphor"] .panel--map .amap__title,
+html[data-theme="phosphor"] .panel--map .amap__here { color: #111111; }
+html[data-theme="phosphor"] .panel--map .amap__grid { color: #444444; }
+html[data-theme="phosphor"] .panel--map .amap__c--current { color: #000000; }
+html[data-theme="phosphor"] .panel--map .amap__c--clear { color: #1a5c33; }
+html[data-theme="phosphor"] .panel--map .amap__c--unknown { color: #777777; }
+html[data-theme="phosphor"] .panel--map .amap__c--foe { color: #9d3a26; }
+html[data-theme="phosphor"] .panel--map .amap__c--loot { color: #8f5f1d; }
+html[data-theme="phosphor"] .panel--map .amap__c--locked { color: #9d3a26; }
+html[data-theme="phosphor"] .panel--map .amap__link { color: #999999; }
+html[data-theme="phosphor"] .panel--map .amap__stairs { color: #333333; }
+html[data-theme="phosphor"] .panel--map .amap__legendbox { color: #333333; }
+html[data-theme="phosphor"] .panel--map .amap__legendbox > summary { color: #333333; }
+
+/* --- Карта сверху, журнал под ней, всё по центру ------------------------ */
+#mapTop {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+}
+#mapTop:empty { display: none; }
+
+#story { align-items: center; }
+#journal { width: 100%; }
+
+/* Панель действий — одна строка с прокруткой, без столбиков. */
+.panel--actions .actiontop {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.actgroups {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.actgroup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.actgroup__title {
+  flex: 0 0 auto;
+  font-size: 0.5rem;
+  opacity: .75;
+  margin-right: 1px;
+}
+.actgroup .actions { flex-wrap: nowrap; }
+.act { flex: 0 0 auto; }
+
+/* --- Полоса карты: без панели, заголовков и флагов ---------------------- */
+#mapTop { padding: 10px 0 2px; }
+.mapbar {
+  width: 100%;
+  max-width: 732px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.mapbar .amap { border: 0; padding: 0; background: none; }
+.mapbar .amap__head { margin-bottom: 4px; font-size: 0.6rem; letter-spacing: 0.16em; }
+.mapbar .amap__grid { font-size: 11px; line-height: 1.06; }
+.mapbar .amap__stairs { margin-top: 4px; font-size: 0.62rem; }
+.mapbar .amap__legendbox { display: none; }
+
+html[data-theme="phosphor"] .mapbar { background: rgba(0, 0, 0, 0.35); border-color: rgba(184, 255, 107, 0.22); }
+html[data-theme="phosphor"] .mapbar .amap__c--current { color: var(--accent); }
+html[data-theme="phosphor"] .mapbar .amap__c--clear { color: var(--sage); }
+html[data-theme="phosphor"] .mapbar .amap__c--unknown { color: var(--faint); }
+html[data-theme="phosphor"] .mapbar .amap__c--foe { color: var(--danger); }
+html[data-theme="phosphor"] .mapbar .amap__c--loot { color: #e2a93e; }
+html[data-theme="phosphor"] .mapbar .amap__link { color: var(--line-strong); }
+html[data-theme="phosphor"] .mapbar .amap__stairs { color: var(--muted); }
+
+/* Всё в строку: действия и переходы одним рядом с прокруткой. */
+body[data-phase="play"] #actions .actiontop {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+body[data-phase="play"] #actions .actgroups {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow: visible;
+}
+body[data-phase="play"] #actions .actgroup {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+body[data-phase="play"] #actions .actgroup__title { display: inline; }
+body[data-phase="play"] #actions .compass {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+/* --- Центрирование потока: карта, журнал, ввод и действия одной ширины -- */
+#story { align-items: stretch; }
+#story > * { width: 100%; }
+#mapTop, #journal, #cmdbar, #actions {
+  max-width: 732px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 760px) {
+  #mapTop, #journal, #cmdbar, #actions { max-width: 100%; }
+}
+
+/* Карта — прямоугольная полоса, сетка по центру. */
+.mapbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 176px;
+  padding: 14px 18px;
+}
+.mapbar .amap__head { justify-content: center; gap: 18px; }
+.mapbar .amap__grid {
+  width: fit-content;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 1.14;
+}
+.mapbar .amap__stairs { text-align: center; }
+
+/* Панель показателей — по центру под шапкой. */
+.statusbar { margin: 10px auto 0; }
+
+/* В игре одна колонка по центру: колонки карты и листа больше нет. */
+@media (min-width: 1361px) {
+  body[data-phase="play"] .board {
+    grid-template-columns: minmax(0, 760px);
+    justify-content: center;
+    max-width: 100%;
+    column-gap: 0;
+  }
+}
+
+/* Боевой режим: сообщение о враге — акцентная строка с чертой. */
+body[data-phase="play"] #story #journal .journal__item--foe {
+  margin: 8px 0;
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid var(--danger);
+  color: var(--danger);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+/* Компактные переходы: одни стрелки, без прокрутки панели. */
+body[data-phase="play"] #actions .actiontop { overflow: visible; }
+.compass__label { display: none; }
+.compass__btn { min-width: 0; padding: 4px 8px; }
+body[data-phase="play"] #actions .compass__btn { font-size: 0.9rem; padding: 3px 7px; }
+
+/* Панель без горизонтальной прокрутки: компактные кнопки и перенос. */
+body[data-phase="play"] #actions .actiontop,
+body[data-phase="play"] #actions .actgroups {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+body[data-phase="play"] #actions .act {
+  padding: 1px 2px 2px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+body[data-phase="play"] #actions .compass__btn {
+  padding: 2px 7px;
+  font-size: 0.82rem;
+}
+body[data-phase="play"] #actions .actgroup { gap: 3px; }
+body[data-phase="play"] #actions .actgroup__title { display: none; }
+
+@media (max-width: 760px) {
+  body[data-phase="play"] #actions .act { font-size: 0.68rem; padding: 1px 1px; }
+  body[data-phase="play"] #actions .actgroup { gap: 2px; }
+  body[data-phase="play"] #actions .actgroups { gap: 6px; }
+  body[data-phase="play"] #actions .compass__btn { padding: 1px 5px; font-size: 0.78rem; }
+  body[data-phase="play"] #actions .compass { gap: 2px; }
+}
+
+/* Ничего не вылезает за панель: группы переносятся, ширина ограничена. */
+body[data-phase="play"] #actions .panel--actions,
+body[data-phase="play"] #actions .actiontop,
+body[data-phase="play"] #actions .actgroups,
+body[data-phase="play"] #actions .actgroup,
+body[data-phase="play"] #actions .actgroup .actions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+body[data-phase="play"] #actions .act { max-width: 100%; }
+
+.amap__c--seal { color: var(--accent); }
+html[data-theme="phosphor"] .mapbar .amap__c--seal { color: var(--accent); }
 
 </style>
 </head>
@@ -5536,16 +5101,15 @@ python3 build.py 2>&1 | tail -1
     <nav class="tools" id="tools" aria-label="Меню игры"></nav>
   </header>
 
+  <div class="statusbar" id="statusbar" hidden></div>
+
   <main class="board" id="main">
     <section class="col col--story" id="story" aria-label="Комната, журнал и действия">
       <div id="storyBody"></div>
+      <div id="mapTop"></div>
       <div id="journal"></div>
-      <div class="statusbar" id="statusbar" hidden></div>
       <div id="cmdbar" hidden></div>
       <div id="actions"></div>
-    </section>
-    <section class="col col--center" id="center" aria-label="Карта">
-      <div id="map"></div>
     </section>
     <aside class="col col--sheet" id="sheet" aria-label="Лист персонажа"></aside>
   </main>
@@ -6719,7 +6283,22 @@ python3 build.py 2>&1 | tail -1
       dawnDeath: "Вы не успели. Дом ушёл с рассветом.",
       shopBtn: "Торговец",
       shopIntro: "У моста стоит человек с фонарём и ящиком. «Плачу вперёд», — говорит он.",
-      shopList: "Зелье — 10 золота. Факел — 5 золота.",
+      shopList: "Зелье — 10 золота. Факел — 5. Щит — 15. Слух — 6.",
+      shopHaveShield: "Щит у вас уже есть.",
+      invShield: "щит",
+      invRumor: "слух",
+      rumors: [
+        "«Мумия боится огня. Факел в лицо — и она отшатнётся».",
+
+        "«Призрака не взять простой сталью, но свет режет его, как нож».",
+
+        "«У Хозяина нет слабости. Есть только три печати и вы».",
+
+        "«Умертвие держится за жизнь, пока горит свет. Погаснет — станет смелее».",
+
+        "«Щит в оружейной ещё крепок. Даром — никому».",
+
+      ],
       shopBought: "Куплено: %s.",
       noGold: "Не хватает золота.",
       shopUnknown: "Он такого не продаёт.",
@@ -7028,7 +6607,22 @@ python3 build.py 2>&1 | tail -1
       dawnDeath: "You were too late. The House left with the dawn.",
       shopBtn: "Trader",
       shopIntro: "A man with a lantern and a crate stands by the bridge. 'Payment first,' he says.",
-      shopList: "Potion — 10 gold. Torch — 5 gold.",
+      shopList: "Potion — 10 gold. Torch — 5. Shield — 15. Rumour — 6.",
+      shopHaveShield: "You already carry a shield.",
+      invShield: "shield",
+      invRumor: "rumour",
+      rumors: [
+        "\"The mummy fears fire. A torch in its face and it recoils.\"",
+
+        "\"Steel alone will not hold a wraith, but light cuts it like a knife.\"",
+
+        "\"The Master has no weakness. Only three seals and you.\"",
+
+        "\"A wight clings to life while the light burns. Let it die and the wight grows bold.\"",
+
+        "\"The shield in the armoury is still sound. Nobody gets it for free.\"",
+
+      ],
       shopBought: "Bought: %s.",
       noGold: "Not enough gold.",
       shopUnknown: "He does not sell that.",
@@ -7299,6 +6893,8 @@ python3 build.py 2>&1 | tail -1
     enterLine: "Вы входите: %s.",
     airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
+    exitBlockedFoe: "%s не даёт пройти. Бейтесь или отступайте.",
+    windupTell: "%s замахивается — следующий удар будет тяжёлым.",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
     tooStrong: "Слишком сильное существо для этого заклинания.",
@@ -7371,6 +6967,8 @@ python3 build.py 2>&1 | tail -1
     enterLine: "You enter: %s.",
     airLine: "It smells",
     blocksLine: "%s blocks your way!",
+    exitBlockedFoe: "%s blocks the way. Fight or flee.",
+    windupTell: "%s winds up — the next blow will be heavy.",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
     tooStrong: "The creature is too powerful for this spell.",
@@ -7459,9 +7057,13 @@ python3 build.py 2>&1 | tail -1
     mapFullTitle: "Карта Дома",
     mapFullLead: "Разведанная часть Дома. Золотом отмечена текущая комната, красным — противник, монетой — добыча.",
     mapScrollHint: "Прокрутите карту по горизонтали.",
+    legendTitle: "Обозначения",
+    noRoute: "Туда нет известного пути.",
+    mapFound: "План Дома найден: на карте теперь есть названия комнат.",
     expandMap: "Развернуть карту",
     mapFloorLabel: "Ярус",
     legendSecret: "тайный ход",
+    legendSeal: "печать",
     legendStairs: "лестница",
   });
 
@@ -7527,6 +7129,9 @@ python3 build.py 2>&1 | tail -1
     mapFullTitle: "The House Map",
     mapFullLead: "The explored part of the House. Gold marks your room, red an enemy, a coin marks loot.",
     mapScrollHint: "Scroll the map sideways.",
+    legendTitle: "Legend",
+    noRoute: "There is no known path there.",
+    mapFound: "The House plan is found: room names now show on the map.",
     expandMap: "Open map",
     mapFloorLabel: "Level",
     legendSecret: "secret door",
@@ -7978,889 +7583,216 @@ python3 build.py 2>&1 | tail -1
 
 </script>
 <script>
-/* План подземелья: комнаты, коридоры, двери, туман войны.
-   Рисуется в SVG: один лист на текущий ярус в панели и оба яруса в модальном окне. */
+/* План подземелья в терминальной манере: символьная сетка комнат,
+   «?» на неразведанном, легенда значков. Один этаж в панели, два — в окне. */
 (function (root) {
   "use strict";
 
   var D = root.DATA;
 
-  var CELL_W = 88;
-  var CELL_H = 56;
-  var PAD = 18;
-  var TITLE = 18;
-  var SHEET_W = PAD * 2 + 4 * CELL_W;
-  var UPPER_H = PAD * 2 + TITLE + 6 * CELL_H;
-  var LOWER_H = PAD * 2 + TITLE + 3 * CELL_H;
-  var GAP = 44;
-  var FULL_W = SHEET_W * 2 + GAP;
-  var FULL_H = UPPER_H;
-
-  var ROOM = {
-    village: { w: 132, h: 54, outdoor: true },
-    road: { w: 34, h: 20, path: true },
-    chapel: { w: 44, h: 34 },
-    graveyard: { w: 66, h: 40, outdoor: true },
-    gate: { w: 86, h: 16, gate: true, dy: -16 },
-    courtyard: { w: 76, h: 46, outdoor: true },
-    nave: { w: 78, h: 48 },
-    hall: { w: 68, h: 40 },
-    armory: { w: 54, h: 36 },
-    crypt: { w: 68, h: 42 },
-    library: { w: 68, h: 40 },
-    cell: { w: 42, h: 30 },
-    pen: { w: 48, h: 34, outdoor: true },
-    ossuary: { w: 68, h: 42 },
-    scriptorium: { w: 68, h: 40 },
-    furnace: { w: 52, h: 40 },
-    tomb: { w: 68, h: 42 },
-    choir: { w: 78, h: 48 },
-    vault: { w: 42, h: 30, secret: true },
-    throne: { w: 78, h: 48 },
-    pit: { w: 44, h: 32 },
-    tower: { w: 44, h: 44, round: true }
+  var GLYPH = {
+    current: "[ @ ]",
+    foe: "[ ! ]",
+    loot: "[ $ ]",
+    locked: "[ ✕ ]",
+    seal: "[ ◎ ]",
+    unknown: "[ ? ]",
+    clear: "[ · ]",
+    empty: "     "
   };
 
-  var OUTDOOR = { village: 1, graveyard: 1, courtyard: 1, pen: 1 };
-  var SECRET = { vault: 1 };
-  var ROUND = { tower: 1 };
-
-  var C = null;
-
-  /* --- Служебное -------------------------------------------------------- */
+  function floorOf(id) {
+    var r = D.ROOMS[id];
+    return r && r.y >= 4 ? "lower" : "upper";
+  }
 
   function esc(v) {
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/>/g, "&gt;");
   }
 
-  function n(v) { return Math.round(v * 10) / 10; }
-
-  function hash(id) {
-    var h = 0;
-    for (var i = 0; i < id.length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
-    return Math.abs(h);
-  }
-
-  function pick(pair) { return C.pick(pair); }
-  function t(key) { return C.t(key); }
-
-  function floorOf(id) { return D.ROOMS[id] && D.ROOMS[id].y >= 4 ? "lower" : "upper"; }
-
-  function geom(floor) {
-    return {
-      x0: PAD,
-      y0: PAD + TITLE,
-      w: SHEET_W,
-      h: floor === "lower" ? LOWER_H : UPPER_H,
-      rows: floor === "lower" ? 3 : 6,
-      cols: 4
-    };
-  }
-
-  function rectOf(id, floor) {
+  function exitsOf(id) {
     var r = D.ROOMS[id];
-    var spec = ROOM[id] || {};
-    var g = geom(floor);
-    var col = r.x + 1;
-    var row = floor === "lower" ? r.y - 4 : r.y + 2;
-    var cx = g.x0 + col * CELL_W + CELL_W / 2;
-    var cy = g.y0 + row * CELL_H + CELL_H / 2 + (spec.dy || 0);
-    var w = spec.w || 60;
-    var h = spec.h || 36;
-    return {
-      id: id, cx: cx, cy: cy, w: w, h: h,
-      x: cx - w / 2, y: cy - h / 2,
-      spec: spec, floor: floor
-    };
+    var out = {};
+    if (!r) return out;
+    Object.keys(r.exits || {}).forEach(function (dir) { out[dir] = r.exits[dir]; });
+    Object.keys(r.secretExits || {}).forEach(function (dir) { out[dir] = r.secretExits[dir]; });
+    return out;
   }
 
-  function isVisited(id) { return C.visited.indexOf(id) !== -1; }
-  function isKnown(id) { return C.known.indexOf(id) !== -1; }
-  function isCurrent(id) { return C.state.hero.location === id; }
-  function isFoe(id) {
-    var r = D.ROOMS[id];
-    return (isVisited(id) || isCurrent(id)) && r.monster && C.helpers.monsterHp(id) > 0;
-  }
-  function hasLoot(id) {
-    var r = D.ROOMS[id];
-    return isVisited(id) && r.items && r.items.length && C.state.loot.indexOf(id) === -1;
-  }
-  function isLocked(id) {
-    var r = D.ROOMS[id];
-    return !!(r.sealsRequired && (C.state.hero.seals || 0) < r.sealsRequired);
-  }
-
-  /* --- SVG примитивы ---------------------------------------------------- */
-
-  function path(d, cls, extra) {
-    return '<path class="' + cls + '" d="' + d + '"' + (extra || "") + "/>";
-  }
-
-  function rect(x, y, w, h, cls, extra) {
-    return '<rect class="' + cls + '" x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) +
-      '" height="' + n(h) + '"' + (extra || "") + "/>";
-  }
-
-  function line(x1, y1, x2, y2, cls, extra) {
-    return '<line class="' + cls + '" x1="' + n(x1) + '" y1="' + n(y1) +
-      '" x2="' + n(x2) + '" y2="' + n(y2) + '"' + (extra || "") + "/>";
-  }
-
-  function circle(cx, cy, r, cls, extra) {
-    return '<circle class="' + cls + '" cx="' + n(cx) + '" cy="' + n(cy) +
-      '" r="' + n(r) + '"' + (extra || "") + "/>";
-  }
-
-  function text(x, y, value, cls, size, anchor) {
-    return '<text class="' + cls + '" x="' + n(x) + '" y="' + n(y) +
-      '" font-size="' + (size || 6) + '" text-anchor="' + (anchor || "middle") +
-      '">' + esc(value) + "</text>";
-  }
-
-  /* --- Лист ------------------------------------------------------------- */
-
-  function ragged(w, h, step, amp) {
-    var pts = [];
-    var x, y;
-    for (x = 0; x < w; x += step) pts.push([x, Math.sin(x * 0.7) * amp]);
-    for (y = 0; y < h; y += step) pts.push([w + Math.sin(y * 0.8) * amp, y]);
-    for (x = w; x > 0; x -= step) pts.push([x, h + Math.sin(x * 0.6) * amp]);
-    for (y = h; y > 0; y -= step) pts.push([Math.sin(y * 0.75) * amp, y]);
-    return "M" + pts.map(function (q) { return n(q[0]) + " " + n(q[1]); }).join(" L") + " Z";
-  }
-
-  function paper(g, p) {
-    var out = [];
-    out.push(path(ragged(g.w, g.h, 26, 1.6), "dmap__paper", ' style="fill:url(#' + p + 'sheet)"'));
-    out.push(rect(0, 0, g.w, g.h, "dmap__grid", ' style="fill:url(#' + p + 'grid)"'));
-    out.push(rect(0, 0, g.w, g.h, "dmap__grain", ' style="fill:url(#' + p + 'grain)"'));
-    out.push(path(ragged(g.w - 12, g.h - 12, 30, 1.2), "dmap__border",
-      ' transform="translate(6,6)"'));
-    out.push(path(ragged(g.w - 20, g.h - 20, 34, 1), "dmap__border dmap__border--inner",
-      ' transform="translate(10,10)"'));
-    out.push(path("M" + (g.w / 2) + " 8 V" + (g.h - 8), "dmap__fold"));
-    return out.join("");
-  }
-
-  function head(floor, g) {
-    var out = [];
-    var label = floor === "lower" ? t("floorDepths") : t("floorMonastery");
-    out.push(text(g.x0, 17, label.toUpperCase(), "dmap__title", 8.4, "start"));
-    out.push(text(g.x0 + 1, 25, t("mapPlanLabel"), "dmap__micro", 3.8, "start"));
-    out.push(compass(g.w - 26, 22));
-    return out.join("");
-  }
-
-  function compass(cx, cy) {
-    var rays = "";
-    for (var i = 0; i < 8; i++) {
-      var a = (i * Math.PI) / 4;
-      var r1 = i % 2 ? 4.2 : 7.4;
-      var r2 = i % 2 ? 7.4 : 11.2;
-      rays += line(Math.sin(a) * r1, -Math.cos(a) * r1, Math.sin(a) * r2, -Math.cos(a) * r2,
-        "dmap__compass-ray");
-    }
-    return '<g transform="translate(' + n(cx) + ',' + n(cy) + ')">' +
-      circle(0, 0, 11.4, "dmap__compass-ring") +
-      circle(0, 0, 5.6, "dmap__compass-ring dmap__compass-ring--inner") +
-      rays +
-      path("M0 -13 L2.4 -1.4 L0 -3.2 L-2.4 -1.4 Z", "dmap__compass-n") +
-      path("M0 13 L2 -1.4 L0 1.2 L-2 -1.4 Z", "dmap__compass-s") +
-      text(0, -16.5, "N", "dmap__compass-letter", 5.4, "middle") +
-      "</g>";
-  }
-
-  function scaleBar(g) {
-    var x = g.w - 74;
-    var y = g.h - 9;
-    return '<g class="dmap__scale">' +
-      path("M" + x + " " + y + " H" + (x + 30) + " M" + x + " " + (y - 2) + " V" + (y + 2) +
-        " M" + (x + 15) + " " + (y - 2) + " V" + (y + 2) +
-        " M" + (x + 30) + " " + (y - 2) + " V" + (y + 2), "dmap__scale-line") +
-      text(x + 34, y + 2, t("mapScaleShort"), "dmap__micro", 4.6, "start") +
-      "</g>";
-  }
-
-  function cartouche(floor, g) {
-    var here = floorOf(C.state.hero.location) === floor;
-    var name = here ? pick(D.ROOMS[C.state.hero.location].name) : t(floor === "lower" ? "floorDepths" : "floorMonastery");
-    var label = (here ? t("mapYou") + ": " : "") + name;
-    var y = g.h - 9;
-    return '<g class="dmap__cartouche">' +
-      (here ? circle(g.x0 + 2, y - 2, 2.2, "dmap__you-dot") : "") +
-      text(g.x0 + (here ? 7 : 0), y, label, "dmap__cartouche-text", 5.8, "start") +
-      "</g>";
-  }
-
-  function monasteryWall(g) {
-    var y = g.y0 + 2 * CELL_H;
-    var x1 = g.x0 - 2;
-    var x2 = g.x0 + 4 * CELL_W + 2;
-    var gateX = g.x0 + 1 * CELL_W + CELL_W / 2;
-    var gap = 34;
-    var out = [];
-    out.push(line(x1, y, gateX - gap / 2, y, "dmap__wall-line"));
-    out.push(line(gateX + gap / 2, y, x2, y, "dmap__wall-line"));
-    for (var x = x1 + 4; x < x2 - 2; x += 9) {
-      if (Math.abs(x - gateX) < gap / 2 + 4) continue;
-      out.push(line(x, y - 3, x, y, "dmap__crenel"));
-    }
-    out.push(rect(x1, y - 2.6, x2 - x1, 2.6, "dmap__wall-hatch", ' style="fill:url(#' + C.prefix + 'hatch)"'));
-    [x1 + 2, gateX - gap / 2 - 5, gateX + gap / 2 + 5, x2 - 2].forEach(function (tx) {
-      out.push(rect(tx - 3, y - 7, 6, 14, "dmap__tower"));
-    });
-    out.push(text(g.x0 + 2, y - 8, t("floorPrologue").toUpperCase(), "dmap__section", 5.2, "start"));
-    out.push(text(g.x0 + 2, y + 11, t("floorMonastery").toUpperCase(), "dmap__section", 5.2, "start"));
-    return out.join("");
-  }
-
-  /* --- Соединения ------------------------------------------------------- */
-
-  function connections(floor) {
-    var corridors = [];
-    var doors = [];
-    var seen = {};
-
-    Object.keys(D.ROOMS).forEach(function (a) {
-      if (!isVisited(a) || floorOf(a) !== floor) return;
-      C.helpers.roomExits(a).forEach(function (e) {
-        var b = e.to;
-        if (!b || floorOf(b) !== floor || !isKnown(b)) return;
-        var key = a < b ? a + "|" + b : b + "|" + a;
-        if (seen[key]) return;
-        seen[key] = 1;
-        drawConnection(a, b, e, corridors, doors);
+  /* Туман войны: видны посещённые комнаты и всё, что с ними граничит.
+     Дальше «?» не расползается, пока туда не дойдёшь. */
+  function knownSet(state, helpers) {
+    var set = {};
+    (helpers.knownIds() || []).forEach(function (id) { set[id] = true; });
+    (state.visited || []).forEach(function (id) {
+      set[id] = true;
+      var e = exitsOf(id);
+      Object.keys(e).forEach(function (dir) {
+        if (D.ROOMS[e[dir]]) set[e[dir]] = true;
       });
     });
-
-    return { corridors: corridors.join(""), doors: doors.join("") };
+    return set;
   }
 
-  function drawConnection(a, b, e, corridors, doors) {
-    var ar = rectOf(a, floorOf(a));
-    var br = rectOf(b, floorOf(b));
-    var bothVisited = isVisited(a) && isVisited(b);
-    var secret = !!e.secret;
-    var locked = isLocked(b);
-    var style = "dmap__corr";
-    if (secret) style += " dmap__corr--secret";
-    if (locked) style += " dmap__corr--locked";
-    if (!bothVisited) style += " dmap__corr--unknown";
-
-    var outdoor = a === "road" || b === "road";
-    if (outdoor) {
-      var ax = ar.cx, ay = ar.cy;
-      var bx = br.cx, by = br.cy;
-      var mx = (ax + bx) / 2 + (by - ay) * 0.08;
-      var my = (ay + by) / 2 - (bx - ax) * 0.08;
-      corridors.push(path("M" + n(ax) + " " + n(ay) + " Q" + n(mx) + " " + n(my) + " " + n(bx) + " " + n(by),
-        "dmap__path" + (bothVisited ? "" : " dmap__path--unknown")));
-      return;
-    }
-
-    var horizontal = e.dir === "east" || e.dir === "west";
-    var d = 7;
-    if (horizontal) {
-      var hx1 = ar.cx < br.cx ? ar.x + ar.w : ar.x;
-      var hx2 = ar.cx < br.cx ? br.x : br.x + br.w;
-      if (hx2 < hx1) { var tmp = hx1; hx1 = hx2; hx2 = tmp; }
-      var hy = ar.cy;
-      corridors.push(rect(hx1, hy - d, Math.max(6, hx2 - hx1), d * 2, style));
-      if (isVisited(a)) doors.push(door(ar, e.dir, secret, locked));
-      if (isVisited(b)) doors.push(door(br, opposite(e.dir), secret, locked));
-    } else {
-      var vy1 = ar.cy < br.cy ? ar.y + ar.h : ar.y;
-      var vy2 = ar.cy < br.cy ? br.y : br.y + br.h;
-      if (vy2 < vy1) { var tmp2 = vy1; vy1 = vy2; vy2 = tmp2; }
-      var vx = ar.cx;
-      corridors.push(rect(vx - d, vy1, d * 2, Math.max(6, vy2 - vy1), style));
-      if (isVisited(a)) doors.push(door(ar, e.dir, secret, locked));
-      if (isVisited(b)) doors.push(door(br, opposite(e.dir), secret, locked));
-    }
-
-    if (locked) {
-      var mx2 = (ar.cx + br.cx) / 2;
-      var my2 = (ar.cy + br.cy) / 2;
-      corridors.push(circle(mx2, my2, 3.6, "dmap__lock-bg"));
-      corridors.push(text(mx2, my2 + 2.2, "✕", "dmap__lock", 5, "middle"));
-    }
+  function kindOf(id, state, helpers, known) {
+    var h = state.hero;
+    if (!id) return "empty";
+    if (id === h.location) return "current";
+    if (!known[id]) return "empty";
+    var r = D.ROOMS[id];
+    if (r.sealsRequired && (h.seals || 0) < r.sealsRequired) return "locked";
+    if ((state.visited || []).indexOf(id) === -1) return "unknown";
+    if (r.seal && (h.seals || 0) < 3) return "seal";
+    if (r.monster && helpers.monsterHp(id) > 0) return "foe";
+    if (r.items && r.items.length && (state.loot || []).indexOf(id) === -1) return "loot";
+    return "clear";
   }
 
-  function opposite(dir) {
-    return { north: "south", south: "north", east: "west", west: "east" }[dir];
+  function linked(a, b, dir) {
+    if (!a || !b) return false;
+    return exitsOf(a)[dir] === b;
   }
 
-  function door(r, side, secret, locked) {
-    var cls = "dmap__door" + (secret ? " dmap__door--secret" : "") + (locked ? " dmap__door--locked" : "");
+  function cell(id, state, helpers, known, pick, interactive) {
+    var kind = id ? kindOf(id, state, helpers, known) : "empty";
+    var name = id && state.mapKnown ? pick(D.ROOMS[id].name) : "";
+    var title = name ? ' title="' + esc(name) + '" aria-label="' + esc(name) + '"' : "";
+    var click = interactive && id && kind !== "empty" && kind !== "current"
+      ? ' data-id="' + esc(id) + '" role="button" tabindex="0"'
+      : "";
+    return '<span class="amap__c amap__c--' + kind + '"' + title + click + ">" +
+      GLYPH[kind] + "</span>";
+  }
+
+  function stairsFor(floor, state, helpers, known, pick) {
     var out = [];
-    if (side === "north" || side === "south") {
-      var y = side === "north" ? r.y : r.y + r.h;
-      out.push(line(r.cx - 7, y, r.cx + 7, y, "dmap__door-gap"));
-      out.push(line(r.cx - 6, y, r.cx + 5, y + (side === "north" ? 4 : -4), cls));
-    } else {
-      var x = side === "west" ? r.x : r.x + r.w;
-      out.push(line(x, r.cy - 7, x, r.cy + 7, "dmap__door-gap"));
-      out.push(line(x, r.cy - 6, x + (side === "west" ? 4 : -4), r.cy + 5, cls));
-    }
-    return out.join("");
-  }
-
-  /* --- Комнаты ---------------------------------------------------------- */
-
-  function roomPath(r) {
-    var j = (hash(r.id) % 3) - 1;
-    var x = r.x, y = r.y, w = r.w, h = r.h;
-    return "M" + n(x + 1) + " " + n(y - j) +
-      " L" + n(x + w - 1) + " " + n(y + 1) +
-      " L" + n(x + w + j) + " " + n(y + h - 1) +
-      " L" + n(x + 1) + " " + n(y + h + j) + " Z";
-  }
-
-  function room(id, floor, full) {
-    var r = rectOf(id, floor);
-    var visited = isVisited(id);
-    var current = isCurrent(id);
-    var locked = isLocked(id);
-    var secret = !!SECRET[id];
-    var outdoor = !!OUTDOOR[id];
-    var cls = "dmap__room";
-    if (!visited) cls += " dmap__room--unknown";
-    if (current) cls += " dmap__room--current";
-    if (outdoor) cls += " dmap__room--outdoor";
-    if (locked) cls += " dmap__room--locked";
-    if (secret) cls += " dmap__room--secret";
-
-    var out = [];
-    out.push('<g class="dmap__room-g">');
-    out.push("<title>" + esc(pick(D.ROOMS[id].name)) + "</title>");
-
-    if (current) {
-      out.push(circle(r.cx, r.cy, r.w * 0.85, "dmap__glow", ' fill="url(#' + C.prefix + 'glow)"'));
-    }
-
-    if (ROUND[id]) {
-      out.push(circle(r.cx, r.cy, r.w / 2, cls));
-    } else if (r.spec.path) {
-      out.push(circle(r.cx, r.cy, 7, "dmap__waypoint"));
-      out.push(circle(r.cx, r.cy, 2, "dmap__waypoint-dot"));
-    } else {
-      var wall = { x: r.x - 2.2, y: r.y - 2.2, w: r.w + 4.4, h: r.h + 4.4, id: r.id };
-      out.push(path(roomPath(wall), "dmap__room-wall"));
-      out.push(path(roomPath(r), cls));
-    }
-
-    if (visited) {
-      out.push(furniture(id, r));
-      out.push(markers(id, r, full));
-      out.push(stairs(id, r, floor, full));
-    } else {
-      out.push(text(r.cx, r.cy + 3, "?", "dmap__unknown-mark", 8, "middle"));
-    }
-
-    if (full && visited) out.push(label(id, r));
-
-    if (locked) {
-      out.push(circle(r.x + 6, r.y + 6, 3.8, "dmap__lock-bg"));
-      out.push(text(r.x + 6, r.y + 8, "✕", "dmap__lock", 5, "middle"));
-    }
-
-    out.push("</g>");
-    return out.join("");
-  }
-
-  function markers(id, r, full) {
-    var out = [];
-    var foe = isFoe(id);
-    var loot = hasLoot(id);
-    var secret = !!SECRET[id];
-
-    if (isCurrent(id)) {
-      out.push(circle(r.cx, r.cy, 3, "dmap__you-dot"));
-    }
-    if (foe) {
-      var fx = r.x + r.w - 6;
-      var fy = r.y + 7;
-      out.push(circle(fx, fy, 4.6, "dmap__mark-bg dmap__mark-bg--foe"));
-      out.push(text(fx, fy + 2.4, "!", "dmap__mark dmap__mark--foe", 6, "middle"));
-    }
-    if (loot) {
-      var lx = r.x + r.w - 6;
-      var ly = foe ? r.y + r.h - 6 : r.y + 7;
-      out.push(circle(lx, ly, 4.2, "dmap__mark-bg dmap__mark-bg--loot"));
-      out.push(text(lx, ly + 2, "$", "dmap__mark dmap__mark--loot", 5.2, "middle"));
-    }
-    if (secret) {
-      out.push(text(r.x + 7, r.y + 8, "✦", "dmap__mark dmap__mark--secret", 5.2, "middle"));
-    }
-    return out.join("");
-  }
-
-  function stairs(id, r, floor, full) {
-    var out = [];
-    C.helpers.roomExits(id).forEach(function (e) {
-      if (!e.to || floorOf(e.to) === floor) return;
-      var down = floor === "upper";
-      var x = r.cx;
-      var y = r.cy;
-      if (e.dir === "north") y = r.y + 6;
-      else if (e.dir === "south") y = r.y + r.h - 6;
-      else if (e.dir === "west") x = r.x + 7;
-      else x = r.x + r.w - 7;
-
-      var g = [];
-      g.push(rect(x - 6, y - 4, 12, 8, "dmap__stair"));
-      g.push(line(x - 5, y - 1, x + 5, y - 1, "dmap__stair-line"));
-      g.push(line(x - 5, y + 2, x + 5, y + 2, "dmap__stair-line"));
-      g.push(text(x, y + 2, down ? "↓" : "↑", "dmap__stair-mark", 5.4, "middle"));
-      if (full) {
-        g.push(text(x, y + 9, down ? t("mapStairsDown") : t("mapStairsUp"), "dmap__micro", 4.2, "middle"));
-      }
-      out.push('<g class="dmap__stairs">' + g.join("") + "</g>");
-    });
-    return out.join("");
-  }
-
-  function wrapName(name) {
-    if (name.length <= 13) return [name];
-    var words = name.split(" ");
-    if (words.length === 1) return [name];
-    var mid = Math.ceil(words.length / 2);
-    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
-  }
-
-  function label(id, r) {
-    var name = wrapName(pick(D.ROOMS[id].name));
-    var size = 6.6;
-    var lh = 7.2;
-    var width = 0;
-    name.forEach(function (s) { width = Math.max(width, s.length * 3.1); });
-    var boxW = width + 7;
-    var boxH = name.length * lh + 3;
-    var x = r.cx - boxW / 2;
-    var y = r.cy - boxH / 2 + 2;
-    var out = [];
-    out.push(rect(x, y, boxW, boxH, "dmap__label-bg", ' rx="1.5"'));
-    name.forEach(function (s, i) {
-      out.push(text(r.cx, y + 5 + i * lh, s, "dmap__label", size, "middle"));
-    });
-    return out.join("");
-  }
-
-  /* --- Мебель ----------------------------------------------------------- */
-
-  function frect(r, x, y, w, h) { return rect(r.x + x, r.y + y, w, h, "dmap__furn"); }
-  function fline(r, x1, y1, x2, y2) { return line(r.x + x1, r.y + y1, r.x + x2, r.y + y2, "dmap__furn"); }
-  function fcirc(r, x, y, rad) { return circle(r.x + x, r.y + y, rad, "dmap__furn"); }
-
-  function furniture(id, r) {
-    var out = [];
-    var w = r.w, h = r.h;
-    switch (id) {
-      case "village":
-        out.push(frect(r, 16, 18, 14, 10));
-        out.push(path("M" + (r.x + 14) + " " + (r.y + 18) + " L" + (r.x + 23) + " " + (r.y + 11) + " L" + (r.x + 32) + " " + (r.y + 18), "dmap__furn"));
-        out.push(frect(r, 40, 26, 12, 9));
-        out.push(path("M" + (r.x + 38) + " " + (r.y + 26) + " L" + (r.x + 46) + " " + (r.y + 20) + " L" + (r.x + 54) + " " + (r.y + 26), "dmap__furn"));
-        out.push(frect(r, 92, 18, 14, 10));
-        out.push(path("M" + (r.x + 90) + " " + (r.y + 18) + " L" + (r.x + 99) + " " + (r.y + 11) + " L" + (r.x + 108) + " " + (r.y + 18), "dmap__furn"));
-        out.push(fcirc(r, 70, 38, 4));
-        out.push(fcirc(r, 70, 38, 2));
-        break;
-      case "chapel":
-        out.push(frect(r, w / 2 - 7, 5, 14, 4));
-        out.push(fline(r, w / 2, 9, w / 2, 18));
-        out.push(fline(r, w / 2 - 4, 13, w / 2 + 4, 13));
-        out.push(fline(r, 8, h - 10, w - 8, h - 10));
-        out.push(fline(r, 8, h - 6, w - 8, h - 6));
-        break;
-      case "graveyard":
-        for (var gx = 0; gx < 3; gx++) {
-          for (var gy = 0; gy < 2; gy++) {
-            out.push(frect(r, 12 + gx * 16, 12 + gy * 14, 6, 9));
-          }
-        }
-        out.push(fcirc(r, 54, 34, 5));
-        out.push(fline(r, 54, 39, 54, 43));
-        break;
-      case "road":
-        out.push(frect(r, 14, 5, 6, 10));
-        out.push(fline(r, 17, 5, 17, 15));
-        break;
-      case "gate":
-        out.push(frect(r, 3, 2, 8, 12));
-        out.push(frect(r, w - 11, 2, 8, 12));
-        for (var i = 0; i < 6; i++) out.push(fline(r, w / 2 - 10 + i * 4, 4, w / 2 - 10 + i * 4, 12));
-        break;
-      case "courtyard":
-        out.push(fcirc(r, w / 2, h / 2, 8));
-        out.push(fcirc(r, w / 2, h / 2, 4));
-        out.push(fline(r, w / 2 - 12, h / 2 - 2, w / 2 - 16, h / 2 - 5));
-        out.push(fline(r, w / 2 + 12, h / 2 + 2, w / 2 + 16, h / 2 + 5));
-        out.push(fline(r, 8, h - 8, 12, h - 12));
-        out.push(fline(r, w - 10, 8, w - 6, 12));
-        break;
-      case "nave":
-        for (var cy = 0; cy < 2; cy++) {
-          for (var cx = 0; cx < 4; cx++) {
-            out.push(fcirc(r, 14 + cx * 16, 12 + cy * 20, 2.2));
-          }
-        }
-        out.push(frect(r, w / 2 - 8, 3, 16, 4));
-        out.push(fline(r, w / 2, 7, w / 2, h - 4));
-        break;
-      case "hall":
-        out.push(frect(r, 8, 12, w - 16, 6));
-        out.push(frect(r, 8, 25, w - 16, 6));
-        out.push(fline(r, 6, 10, 6, 31));
-        out.push(fline(r, w - 6, 10, w - 6, 31));
-        break;
-      case "armory":
-        for (var ax = 0; ax < 3; ax++) {
-          out.push(fline(r, 10 + ax * 13, 7, 10 + ax * 13, h - 7));
-          out.push(fline(r, 7 + ax * 13, 14, 13 + ax * 13, 14));
-        }
-        break;
-      case "cell":
-        out.push(frect(r, 6, h - 12, 16, 5));
-        out.push(fline(r, w - 10, 6, w - 10, 14));
-        out.push(fline(r, w - 13, 10, w - 7, 10));
-        break;
-      case "crypt":
-        for (var ni = 0; ni < 3; ni++) {
-          out.push(frect(r, 7, 8 + ni * 11, 7, 7));
-          out.push(frect(r, w - 14, 8 + ni * 11, 7, 7));
-        }
-        out.push(frect(r, w / 2 - 9, h / 2 - 4, 18, 8));
-        break;
-      case "library":
-        for (var bi = 0; bi < 4; bi++) {
-          out.push(frect(r, 8 + bi * 13, 6, 9, 4));
-          out.push(frect(r, 8 + bi * 13, h - 10, 9, 4));
-        }
-        out.push(fline(r, w / 2, 18, w / 2, h - 18));
-        break;
-      case "ossuary":
-        for (var si = 0; si < 6; si++) {
-          var sx = 8 + si * 9;
-          out.push(fcirc(r, sx, 7, 2));
-          out.push(fcirc(r, sx - 0.7, 7, 0.4));
-          out.push(fcirc(r, sx + 0.7, 7, 0.4));
-        }
-        out.push(frect(r, w / 2 - 8, h / 2 - 3, 16, 7));
-        break;
-      case "scriptorium":
-        for (var di = 0; di < 3; di++) {
-          out.push(frect(r, 8 + di * 17, 10, 11, 5));
-          out.push(fline(r, 8 + di * 17, 15, 19 + di * 17, 15));
-          out.push(frect(r, 8 + di * 17, h - 16, 11, 5));
-        }
-        break;
-      case "furnace":
-        out.push(fcirc(r, w / 2, h / 2, 11));
-        out.push(fcirc(r, w / 2, h / 2, 6));
-        out.push(fcirc(r, w / 2 - 3, h / 2 + 2, 1.2));
-        out.push(fcirc(r, w / 2 + 3, h / 2 - 1, 1.2));
-        break;
-      case "tomb":
-        for (var ti = 0; ti < 3; ti++) {
-          out.push(frect(r, 9 + ti * 16, h / 2 - 8, 11, 16));
-        }
-        break;
-      case "choir":
-        for (var ci = 0; ci < 2; ci++) {
-          for (var cj = 0; cj < 3; cj++) {
-            out.push(fcirc(r, 14 + cj * 18, 12 + ci * 22, 2.2));
-          }
-        }
-        out.push(path("M" + (r.x + 8) + " " + (r.y + h - 6) + " Q" + (r.x + w / 2) + " " + (r.y + h - 18) + " " + (r.x + w - 8) + " " + (r.y + h - 6), "dmap__furn"));
-        break;
-      case "throne":
-        out.push(frect(r, 7, 7, w - 14, h - 14));
-        out.push(frect(r, w / 2 - 8, 14, 16, 22));
-        out.push(frect(r, w / 2 - 5, 17, 10, 15));
-        out.push(fcirc(r, 15, 16, 1.4));
-        out.push(fcirc(r, w - 15, 16, 1.4));
-        break;
-      case "vault":
-        out.push(frect(r, w / 2 - 8, h / 2 - 6, 16, 11));
-        out.push(fline(r, w / 2 - 8, h / 2 - 6, w / 2 + 8, h / 2 - 6));
-        out.push(fcirc(r, w / 2, h / 2, 1));
-        break;
-      case "tower":
-        out.push(fcirc(r, w / 2, h / 2, 10));
-        out.push(fcirc(r, w / 2, h / 2, 4));
-        out.push(fline(r, w / 2, h / 2 - 10, w / 2, h / 2 + 10));
-        break;
-      case "pit":
-        out.push(fline(r, 7, 9, w - 7, 9));
-        out.push(fline(r, 9, 15, w - 9, 15));
-        out.push(fline(r, 11, 21, w - 11, 21));
-        out.push(fcirc(r, w - 10, h - 8, 2));
-        break;
-      case "pen":
-        for (var pi = 0; pi < 4; pi++) {
-          out.push(fline(r, 8 + pi * 10, 5, 8 + pi * 10, 11));
-        }
-        out.push(fline(r, 8, 5, 38, 5));
-        out.push(fcirc(r, w - 10, h - 10, 2));
-        break;
-      default:
-        break;
-    }
-    return out.join("");
-  }
-
-  /* --- Сборка ----------------------------------------------------------- */
-
-  function token(cx, cy) {
-    return '<g class="dmap__token">' +
-      circle(cx, cy, 9, "dmap__token-ring") +
-      circle(cx, cy, 6.5, "dmap__token-body") +
-      circle(cx, cy, 2.6, "dmap__token-core") +
-      path("M" + (cx - 1.6) + " " + (cy - 11) + " L" + (cx + 1.6) + " " + (cy - 11) + " L" + cx + " " + (cy - 14.5) + " Z", "dmap__token-nub") +
-      "</g>";
-  }
-
-  /* Короткое имя для коробки соседа: до 14 символов, две строки. */
-  function shortLabel(name) {
-    if (name.length <= 14) return [name];
-    var words = name.split(" ");
-    if (words.length === 1) return [name.slice(0, 13) + "\u2026"];
-    var lines = [], cur = "";
-    words.forEach(function (w) {
-      if ((cur + " " + w).trim().length <= 14) cur = (cur + " " + w).trim();
-      else { if (cur) lines.push(cur); cur = w; }
-    });
-    if (cur) lines.push(cur);
-    return lines.slice(0, 2);
-  }
-
-  function focusRoom(id, floor) {
-    var r = rectOf(id, floor);
-    var foe = isFoe(id);
-    var loot = hasLoot(id);
-    var secret = !!SECRET[id];
-
-    var rw = Math.min(r.w, 120);
-    var rh = Math.min(r.h, 80);
-    var nw = 84, nh = 48;
-    var gap = 26;
-    var tw = 14;
-    var M = 16;
-
-    var cur = { x: -rw / 2, y: -rh / 2, w: rw, h: rh };
-    var boxes = [];
-
-    C.helpers.roomExits(id).forEach(function (e) {
-      var to = e.to;
-      var visited = isVisited(to);
-      var known = visited || isKnown(to);
-      var blocked = isLocked(to) || (D.ROOMS[to] && D.ROOMS[to].sealsRequired &&
-        (C.state.hero.seals || 0) < D.ROOMS[to].sealsRequired);
-      var b = { w: nw, h: nh };
-      if (e.dir === "north") { b.x = -nw / 2; b.y = cur.y - gap - nh; }
-      else if (e.dir === "south") { b.x = -nw / 2; b.y = cur.y + rh + gap; }
-      else if (e.dir === "west") { b.x = cur.x - gap - nw; b.y = -nh / 2; }
-      else { b.x = cur.x + rw + gap; b.y = -nh / 2; }
-      boxes.push({ e: e, box: b, to: to, visited: visited, known: known, blocked: blocked });
-    });
-
-    /* Рамка вокруг всей окрестности. */
-    var minX = cur.x, maxX = cur.x + rw, minY = cur.y, maxY = cur.y + rh;
-    boxes.forEach(function (it) {
-      minX = Math.min(minX, it.box.x); maxX = Math.max(maxX, it.box.x + it.box.w);
-      minY = Math.min(minY, it.box.y); maxY = Math.max(maxY, it.box.y + it.box.h);
-    });
-    var ox = -minX + M, oy = -minY + M;
-    var S = (maxX - minX) + M * 2;
-    var H = (maxY - minY) + M * 2;
-
-    var out = [];
-    out.push('<svg class="dmap dmap--focus' + (foe ? " dmap--focus--danger" : "") +
-      '" viewBox="0 0 ' + n(S) + " " + n(H) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      esc(pick(D.ROOMS[id].name)) + '">');
-    out.push(defs(C.prefix));
-    out.push(rect(0, 0, S, H, "dmap__sheetlight", ' style="fill:url(#' + C.prefix + 'sheet)"'));
-    out.push(rect(0, 0, S, H, "dmap__grid", ' style="fill:url(#' + C.prefix + 'grid)"'));
-    out.push(rect(0, 0, S, H, "dmap__grain", ' style="fill:url(#' + C.prefix + 'grain)"'));
-    out.push('<g transform="translate(' + n(ox) + ',' + n(oy) + ')">');
-
-    /* Коридоры к соседям; неизвестные — пунктиром. */
-    boxes.forEach(function (it) {
-      var b = it.box, dir = it.e.dir;
-      var cls = "dmap__corridor" + (it.visited ? "" : " dmap__corridor--unknown") + (it.blocked ? " dmap__corridor--blocked" : "");
-      if (dir === "north" || dir === "south") {
-        var y1 = dir === "north" ? cur.y : cur.y + rh;
-        var y2 = dir === "north" ? b.y + b.h : b.y;
-        var xm = -tw / 2;
-        out.push(line(xm, y1, xm, y2, cls));
-        out.push(line(xm + tw, y1, xm + tw, y2, cls));
-        if (it.blocked) out.push(rect(xm, (y1 + y2) / 2 - 3, tw, 6, "dmap__bar"));
-      } else {
-        var x1 = dir === "west" ? cur.x : cur.x + rw;
-        var x2 = dir === "west" ? b.x + b.w : b.x;
-        var ym = -tw / 2;
-        out.push(line(x1, ym, x2, ym, cls));
-        out.push(line(x1, ym + tw, x2, ym + tw, cls));
-        if (it.blocked) out.push(rect((x1 + x2) / 2 - 3, ym, 6, tw, "dmap__bar"));
-      }
-    });
-
-    /* Коробки соседей. */
-    boxes.forEach(function (it) {
-      var b = it.box;
-      var cls = "dmap__neighbour" +
-        (it.visited ? " dmap__neighbour--seen" : " dmap__neighbour--unknown") +
-        (it.blocked ? " dmap__neighbour--blocked" : "");
-      out.push(rect(b.x, b.y, b.w, b.h, cls, ' rx="0"'));
-      if (it.visited) {
-        var lines = shortLabel(pick(D.ROOMS[it.to].name));
-        var ly = b.y + b.h / 2 - (lines.length - 1) * 5;
-        lines.forEach(function (ln, i) {
-          out.push(text(b.x + b.w / 2, ly + i * 10, ln, "dmap__nlabel", 8.5, "middle"));
-        });
-        if (it.blocked) out.push(text(b.x + b.w - 7, b.y + 10, "\u2715", "dmap__nmark", 9, "middle"));
-      } else {
-        out.push(text(b.x + b.w / 2, b.y + b.h / 2 + 5, "?", "dmap__nmark dmap__nmark--unknown", 15, "middle"));
-      }
-    });
-
-    /* Текущая комната поверх всего. */
-    out.push(rect(cur.x, cur.y, rw, rh, "dmap__room" + (foe ? " dmap__room--foe" : ""), ' rx="0"'));
-
-    if (foe) {
-      out.push(circle(cur.x + rw - 10, cur.y + 10, 7, "dmap__badge-bg dmap__badge-bg--foe"));
-      out.push(text(cur.x + rw - 10, cur.y + 13, "!", "dmap__badge-txt", 9.5, "middle"));
-    }
-    if (loot) {
-      out.push(circle(cur.x + rw - 10, cur.y + rh - 10, 7, "dmap__badge-bg dmap__badge-bg--loot"));
-      out.push(text(cur.x + rw - 10, cur.y + rh - 7, "$", "dmap__badge-txt dmap__badge-txt--loot", 9, "middle"));
-    }
-    if (secret) out.push(text(cur.x + 10, cur.y + 13, "\u2726", "dmap__badge-txt dmap__badge-txt--secret", 9, "middle"));
-
-    out.push(token(0, 0));
-    out.push("</g>");
-    out.push("</svg>");
-    return out.join("");
-  }
-
-  function defs(prefix) {
-    return '<defs>' +
-      '<radialGradient id="' + prefix + 'glow" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/>' +
-      '<stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>' +
-      "</radialGradient>" +
-      '<linearGradient id="' + prefix + 'sheet" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#efe3c8"/>' +
-      '<stop offset=".45" stop-color="#e6d7b4"/>' +
-      '<stop offset="1" stop-color="#d8c49c"/>' +
-      "</linearGradient>" +
-      '<pattern id="' + prefix + 'grid" width="10" height="10" patternUnits="userSpaceOnUse">' +
-      '<path d="M10 0H0V10" fill="none" stroke="#5a4a36" stroke-width=".45" opacity=".3"/>' +
-      "</pattern>" +
-      '<pattern id="' + prefix + 'hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink)" stroke-width=".9" opacity=".55"/>' +
-      "</pattern>" +
-      '<filter id="' + prefix + 'tex" x="0" y="0" width="100%" height="100%">' +
-      '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>' +
-      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .18  0 0 0 .06 0"/>' +
-      "</filter>" +
-      '<pattern id="' + prefix + 'grain" width="14" height="14" patternUnits="userSpaceOnUse">' +
-      '<circle cx="2" cy="3" r=".5" fill="var(--ink)" opacity=".13"/>' +
-      '<circle cx="9" cy="8" r=".35" fill="var(--ink)" opacity=".1"/>' +
-      '<circle cx="5" cy="12" r=".6" fill="#8a6b3c" opacity=".08"/>' +
-      "</pattern>" +
-      "</defs>";
-  }
-
-  function section(floor, full) {
-    var g = geom(floor);
-    if (!full) g.h = C.panelH[floor];
-    var out = [];
-    out.push(paper(g, C.prefix));
-    out.push(head(floor, g));
-    if (floor === "upper") out.push(monasteryWall(g));
-    var conn = connections(floor);
-    out.push(conn.corridors);
-    var knownCount = 0;
     Object.keys(D.ROOMS).forEach(function (id) {
-      if (floorOf(id) !== floor || !isKnown(id)) return;
-      knownCount++;
-      out.push(room(id, floor, full));
+      if (!known[id] || floorOf(id) !== floor) return;
+      var e = exitsOf(id);
+      Object.keys(e).forEach(function (dir) {
+        var to = e[dir];
+        if (!to || !D.ROOMS[to] || floorOf(to) === floor) return;
+        var down = floor === "upper";
+        out.push((down ? "↓ " : "↑ ") + pick(D.ROOMS[id].name) + " → " + pick(D.ROOMS[to].name));
+      });
     });
-    if (!knownCount) {
-      out.push(text(g.w / 2, g.y0 + g.rows * CELL_H / 2, t("legendUnknown").toUpperCase(), "dmap__empty", 6.2, "middle"));
+    return out;
+  }
+
+  function floorGrid(floor, state, helpers, known, pick, interactive, local) {
+    var ids = Object.keys(D.ROOMS).filter(function (id) { return floorOf(id) === floor; });
+    if (local) {
+      var h = state.hero.location;
+      var near = {};
+      near[h] = true;
+      Object.keys(exitsOf(h)).forEach(function (dir) { near[exitsOf(h)[dir]] = true; });
+      ids = ids.filter(function (id) { return near[id]; });
     }
-    out.push(conn.doors);
-    out.push(cartouche(floor, g));
-    out.push(scaleBar(g));
-    return out.join("");
+    if (!ids.length) return "";
+
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    ids.forEach(function (id) {
+      var r = D.ROOMS[id];
+      minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x);
+      minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.y);
+    });
+
+    function idAt(x, y) {
+      var found = null;
+      ids.forEach(function (id) {
+        var r = D.ROOMS[id];
+        if (r.x === x && r.y === y) found = id;
+      });
+      return found;
+    }
+
+    function shown(id) {
+      return id && kindOf(id, state, helpers, known) !== "empty";
+    }
+
+    var rows = [];
+    for (var y = maxY; y >= minY; y--) {
+      if (y < maxY) {
+        var linkRow = [];
+        for (var x = minX; x <= maxX; x++) {
+          var up = idAt(x, y + 1), down = idAt(x, y);
+          var on = shown(up) && shown(down) && (linked(up, down, "south") || linked(down, up, "north"));
+          linkRow.push(on ? '<span class="amap__link">  │  </span>' : "     ");
+          if (x < maxX) linkRow.push("   ");
+        }
+        rows.push(linkRow.join(""));
+      }
+      var row = [];
+      for (var x2 = minX; x2 <= maxX; x2++) {
+        var id = idAt(x2, y);
+        row.push(cell(id, state, helpers, known, pick, interactive));
+        if (x2 < maxX) {
+          var a = id, b = idAt(x2 + 1, y);
+          var onH = shown(a) && shown(b) && (linked(a, b, "east") || linked(b, a, "west"));
+          row.push(onH ? '<span class="amap__link">───</span>' : "   ");
+        }
+      }
+      rows.push(row.join(""));
+    }
+
+    function blank(row) {
+      return !/amap__c--(current|foe|loot|unknown|locked|clear)|amap__link/.test(row);
+    }
+    while (rows.length && blank(rows[0])) rows.shift();
+    while (rows.length && blank(rows[rows.length - 1])) rows.pop();
+    return rows.join("\n");
+  }
+
+  function legend(t) {
+    var rows = [
+      ["@", t("legendYou"), "current"],
+      ["!", t("legendEnemy"), "foe"],
+      ["$", t("legendLoot"), "loot"],
+      ["?", t("legendUnknown"), "unknown"],
+      ["✕", t("legendLocked"), "locked"],
+      ["◎", t("legendSeal"), "seal"],
+      ["·", t("legendClear"), "clear"]
+    ];
+    return '<details class="amap__legendbox"><summary>' + esc(t("legendTitle")) + "</summary>" +
+      '<ul class="legend amap__legend">' + rows.map(function (r) {
+        return '<li class="legend__item"><span class="legend__mark legend__mark--' + r[2] + '">' +
+          r[0] + "</span><span>" + esc(r[1]) + "</span></li>";
+      }).join("") + "</ul></details>";
+  }
+
+  function block(floor, state, helpers, t, pick, opts) {
+    var known = opts.known || knownSet(state, helpers);
+    var g = floorGrid(floor, state, helpers, known, pick, opts.interactive, opts.local);
+    var here = floorOf(state.hero.location) === floor;
+    var title = t(floor === "lower" ? "floorDepths" : "floorMonastery");
+    var name = here ? (state.mapKnown ? pick(D.ROOMS[state.hero.location].name) : "?") : "";
+    var stairs = stairsFor(floor, state, helpers, known, pick);
+    var body = g
+      ? '<pre class="amap__grid" role="img" aria-label="' + esc(title) + '">' + g + "</pre>"
+      : '<p class="amap__empty">' + esc(t("legendUnknown")) + "</p>";
+    var tail = stairs.length
+      ? '<p class="amap__stairs">' + stairs.map(esc).join(" · ") + "</p>"
+      : "";
+    return '<section class="amap">' +
+      '<div class="amap__head"><span class="amap__title">' + esc(title.toUpperCase()) + "</span>" +
+      (here ? '<span class="amap__here">' + esc(name) + "</span>" : "") +
+      "</div>" + body + tail + "</section>";
   }
 
   function render(opts) {
-    C = {
-      state: opts.state,
-      helpers: opts.helpers,
-      t: opts.t,
-      pick: opts.pick,
-      full: !!opts.full,
-      focus: !!opts.focus,
-      entered: !!opts.entered,
-      prefix: (opts.focus ? "fz" : opts.full ? "fm" : "pm")
-    };
-    C.known = C.helpers.knownIds();
-    C.visited = C.state.visited || [];
-    C.panelH = {};
-
-    if (C.focus) {
-      return focusRoom(C.state.hero.location, floorOf(C.state.hero.location));
-    }
-
-    var full = !!opts.full;
-    var floor = opts.floor || floorOf(C.state.hero.location);
-    ["upper", "lower"].forEach(function (f) {
-      var maxBottom = 0;
-      Object.keys(D.ROOMS).forEach(function (id) {
-        if (floorOf(id) !== f || !isKnown(id)) return;
-        var r = rectOf(id, f);
-        maxBottom = Math.max(maxBottom, r.y + r.h);
-      });
-      var base = geom(f).h;
-      C.panelH[f] = maxBottom ? Math.min(base, Math.max(220, maxBottom + 30)) : base;
-    });
-
-    var w = full ? FULL_W : SHEET_W;
-    var h = full ? FULL_H : C.panelH[floor];
-
-    var out = [];
-    out.push('<svg class="dmap' + (C.entered && !full ? " dmap--entered" : "") + '" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      esc(full ? t("mapFullTitle") : t("mapTitle")) + '">');
-    out.push(defs(C.prefix));
-
-    if (full) {
-      out.push('<g transform="translate(0,0)">' + section("upper", true) + "</g>");
-      out.push('<g transform="translate(' + (SHEET_W + GAP) + ',0)">' + section("lower", true) + "</g>");
-      out.push(notes());
-    } else {
-      out.push(section(floor, false));
-    }
-
-    out.push("</svg>");
-    return out.join("");
-  }
-
-  function notes() {
-    var x = SHEET_W + GAP + PAD;
-    var y = LOWER_H + 22;
-    var out = [];
-    out.push(text(x, y, t("mapStairsTitle").toUpperCase(), "dmap__section", 5, "start"));
-    out.push(text(x, y + 9, t("mapStairsHint"), "dmap__micro", 4.2, "start"));
-    out.push(text(x, y + 19, t("mapScale"), "dmap__micro", 4.2, "start"));
-    return out.join("");
+    var state = opts.state, helpers = opts.helpers, t = opts.t, pick = opts.pick;
+    var floor = opts.floor || floorOf(state.hero.location);
+    var known = knownSet(state, helpers);
+    var single = { interactive: !opts.full, local: !!opts.local, known: known };
+    var out = opts.full
+      ? block("upper", state, helpers, t, pick, { known: known, interactive: true }) +
+        block("lower", state, helpers, t, pick, { known: known, interactive: true })
+      : block(floor, state, helpers, t, pick, single);
+    return '<div class="amap-set' + (opts.full ? " amap-set--full" : "") + '">' + out +
+      legend(t) + "</div>";
   }
 
   root.DUNGEON = {
@@ -9030,9 +7962,7 @@ python3 build.py 2>&1 | tail -1
     return (x >>> 0) / 4294967296;
   }
 
-  function d(n) { return Math.floor(nextRandom() * n) + 1; }
-  function rnd(n) { return Math.floor(nextRandom() * n); }
-  function pick(pair) { if (!pair) return ""; return pair[state.lang] || pair.ru || ""; }
+  function d(n) { return Math.floor(nextRandom() * n) + 1; }  function pick(pair) { if (!pair) return ""; return pair[state.lang] || pair.ru || ""; }
   function t(key) { return D.UI[state.lang][key]; }
   function fmt() {
     var args = Array.prototype.slice.call(arguments, 1), i = 0;
@@ -9264,6 +8194,7 @@ python3 build.py 2>&1 | tail -1
     state.over = null;
     state.hero = newHero(raceId, config.classId, config.abilities, config.name);
     state.hero.presetId = config.presetId || null;
+    state.mapKnown = false;
     state.light = 16;
     state.ash = 0;
     state.peril = 0;
@@ -9308,6 +8239,7 @@ python3 build.py 2>&1 | tail -1
       monsterStatus: {},
       loot: [],
       found: [],
+      mapKnown: false,
       log: [],
       logKinds: [],
       logVersion: 0,
@@ -9425,12 +8357,6 @@ python3 build.py 2>&1 | tail -1
     say(fmt(ok ? t("saveMade") : t("saveFailed"), roll));
     return ok;
   }
-
-  function monsterLabel() {
-    var m = monsterHere();
-    return m ? pick(m.name) : "";
-  }
-
   function levelDrain() {
     var h = hero();
     var st = monsterStatus();
@@ -9482,6 +8408,19 @@ python3 build.py 2>&1 | tail -1
       state.monsterHp[h.location] += regen;
       say(fmt(t("regenerated"), pick(m.name), regen));
     }
+    /* Телеграф: сильный враг тратит ход на замах, следующий удар — тяжелее.
+       У игрока появляется окно на защиту, факел или отступление. */
+    var hd = parseFloat(String(m.hd)) || 1;
+    if (m.boss || hd >= 4) {
+      if (st.windup) {
+        st.windup = 0;
+      } else if (d(6) <= 2) {
+        st.windup = 1;
+        say(fmt(t("windupTell"), pick(m.name)), "fight");
+        return;
+      }
+    }
+
     if (m.spells && h.turn % 3 === 2) {
       var blast = rollDice("1d6+1");
       var half = saveThrow("sp");
@@ -9503,6 +8442,7 @@ python3 build.py 2>&1 | tail -1
       if (!hit) { say(fmt(t("enemyMiss"), pick(m.name)), "fight"); return; }
 
       var dmg = rollDice(dice);
+      if (st.windup) { dmg = Math.ceil(dmg * 1.5); }
       h.hp -= dmg;
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
@@ -9787,13 +8727,19 @@ python3 build.py 2>&1 | tail -1
     buy: function (kind) {
       if (!playing()) return;
       var h = hero();
-      var price = kind === "potion" ? 10 : kind === "torch" ? 5 : 0;
+      var prices = { potion: 10, torch: 5, shield: 15, rumor: 6 };
+      var price = prices[kind];
       if (!price) { say(t("shopUnknown")); return; }
+      if (kind === "shield" && h.items.shield) { say(t("shopHaveShield")); return; }
       if ((h.gold || 0) < price) { say(t("noGold")); return; }
       h.gold -= price;
+      var name = kind === "potion" ? t("invPotion2") : kind === "torch" ? t("invTorch2")
+        : kind === "shield" ? t("invShield") : t("invRumor");
       if (kind === "potion") h.potions += 1;
       if (kind === "torch") state.light = Math.min(30, (state.light || 0) + 6);
-      say(fmt(t("shopBought"), kind === "potion" ? t("invPotion2") : t("invTorch2")));
+      if (kind === "shield") h.items.shield = true;
+      if (kind === "rumor") say(pick(t("rumors")), "event");
+      say(fmt(t("shopBought"), name));
       notify();
       save(true);
     },
@@ -10114,6 +9060,12 @@ python3 build.py 2>&1 | tail -1
       var dest = null;
       exits.forEach(function (e) { if (e.dir === dir) dest = e.to; });
       if (!dest) { say(t("noWay")); return; }
+      /* Боевой режим: из комнаты с живым врагом выйти нельзя — только бой
+         или отступление отдельным действием. */
+      if (monsterAlive() && monsterHp(h.location) > 0) {
+        say(fmt(t("exitBlockedFoe"), pick(monsterHere().name)), "foe");
+        return;
+      }
       var req = room(dest).sealsRequired;
       if (req && (h.seals || 0) < req) { say(fmt(t("sealed"), h.seals || 0)); return; }
       enter(dest);
@@ -10237,6 +9189,16 @@ python3 build.py 2>&1 | tail -1
     return out;
   }
 
+  function exitsLine(here) {
+    var names = [];
+    roomExits(here.id).forEach(function (e) {
+      var d = R.DIRS ? R.DIRS.filter(function (x) { return x.id === e.dir; })[0] : null;
+      var seen = state.visited.indexOf(e.to) !== -1;
+      names.push((d ? pick(d) : e.dir) + " " + pick(room(e.to).name) + (seen ? "" : " ?"));
+    });
+    return fmt(t("cmdExits"), names.join(", "));
+  }
+
   function enter(id) {
     var h = hero();
     h.location = id;
@@ -10251,6 +9213,10 @@ python3 build.py 2>&1 | tail -1
       gainXp(25);
     }
     var here = room(id);
+    if (id === "library" && !state.mapKnown) {
+      state.mapKnown = true;
+      say(t("mapFound"), "event");
+    }
     /* Заголовок места — первым: лог разворачивается хронологически, и эта
        строка становится верхней в блоке «куда я пришёл». */
     say(fmt(t("enterLine"), pick(here.name)), "place");
@@ -10261,6 +9227,7 @@ python3 build.py 2>&1 | tail -1
       say(briefLine(here), "room");
     }
     if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
+    if (full) say(exitsLine(here), "system");
     if (firstVisit) {
       var objs = roomObjects(here);
       if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
@@ -10275,7 +9242,7 @@ python3 build.py 2>&1 | tail -1
     if (firstVisit && here.omen) say(pick(here.omen), "event");
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
-      say(fmt(t("blocksLine"), pick(m.name)));
+      say(fmt(t("blocksLine"), pick(m.name)), "foe");
       /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
@@ -10511,7 +9478,7 @@ python3 build.py 2>&1 | tail -1
 
   var nodes = {
     story: document.getElementById("storyBody"),
-    map: document.getElementById("map"),
+    map: document.getElementById("mapTop"),
     journal: document.getElementById("journal"),
     cmd: document.getElementById("cmdbar"),
     actions: document.getElementById("actions"),
@@ -10619,17 +9586,6 @@ python3 build.py 2>&1 | tail -1
   }
 
   function clear(node) { node.replaceChildren(); }
-
-  function plural(n, forms) {
-    var f = String(forms).split("|");
-    var a = Math.abs(n) % 100;
-    var b = a % 10;
-    if (a > 10 && a < 20) return f[2];
-    if (b > 1 && b < 5) return f[1];
-    if (b === 1) return f[0];
-    return f[2];
-  }
-
   function avatar(classId, size) {
     var span = el("span", "avatar avatar--" + (size || "md"));
     span.innerHTML = root.AVATARS.build(classId);
@@ -10667,15 +9623,6 @@ python3 build.py 2>&1 | tail -1
       return out;
     });
   }
-
-  function modsLine(mods) {
-    var parts = [];
-    R.ABILITY_ORDER.forEach(function (k) {
-      if (mods[k]) parts.push(pick(R.ABILITY_NAMES[k].short) + " " + (mods[k] > 0 ? "+" : "") + mods[k]);
-    });
-    return parts.length ? parts.join(" · ") : "—";
-  }
-
   /* --- Тема ------------------------------------------------------------- */
 
   function readTheme() {
@@ -10745,11 +9692,6 @@ python3 build.py 2>&1 | tail -1
   }
 
   /* --- Создание героя --------------------------------------------------- */
-
-  function allowedClasses(raceId) {
-    return R.CLASSES.filter(function (c) { return E.classAllowed(raceId, c.id); });
-  }
-
   /* Класс задаёт расу: дварф, эльф и полурослик — отдельные классы OSE. */
   function classRaceId(classId) {
     var c = H.klass(classId);
@@ -10789,28 +9731,6 @@ python3 build.py 2>&1 | tail -1
     }
     return "";
   }
-
-  function presetCard(preset) {
-    var active = draft.presetId === preset.id;
-    var b = el("button", "preset" + (active ? " preset--on" : ""));
-    b.type = "button";
-    b.setAttribute("aria-pressed", active ? "true" : "false");
-    b.appendChild(avatar(preset.classId, "sm"));
-
-    var body = el("span", "preset__body");
-    body.appendChild(el("span", "preset__name", pick(preset.name)));
-    body.appendChild(el("span", "preset__meta", pick(H.klass(preset.classId).name)));
-    b.appendChild(body);
-    b.title = pick(preset.tagline);
-    b.appendChild(el("span", "preset__check", "✓"));
-    b.addEventListener("click", function () {
-      draft.presetId = preset.id;
-      draft.custom = null;
-      render();
-    });
-    return b;
-  }
-
   function resumeCard() {
     if (typeof E.peekSave !== "function") return null;
     var info = E.peekSave();
@@ -10908,49 +9828,6 @@ python3 build.py 2>&1 | tail -1
 
     return wrap;
   }
-
-  function enterBar() {
-    var preset = selectedPreset();
-    var config = presetConfig(preset);
-    var custom = !preset && draft.abilities ? {
-      raceId: classRaceId(draft.classId),
-      classId: draft.classId,
-      abilities: draft.abilities,
-      name: draft.name.trim() || null
-    } : null;
-    var bar = el("div", "enterbar");
-
-    var who = el("div", "enterbar__who");
-    if (config) {
-      who.appendChild(avatar(config.classId, "sm"));
-      var info = el("div", "enterbar__info");
-      info.appendChild(el("strong", null, config.name));
-      info.appendChild(el("span", null, pick(H.klass(config.classId).name)));
-      who.appendChild(info);
-    } else if (custom) {
-      who.appendChild(avatar(custom.classId, "sm"));
-      var cinfo = el("div", "enterbar__info");
-      cinfo.appendChild(el("strong", null, custom.name || t("namePlaceholder")));
-      cinfo.appendChild(el("span", null, pick(H.klass(custom.classId).name)));
-      who.appendChild(cinfo);
-    } else {
-      who.appendChild(el("span", "enterbar__hint", t("needHero")));
-    }
-    bar.appendChild(who);
-
-    var enter = el("button", "btn btn--primary", (config || custom) ? t("begin") : t("makeHero"));
-    enter.type = "button";
-    enter.disabled = !config && !custom;
-    if (!config && !custom) enter.title = t("needHero");
-    enter.addEventListener("click", function () {
-      if (config) E.begin(config);
-      else if (custom) E.begin(custom);
-    });
-    bar.appendChild(enter);
-
-    return bar;
-  }
-
   /* --- Комната ---------------------------------------------------------- */
 
   function actLabel(r) {
@@ -10999,11 +9876,6 @@ python3 build.py 2>&1 | tail -1
 
     return sec;
   }
-
-  function renderRoom() {
-    return renderStory();
-  }
-
   function renderFoe(c) {
     var m = H.monsterHere();
     if (!m) return null;
@@ -11395,92 +10267,69 @@ python3 build.py 2>&1 | tail -1
 
   /* --- Карта ------------------------------------------------------------ */
 
-  function mapLegend() {
-    var ul = el("ul", "legend map-legend");
-    [
-      ["◉", t("legendYou"), "current"],
-      ["!", t("legendEnemy"), "foe"],
-      ["$", t("legendLoot"), "loot"],
-      ["✕", t("legendLocked"), "locked"],
-      ["→", t("legendExit"), "current"]
-    ].forEach(function (row) {
-      var li = el("li", "legend__item");
-      li.appendChild(el("span", "legend__mark legend__mark--" + row[2], row[0]));
-      li.appendChild(el("span", null, row[1]));
-      ul.appendChild(li);
-    });
-    return ul;
+
+  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */
+  function routeTo(from, to) {
+    var st = E.getState();
+    var seen = {};
+    var queue = [[from, []]];
+    seen[from] = true;
+    while (queue.length) {
+      var cur = queue.shift();
+      var here = cur[0], path = cur[1];
+      if (here === to) return path;
+      var exits = H.roomExits(here);
+      for (var i = 0; i < exits.length; i++) {
+        var next = exits[i].to;
+        if (seen[next] || !D.ROOMS[next]) continue;
+        if ((st.visited || []).indexOf(next) === -1 && H.knownIds().indexOf(next) === -1) continue;
+        if (D.ROOMS[next].sealsRequired && (st.hero.seals || 0) < D.ROOMS[next].sealsRequired) continue;
+        seen[next] = true;
+        queue.push([next, path.concat([exits[i].dir])]);
+      }
+    }
+    return null;
   }
 
-  function mapSeals(st) {
-    var seals = el("div", "seals");
-    seals.appendChild(el("span", "seals__label", t("sealsTitle")));
-    for (var s = 0; s < 3; s++) {
-      seals.appendChild(el("span", "seal" + (s < (st.hero.seals || 0) ? " seal--open" : ""), "✦"));
+  function travelTo(id) {
+    var st = E.getState();
+    if (!st || st.phase !== "play" || st.over) return;
+    if (!id || id === st.hero.location) return;
+    var path = routeTo(st.hero.location, id);
+    if (!path || !path.length) { showToast(t("noRoute")); return; }
+    for (var i = 0; i < path.length; i++) {
+      E.act("move", path[i]);
+      var now = E.getState();
+      if (!now || now.over || now.phase !== "play") return;
+      if (now.pendingVow) return;
+      if (H.monsterAlive() && H.monsterHp(now.hero.location) > 0) return;
+      if (now.hero.location === id) {
+        if (!nodes.modal.hidden && nodes.modal.classList.contains("modal--map")) showMap();
+        return;
+      }
     }
-    seals.appendChild(el("span", "seals__count", (st.hero.seals || 0) + " / 3"));
-    return seals;
+  }
+
+  function bindMap(scope) {
+    if (!scope) return;
+    scope.querySelectorAll(".amap__c[data-id]").forEach(function (node) {
+      function go() { travelTo(node.getAttribute("data-id")); }
+      node.addEventListener("click", go);
+      node.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); go(); }
+      });
+    });
   }
 
   function renderMap() {
     var st = E.getState();
-    var panel = el("section", "panel panel--map");
-
-    var head = el("div", "panel__head");
-    head.appendChild(el("h3", "panel__title", t("mapTitle")));
-
-    var danger = false;
-    var flags = el("div", "mapflags");
-    if (H.monsterAlive()) { flags.appendChild(el("span", "mapflag mapflag--foe", t("mapFoe"))); danger = true; }
-    if ((st.light || 0) <= 0) { flags.appendChild(el("span", "mapflag mapflag--dark", t("mapDark"))); danger = true; }
-    if (st.pendingVow) flags.appendChild(el("span", "mapflag mapflag--vow", t("mapVow")));
-    var here = H.currentRoom();
-    if (here.items && here.items.length && st.loot.indexOf(st.hero.location) === -1) {
-      flags.appendChild(el("span", "mapflag mapflag--loot", t("mapLoot")));
-    }
-    if (!flags.children.length) flags.appendChild(el("span", "mapflag mapflag--clear", t("mapClear")));
-    head.appendChild(flags);
-    if (danger) panel.classList.add("panel--map--alert");
-    panel.appendChild(head);
-
-    var body = el("div", "map-panel__body");
-
-    var entered = lastMapLoc !== null && lastMapLoc !== st.hero.location;
-    var stepX = 0, stepY = 0;
-    if (entered) {
-      var from = D.ROOMS[lastMapLoc], to = D.ROOMS[st.hero.location];
-      if (from && to) {
-        stepX = (to.x < from.x ? 1 : to.x > from.x ? -1 : 0) * 10;
-        stepY = (to.y < from.y ? 1 : to.y > from.y ? -1 : 0) * 10;
-      }
-    }
-    lastMapLoc = st.hero.location;
-
-    var sheet = el("div", "map-sheet" + (entered ? " map-sheet--enter" : ""));
-    if (entered) {
-      sheet.style.setProperty("--step-x", stepX + "px");
-      sheet.style.setProperty("--step-y", stepY + "px");
-    }
-    sheet.innerHTML = root.DUNGEON.render({
-      state: st, helpers: H, t: t, pick: pick, focus: true, entered: entered
+    if (!nodes.map || !st || !st.hero) return;
+    var bar = el("div", "mapbar");
+    bar.innerHTML = root.DUNGEON.render({
+      state: st, helpers: H, t: t, pick: pick, local: true
     });
-    body.appendChild(sheet);
-
-    var arrows = { north: "\u2191", south: "\u2193", west: "\u2190", east: "\u2192" };
-    var exitsLine = el("div", "exitline");
-    H.roomExits(st.hero.location).forEach(function (e) {
-      var visited = st.visited.indexOf(e.to) !== -1;
-      var nm = visited ? pick(D.ROOMS[e.to].name) : "?";
-      var blocked = e.to && (D.ROOMS[e.to].sealsRequired || 0) > (st.hero.seals || 0);
-      exitsLine.appendChild(el("span", "exitline__item" + (visited ? "" : " exitline__item--unknown"),
-        arrows[e.dir] + " " + nm + (blocked ? " \u2715" : "")));
-    });
-    if (exitsLine.children.length) body.appendChild(exitsLine);
-
-    body.appendChild(mapLegend());
-
-    panel.appendChild(body);
-    nodes.map.replaceChildren(panel);
+    nodes.map.replaceChildren(bar);
+    bindMap(nodes.map);
     nodes.map.hidden = false;
   }
 
@@ -11526,7 +10375,8 @@ python3 build.py 2>&1 | tail -1
       b.appendChild(el("span", "compass__arrow", { north: "↑", east: "→", south: "↓", west: "←" }[dir.id]));
       var label = pick(dir);
       if (exit && exit.secret) label += " ✦";
-      b.appendChild(el("span", "compass__label", label));
+      /* На кнопке — только стрелка, название выхода остаётся в подсказке. */
+      b.setAttribute("aria-label", label);
 
       if (!exit) {
         b.disabled = true;
@@ -12315,8 +11165,6 @@ python3 build.py 2>&1 | tail -1
       renderFinal();
     } else {
       renderGame();
-      /* Живая карта справа: на узких экранах её прячет CSS, на широких она
-         всегда развёрнута и обновляется вместе с комнатой. */
       renderMap();
       if (nodes.map) nodes.map.hidden = false;
     }
@@ -12425,12 +11273,11 @@ python3 build.py 2>&1 | tail -1
 
     var wrap = el("div", "map-full");
     wrap.appendChild(el("p", "hint", t("mapFullLead")));
-    wrap.appendChild(el("p", "hint map-full__hint", t("mapScrollHint")));
     var sheet = el("div", "map-full__sheet");
     sheet.innerHTML = root.DUNGEON.render({ state: st, helpers: H, t: t, pick: pick, full: true });
     wrap.appendChild(sheet);
-    wrap.appendChild(mapLegend());
     nodes.modalBody.replaceChildren(wrap);
+    bindMap(wrap);
 
     nodes.modal.hidden = false;
     document.getElementById("modal-close").focus();
