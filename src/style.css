@@ -4411,3 +4411,9 @@ html[data-theme="matrix"] .journal__list { border-left-color: var(--line); }
     line-height: 1.62;
   }
 }
+
+/* В игре строки журнала занимают всю ширину панели, без пустой полосы. */
+body[data-phase="play"] #story #journal .journal__item,
+body[data-phase="play"] #story #journal .journal__item--room {
+  max-width: 100%;
+}
