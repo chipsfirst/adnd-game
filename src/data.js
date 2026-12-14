@@ -482,6 +482,12 @@
       lightHint: "Свет убывает с каждым ходом. Факелы в луте возвращают его.",
       ashHint: "Луна поднимается с каждым ходом. Чем она выше, тем злее Дом.",
       lightOut: "Последний факел гаснет. В темноте вы бьёте вслепую.",
+      lightLow: "Света осталось на несколько шагов. Факелы в добыче вернут его.",
+      lightLower: "Последний свет дрожит. Ещё немного — и вы будете бить вслепую.",
+      sealFirst: "Первая печать тяжелее, чем кажется: она помнит обет.",
+      sealSecond: "Вторая печать ложится рядом с первой. Дом это замечает.",
+      sealThird: "Третья печать. Тронный зал открыт, и кровь под дверью уже ждёт.",
+      nearDeath: "Кровь на губах. Ещё один такой удар — и Дом запомнит ваше имя.",
       searchDark: "В темноте ничего не разобрать. Нужен свет.",
       restRoused: "Отдых тянется, а луна всё выше.",
       foundTorch: "Факелы: +%d к свету.",
@@ -507,7 +513,9 @@
       ashOmens: [
         "Багровая луна встаёт над кровлей. Твари просыпаются.",
         "Луна в зените. Свет густеет, а в темноте что-то идёт.",
-        "Полная луна. Дом уже дышит вам в затылок."
+        "Полная луна. Дом уже дышит вам в затылок.",
+        "Луна наливается красным. Дом просыпается окончательно.",
+        "Багровая луна стоит в зените. Бежать уже поздно."
       ],
       winVows: "Печати в ваших руках помнят обеты: %s.",
       rumors: [
@@ -515,13 +523,26 @@
         "Смотритель у ворот клянётся: кто вернёт имена, тот и выйдет.",
         "Конюх божится, что в обсерватории спит то, что боится света.",
         "Мальчишка видел, как кровь на стенах шла против ветра — значит, хозяин ещё дышит.",
-        "Лгут, будто Хозяина можно взять простой сталью."
+        "Лгут, будто Хозяина можно взять простой сталью.",
+        "Говорят, обеты не спасают — они только решают, кем ты выйдешь.",
+        "В галерее поют без звука; кто слушал слишком долго, остался там."
       ],
       happenings: [
         { text: "Тьма тянется к огню: пламя проседает.", light: -2 },
         { text: "Стены сочатся тёплой кровью, дышать тяжелее.", ash: 2 },
         { text: "На миг вы видите себя со стороны — и седину на висках.", hp: -1 },
-        { text: "Где-то поёт женский голос. Через миг он обрывается." }
+        { text: "Где-то поёт женский голос. Через миг он обрывается." },
+        { text: "Где-то в глубине Дома бьёт колокол — один раз.", ash: 1 },
+        { text: "По стенам проходит дрожь, и с потолка сыплется сухая известь." },
+        { text: "Тень повторяет ваш шаг с опозданием.", hp: -1 },
+        { text: "В воздухе пахнет тёплым хлебом; через миг запах исчезает.", hp: 1 },
+        { text: "Факел трещит и на миг вспыхивает ярче.", light: 2 },
+        { text: "Кто-то шепчет ваше имя — почти правильно.", ash: 1 },
+        { text: "Под ногами хрустит не камень, а старая кость." },
+        { text: "На полу лежит обол, которого здесь не должно быть.", gold: 1 },
+        { text: "Холод касается затылка; свет кажется тоньше.", light: -1 },
+        { text: "В дальней комнате закрывается дверь." },
+        { text: "Вы слышите, как Дом дышит — вдох длиннее, чем ваш.", ash: 1 }
       ],
       cmdPlaceholder: "команда: осмотреться, идти вперёд, атаковать…",
       cmdExits: "Выходы: %s.",
@@ -561,6 +582,10 @@
         "«Умертвие держится за жизнь, пока горит свет. Погаснет — станет смелее».",
 
         "«Щит в оружейной ещё крепок. Даром — никому».",
+
+        "«Кость просит жизни, кровь — знания, сталь — удара. Выбирай, что тебе нужнее».",
+
+        "«На кухне печь ещё тёплая. Не верь этому».",
 
       ],
       shopBought: "Куплено: %s.",
@@ -825,6 +850,12 @@
       lightHint: "Light burns down every turn. Torches in loot restore it.",
       ashHint: "The moon rises every turn. The higher it climbs, the crueller the House.",
       lightOut: "The last torch dies. In the dark you swing blind.",
+      lightLow: "Only a few steps of light remain. Torches in loot will restore it.",
+      lightLower: "The last light wavers. A little more, and you will swing blind.",
+      sealFirst: "The first seal is heavier than it looks: it remembers the vow.",
+      sealSecond: "The second seal settles beside the first. The House notices.",
+      sealThird: "The third seal. The throne hall is open, and the blood beneath the door is waiting.",
+      nearDeath: "Blood on your lips. One more blow like that, and the House will remember your name.",
       searchDark: "Nothing can be made out in the dark. You need light.",
       restRoused: "The rest drags on, and the moon keeps rising.",
       foundTorch: "Torches: +%d light.",
@@ -850,7 +881,9 @@
       ashOmens: [
         "The crimson moon rises over the roof. The beasts are waking.",
         "The moon stands overhead. The light thickens, and something walks in the dark.",
-        "The moon is full. The House already breathes down your neck."
+        "The moon is full. The House already breathes down your neck.",
+        "The moon fills with red. The House is fully awake.",
+        "The crimson moon stands at its height. It is too late to run."
       ],
       winVows: "The seals in your hands remember your vows: %s.",
       rumors: [
@@ -858,13 +891,26 @@
         "The gatekeeper swears: whoever brings the names back will walk out.",
         "A groom insists something in the observatory fears the light.",
         "A boy saw blood on the walls drift against the wind — the master still breathes.",
-        "A lie: that the master can be taken with plain steel."
+        "A lie: that the master can be taken with plain steel.",
+        "They say vows do not save you — they only decide who walks out.",
+        "In the gallery they sing without sound; whoever listened too long stayed there."
       ],
       happenings: [
         { text: "Darkness reaches for the fire: the flame sinks.", light: -2 },
         { text: "The walls seep warm blood; breathing is harder.", ash: 2 },
         { text: "For a moment you see yourself from outside — and the grey at your temples.", hp: -1 },
-        { text: "Somewhere a woman is singing. A moment later it stops." }
+        { text: "Somewhere a woman is singing. A moment later it stops." },
+        { text: "Somewhere deep in the House a bell strikes — once.", ash: 1 },
+        { text: "A tremor runs through the walls, and dry plaster sifts from the ceiling." },
+        { text: "Your shadow repeats your step a moment late.", hp: -1 },
+        { text: "The air smells of warm bread; a moment later the smell is gone.", hp: 1 },
+        { text: "The torch crackles and flares brighter for a heartbeat.", light: 2 },
+        { text: "Someone whispers your name — almost correctly.", ash: 1 },
+        { text: "What crunches underfoot is not stone, but old bone." },
+        { text: "An obol lies on the floor, a coin that should not be here.", gold: 1 },
+        { text: "Cold touches the back of your neck; the light seems thinner.", light: -1 },
+        { text: "A door closes in a distant room." },
+        { text: "You hear the House breathing — its inhale is longer than yours.", ash: 1 }
       ],
       cmdPlaceholder: "command: look, go forward, attack…",
       cmdExits: "Exits: %s.",
@@ -904,6 +950,10 @@
         "\"A wight clings to life while the light burns. Let it die and the wight grows bold.\"",
 
         "\"The shield in the armoury is still sound. Nobody gets it for free.\"",
+
+        "\"Bone asks for life, blood for knowledge, steel for a blow. Choose what you need most.\"",
+
+        "\"The kitchen oven is still warm. Do not believe it.\"",
 
       ],
       shopBought: "Bought: %s.",

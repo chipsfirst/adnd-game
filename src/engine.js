@@ -289,6 +289,9 @@
     state.ash = 0;
     state.peril = 0;
     state.darkSaid = false;
+    state.lightWarn6 = false;
+    state.lightWarn3 = false;
+    state.nearDeathSaid = false;
     state.torchTurns = 0;
     state.deadline = 60;
     state.combatHintShown = false;
@@ -347,6 +350,9 @@
       light: 16,
       peril: 0,
       darkSaid: false,
+      lightWarn6: false,
+      lightWarn3: false,
+      nearDeathSaid: false,
       menu: { classId: "fighter", abilities: null }
     };
     notify();
@@ -537,6 +543,10 @@
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
       if (h.hp <= 0) { die(); return; }
+      if (!state.over && h.hp <= h.maxHp / 4 && !state.nearDeathSaid) {
+        state.nearDeathSaid = true;
+        say(t("nearDeath"), "event");
+      }
       if (m.special === "paralysis" && !state.over && d(6) <= 3) {
         if (!saveThrow("rsw")) {
           h.paralysed = 1;
@@ -580,6 +590,8 @@
     say(ev.text);
     if (ev.light) state.light = Math.max(0, (state.light || 0) + ev.light);
     if (ev.ash) addAsh(ev.ash);
+    if (ev.gold) gainGold(ev.gold);
+    if (ev.xp) gainXp(ev.xp);
     if (ev.hp) {
       var hh = hero();
       hh.hp = Math.max(1, hh.hp + ev.hp);
@@ -607,6 +619,14 @@
     addAsh(1);
     if ((state.light || 0) > 0) {
       state.light -= 1;
+      if (state.light <= 6 && !state.lightWarn6) {
+        state.lightWarn6 = true;
+        say(t("lightLow"));
+      }
+      if (state.light <= 3 && !state.lightWarn3) {
+        state.lightWarn3 = true;
+        say(t("lightLower"));
+      }
       if (state.light === 0 && !state.darkSaid) {
         state.darkSaid = true;
         say(t("lightOut"));
@@ -1163,6 +1183,9 @@
       state.pendingVow = null;
       say(fmt(t("vowMade"), t(which === "bone" ? "vowBone" : which === "ash" ? "vowAsh" : "vowEmber")));
       say(t(which === "bone" ? "vowGainBone" : which === "ash" ? "vowGainAsh" : "vowGainEmber"));
+      if (h.seals === 1) say(t("sealFirst"), "event");
+      else if (h.seals === 2) say(t("sealSecond"), "event");
+      else if (h.seals === 3) say(t("sealThird"), "event");
       tick();
     },
 
@@ -1360,6 +1383,7 @@
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)), "foe");
+      if (firstVisit && m.cry) say(pick(m.cry), "foe");
       /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }

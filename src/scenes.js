@@ -59,10 +59,38 @@
       omen: { ru: "Плиты тёплые, будто под ними ещё дышат.", en: "The slabs are warm, as if something still breathed beneath them." }
     },
     road: {
+      choices: [
+        {
+          id: "listen",
+          label: { ru: "Прислушаться к реке", en: "Listen to the river" },
+          outcome: { ru: "Под водой звенит колокол — ровно, как метроном. Вы считаете удары, пока не сбиваетесь.", en: "A bell rings under the water, steady as a metronome. You count the strokes until you lose count." },
+          effect: {"xp": 10, "faction": "servants"}
+        },
+        {
+          id: "hedge",
+          label: { ru: "Разобрать сухую изгородь", en: "Pull apart the dead hedge" },
+          outcome: { ru: "В ветках — детский башмак и две монеты. Вы не берёте башмак.", en: "A child shoe and two coins are caught in the branches. You leave the shoe." },
+          effect: {"gold": 2, "xp": 5, "faction": "hunters"}
+        }
+      ],
       glyph: "↟",
       omen: { ru: "Кровь дышит в такт вашим шагам.", en: "The blood breathes in time with your steps." }
     },
     gate: {
+      choices: [
+        {
+          id: "read",
+          label: { ru: "Прочитать надпись вслух", en: "Read the carving aloud" },
+          outcome: { ru: "Слова оседают на языке, как железо. На миг кажется, что врата вас запомнили.", en: "The words settle on your tongue like iron. For a moment the gate seems to remember you." },
+          effect: {"xp": 10, "ash": 1, "faction": "court"}
+        },
+        {
+          id: "spit",
+          label: { ru: "Плюнуть на створку", en: "Spit on the gate" },
+          outcome: { ru: "Железо отвечает привкусом крови. Туман за воротами на миг отступает.", en: "The iron answers with the taste of blood. The fog beyond the gate pulls back for a moment." },
+          effect: {"hp": -1, "light": 2, "faction": "hunters"}
+        }
+      ],
       glyph: "⛓",
       desc: {
         ru: "Кованые створки проржавели насквозь, но всё ещё держат туман. За спиной — сырой свет дня, впереди — двор, заросший чёрной травой.\n\nНа камне выбито: «Кто войдёт — не выйдет тем же». Буквы стёрты ладонями — слишком многие проверяли эту надпись на себе.",
@@ -96,6 +124,20 @@
     },
 
     nave: {
+      choices: [
+        {
+          id: "water",
+          label: { ru: "Зачерпнуть воды", en: "Scoop up the water" },
+          outcome: { ru: "Вода отдаёт железом, но горло отпускает. На дне чаши блестит чужая монета.", en: "The water tastes of iron, but your throat eases. A stranger coin glints at the bottom of the bowl." },
+          effect: {"hp": 2, "gold": 1, "faction": "servants"}
+        },
+        {
+          id: "shell",
+          label: { ru: "Осмотреть раковину", en: "Examine the seashell" },
+          outcome: { ru: "Внутри шумит океан, которого здесь нет. Вы слушаете дольше, чем следовало.", en: "An ocean that is not here roars inside it. You listen longer than you should." },
+          effect: {"xp": 15, "ash": 1, "faction": "court"}
+        }
+      ],
       glyph: "✟",
       desc: {
         ru: "Вода стоит по колено и пахнет железом. Потолок теряется в темноте, и кажется, что зал длиннее, чем стены снаружи.\n\nСтулья прогнили, на возвышении лежит морская раковина — здесь молились не только камню. Рядом каменная чаша для подношений, и золото в ней ещё имеет вес.",
@@ -130,6 +172,20 @@
     },
 
     armory: {
+      choices: [
+        {
+          id: "oil",
+          label: { ru: "Взять банку с маслом", en: "Take the jar of oil" },
+          outcome: { ru: "Масло ещё жидкое. Вы смазываете факел и прячете банку за пазуху.", en: "The oil is still liquid. You grease your torch and tuck the jar away." },
+          effect: {"light": 4, "faction": "rebels"}
+        },
+        {
+          id: "racks",
+          label: { ru: "Обыскать стойки", en: "Search the racks" },
+          outcome: { ru: "Под дальней стойкой — точильный камень и горсть монет. Кто-то бросил их второпях.", en: "Under the far rack lie a whetstone and a handful of coins. Someone dropped them in a hurry." },
+          effect: {"gold": 4, "xp": 5, "faction": "rebels"}
+        }
+      ],
       glyph: "⚔",
       desc: {
         ru: "Стойки пусты, крюки выгнуты — оружие снимали в спешке. В углу под паутиной лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость.\n\nВ воздухе гудит, будто рядом пчелиный рой. Источник гула не виден, и это хуже всего.",
@@ -140,6 +196,20 @@
     },
 
     cell: {
+      choices: [
+        {
+          id: "cot",
+          label: { ru: "Разобрать койку", en: "Strip the cot" },
+          outcome: { ru: "Под соломой — сухая роза и три монеты. Роза пахнет пылью, а не цветком.", en: "Under the straw lie a dried rose and three coins. The rose smells of dust, not flowers." },
+          effect: {"gold": 3, "hp": 1, "faction": "servants"}
+        },
+        {
+          id: "notches",
+          label: { ru: "Сосчитать зарубки", en: "Count the notches" },
+          outcome: { ru: "Сорок семь. Последняя — свежая, и рядом кто-то нацарапал ваше имя.", en: "Forty-seven. The last is fresh, and beside it someone has scratched your name." },
+          effect: {"xp": 10, "ash": 1, "faction": "court"}
+        }
+      ],
       glyph: "⛓",
       desc: {
         ru: "Узкая комната: продавленная койка, портрет хозяйки лицом к стене, на гвозде — кольчуга, зашитая грубой нитью.\n\nКто-то готовился уходить: у двери сложены вещи, но пыль на них не тронута. Уйти он не успел.",
@@ -198,6 +268,20 @@
     },
 
     ossuary: {
+      choices: [
+        {
+          id: "skulls",
+          label: { ru: "Поправить черепа", en: "Set the skulls straight" },
+          outcome: { ru: "Кости ложатся ровно, и в зале становится тише. Черепа будто кивают.", en: "The bones settle straight, and the hall grows quieter. The skulls seem to nod." },
+          effect: {"hp": 2, "xp": 10, "faction": "servants"}
+        },
+        {
+          id: "bone",
+          label: { ru: "Взять кость на память", en: "Take a bone as a keepsake" },
+          outcome: { ru: "Кость тёплая, будто её только что держали. Вы прячете её за пазуху.", en: "The bone is warm, as if someone had just held it. You tuck it away." },
+          effect: {"xp": 5, "ash": 1, "faction": "hunters"}
+        }
+      ],
       glyph: "☠",
       desc: {
         ru: "Стены сложены из черепов, и пустые глазницы смотрят в одну точку — вверх. В центре зала парит фигура в лохмотьях, сжимая вторую печать.\n\nПод ней на полу прочерчен круг. Внутри круга нет ни пыли, ни костей — только гладкий камень.",
@@ -232,16 +316,44 @@
     },
 
     furnace: {
+      choices: [
+        {
+          id: "coals",
+          label: { ru: "Заглянуть в топку", en: "Look into the firebox" },
+          outcome: { ru: "В саже проступает имя, написанное пальцем. Вы не успеваете его прочитать.", en: "A name appears in the soot, written by a finger. You do not have time to read it." },
+          effect: {"xp": 10, "ash": 1, "faction": "court"}
+        },
+        {
+          id: "tongs",
+          label: { ru: "Взять щипцы", en: "Take the tongs" },
+          outcome: { ru: "Щипцы тяжёлые и ещё тёплые. На рукояти — чужие вмятины от пальцев.", en: "The tongs are heavy and still warm. Someone else fingerprints are pressed into the handle." },
+          effect: {"gold": 3, "xp": 5, "faction": "rebels"}
+        }
+      ],
       glyph: "♨",
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи.\n\nЗа ней, в огне, лежит третья печать. Жар идёт волнами, и воздух над полом дрожит.",
-        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises.\n\nBehind it, in the flame, lies the third seal. The heat comes in waves, and the air above the floor shivers."
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи.\n\nЗа ней, в огне, что-то блестит. Жар идёт волнами, и воздух над полом дрожит.",
+        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises.\n\nBehind it, something glints in the flame. The heat comes in waves, and the air above the floor shivers."
       },
       omen: { ru: "Жар бьёт в лицо, хотя печь мертва.", en: "Heat strikes your face, though the furnace is dead." },
       after: { ru: "Шлак остывает и трескается. Печать обжигает пальцы.", en: "The slag cools and cracks. The seal burns your fingers." }
     },
 
     choir: {
+      choices: [
+        {
+          id: "listen",
+          label: { ru: "Слушать пение", en: "Listen to the singing" },
+          outcome: { ru: "Столбы крови поворачиваются к вам. В голове звучит гимн, которого вы не знаете.", en: "The pillars of blood turn toward you. A hymn you do not know sounds in your head." },
+          effect: {"xp": 15, "ash": 1, "faction": "court"}
+        },
+        {
+          id: "bench",
+          label: { ru: "Обыскать банкетку", en: "Search the bench" },
+          outcome: { ru: "Под скамьёй — склянка и обрывок нот. Ноты написаны кровью.", en: "Under the bench lie a vial and a scrap of music. The notes are written in blood." },
+          effect: {"potions": 1, "xp": 5, "faction": "rebels"}
+        }
+      ],
       glyph: "♪",
       desc: {
         ru: "Потолок вздымается вверх, как рёбра кита. Вдоль стен стоят фигуры в капюшонах — не люди, а столбы крови. Они поют без звука, и от этого ноют зубы.\n\nВосточная стена отзывается пустотой, если постучать. У ближней скамьи кто-то обронил склянку.",
@@ -262,15 +374,44 @@
     },
 
     vault: {
+      choices: [
+        {
+          id: "box",
+          label: { ru: "Открыть шкатулку", en: "Open the strongbox" },
+          outcome: { ru: "Внутри золото и записка: «Всё, что здесь есть, уже ваше. Это и есть цена».", en: "Inside lie gold and a note: \"Everything here is already yours. That is the price.\"" },
+          effect: {"gold": 5, "xp": 10, "faction": "court"}
+        },
+        {
+          id: "statue",
+          label: { ru: "Коснуться статуи", en: "Touch the statue" },
+          outcome: { ru: "Камень тёплый. Под ладонью что-то бьётся — медленно, как сердце.", en: "The stone is warm. Something beats under your palm — slowly, like a heart." },
+          effect: {"hp": -2, "xp": 15, "ash": 1, "faction": "hunters"}
+        }
+      ],
       glyph: "◈",
       desc: {
         ru: "Пыльная комната без окон. На постаменте — шкатулка с золотом, рядом два зелья и щит.\n\nВ углу стоит статуя — слишком живая на вид, но она не двигается. На её плече осела пыль столетий.",
         en: "A dusty windowless room. On a pedestal lies a strongbox of gold, two potions and a shield beside it.\n\nA statue stands in the corner — far too alive to look at, but it does not move. Centuries of dust have settled on its shoulders."
       },
-      omen: { ru: "Пыль здесь не поднимается — её что-то держит.", en: "The dust will not rise here — something holds it down." }
+      omen: { ru: "Пыль здесь не поднимается — её что-то держит.", en: "The dust will not rise here — something holds it down." },
+      after: { ru: "Пыль оседает. Статуя стоит нетронутой — но теперь вы уверены, что она смотрит.", en: "The dust settles. The statue stands untouched — but now you are certain it is watching." }
     },
 
     tomb: {
+      choices: [
+        {
+          id: "name",
+          label: { ru: "Прочитать имя на саркофаге", en: "Read the name on the sarcophagus" },
+          outcome: { ru: "Одно и то же имя на всех плитах. Вы произносите его вслух — и пыль на миг замирает.", en: "The same name on every slab. You say it aloud, and the dust pauses." },
+          effect: {"xp": 10, "ash": 1, "faction": "servants"}
+        },
+        {
+          id: "lid",
+          label: { ru: "Сдвинуть крышку", en: "Shift a lid" },
+          outcome: { ru: "Под крышкой — золото и сухая рука, сжимающая его. Вы разжимаете пальцы.", en: "Beneath the lid lie gold and a dry hand clutching it. You pry the fingers open." },
+          effect: {"gold": 4, "hp": -2, "faction": "hunters"}
+        }
+      ],
       glyph: "⚰",
       desc: {
         ru: "Саркофаги стоят вплотную, и на каждом вырезано одно и то же имя. Плиты сдвинуты изнутри.\n\nВ дальнем конце, в клубах пыли, стоит забинтованная фигура. Она не дышит, но ждёт.",
@@ -281,6 +422,20 @@
     },
 
     pen: {
+      choices: [
+        {
+          id: "straw",
+          label: { ru: "Разворошить солому", en: "Rake the straw" },
+          outcome: { ru: "В соломе — костяной свисток и клочок шерсти. Свисток отзывается низким звуком.", en: "A bone whistle and a tuft of wool lie in the straw. The whistle answers with a low note." },
+          effect: {"xp": 5, "faction": "rebels"}
+        },
+        {
+          id: "call",
+          label: { ru: "Позвать в темноту", en: "Call into the dark" },
+          outcome: { ru: "Темнота отвечает дыханием. Вы отступаете на шаг — она на шаг ближе.", en: "The dark answers with breathing. You step back; it comes a step closer." },
+          effect: {"hp": -1, "xp": 10, "ash": 1, "faction": "hunters"}
+        }
+      ],
       glyph: "❖",
       desc: {
         ru: "Псарня, разломанная изнутри. Солома, кости, глубокие борозды в полу.\n\nВ темноте горят два глаза, и слышно дыхание размером с кузнечный мех.",
@@ -291,6 +446,20 @@
     },
 
     tower: {
+      choices: [
+        {
+          id: "scope",
+          label: { ru: "Заглянуть в треснувший телескоп", en: "Look through the cracked telescope" },
+          outcome: { ru: "Багровая луна ближе, чем должна быть. В трещине стекла — чей-то зрачок.", en: "The crimson moon is closer than it should be. In the crack of the lens, someone pupil." },
+          effect: {"xp": 15, "ash": 1, "faction": "court"}
+        },
+        {
+          id: "rule",
+          label: { ru: "Забрать медную линейку", en: "Take the brass rule" },
+          outcome: { ru: "Линейка тяжёлая, с делениями не в ту сторону. Вы всё равно её берёте.", en: "The rule is heavy, its markings running the wrong way. You take it anyway." },
+          effect: {"gold": 2, "xp": 5, "faction": "rebels"}
+        }
+      ],
       glyph: "♜",
       desc: {
         ru: "Телескоп давно упал и треснул. На стенах — царапины, будто кто-то считал дни.\n\nВ нише сидит гаргулья. Нельзя понять, статуя это или нет — и от этого холодеют руки.",
@@ -301,6 +470,20 @@
     },
 
     pit: {
+      choices: [
+        {
+          id: "keys",
+          label: { ru: "Разобрать ключи", en: "Sort the keys" },
+          outcome: { ru: "Один ключ тёплый. Вы не знаете, что он открывает, но прячете его отдельно.", en: "One key is warm. You do not know what it opens, but you keep it apart." },
+          effect: {"xp": 10, "faction": "rebels"}
+        },
+        {
+          id: "chains",
+          label: { ru: "Подёргать цепи", en: "Tug the chains" },
+          outcome: { ru: "Цепи отвечают звоном из темноты. Кто-то ещё держит другой конец.", en: "The chains answer with a clink from the dark. Someone is holding the other end." },
+          effect: {"hp": -1, "xp": 5, "ash": 1, "faction": "servants"}
+        }
+      ],
       glyph: "▽",
       desc: {
         ru: "Ступени ведут вниз, в комнату, где пахнет мокрой шкурой и железом.\n\nЗдесь что-то ело — и продолжает есть. Кости сложены аккуратной кучкой, будто в шутку.",

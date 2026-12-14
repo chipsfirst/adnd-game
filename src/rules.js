@@ -380,175 +380,206 @@
   var MONSTERS = {
     kobold: {
       id: "kobold", name: { ru: "Кобольд", en: "Kobold" },
+      cry: { ru: 'Стой! Это моё! Всё моё!', en: 'Stop! Mine! All mine!' },
       hd: "1/2", hp: 3, ac: 7, thac0: 19, attacks: ["1d3"], xp: 10, morale: 6,
       desc: { ru: "Мелкий злобный ящеролюд с рогатым шлемом и ржавым копьём.", en: "A small vicious lizard-man in a horned helmet with a rusty spear." }
     },
     rat: {
       id: "rat", name: { ru: "Гигантская крыса", en: "Giant Rat" },
+      cry: { ru: 'Из темноты — сухой визг и стук когтей.', en: 'A dry squeal and the click of claws come out of the dark.' },
       hd: "1/2", hp: 4, ac: 7, thac0: 19, attacks: ["1d2"], xp: 12, morale: 5,
       special: "disease",
       desc: { ru: "Размером с собаку, с жёлтыми зубами и дурными намерениями.", en: "Dog-sized, with yellow teeth and bad intentions." }
     },
     goblin: {
       id: "goblin", name: { ru: "Гоблин", en: "Goblin" },
+      cry: { ru: 'Ещё один! Бей по коленям!', en: 'Another one! Hit the knees!' },
       hd: "1-1", hp: 4, ac: 6, thac0: 19, attacks: ["1d4"], xp: 20, morale: 7,
       desc: { ru: "Кривой, жилистый, с тесаком и очень плохим характером.", en: "Crooked and wiry, with a cleaver and a very bad temper." }
     },
     stirge: {
       id: "stirge", name: { ru: "Кровосос", en: "Stirge" },
+      cry: { ru: 'Кровосос садится на потолок и ждёт.', en: 'The stirge settles on the ceiling and waits.' },
       hd: "1+1", hp: 5, ac: 8, thac0: 18, attacks: ["1d3"], xp: 40, morale: 8,
       special: "drain",
       desc: { ru: "Кожистый комар величиной с кошку, пьёт кровь.", en: "A leathery mosquito the size of a cat, drinking blood." }
     },
     skeleton: {
       id: "skeleton", name: { ru: "Скелет", en: "Skeleton" }, weakness: "blunt",
+      cry: { ru: 'Кости стучат, как счётчик: раз, два, три.', en: 'The bones click like a counter: one, two, three.' },
       hd: "1", hp: 6, ac: 7, thac0: 19, attacks: ["1d6"], xp: 30, morale: 12,
       undead: true, halfFromEdged: true,
       desc: { ru: "Кости, собранные чужой волей; не спит и не отступает.", en: "Bones assembled by another's will; it neither sleeps nor retreats." }
     },
     orc: {
       id: "orc", name: { ru: "Орк", en: "Orc" },
+      cry: { ru: 'Орк сплёвывает и поднимает тесак.', en: 'The orc spits and raises its cleaver.' },
       hd: "1", hp: 7, ac: 6, thac0: 19, attacks: ["1d6"], xp: 30, morale: 8,
       desc: { ru: "Тяжёлый, клыкастый, в кольчуге из чужих колец.", en: "Heavy and tusked, in a mail of other people's rings." }
     },
     hobgoblin: {
       id: "hobgoblin", name: { ru: "Хобгоблин", en: "Hobgoblin" },
+      cry: { ru: '«Дисциплина», — говорит хобгоблин и поднимает щит.', en: '"Discipline," says the hobgoblin, and raises its shield.' },
       hd: "1+1", hp: 8, ac: 5, thac0: 18, attacks: ["1d6"], xp: 40, morale: 8,
       desc: { ru: "Дисциплинированный и злой: война у него ремесло.", en: "Disciplined and cruel: war is his trade." }
     },
     ghoul: {
       id: "ghoul", name: { ru: "Упырь", en: "Ghoul" }, weakness: "light",
+      cry: { ru: 'Оно произносит ваше имя — без голоса.', en: 'It speaks your name without a voice.' },
       hd: "2", hp: 10, ac: 6, thac0: 18, attacks: ["1d4", "1d4"], xp: 90, morale: 9,
       undead: true, special: "paralysis",
       desc: { ru: "Пахнет землёй и мясом; его прикосновение отнимает движение.", en: "Smells of earth and meat; its touch takes away movement." }
     },
     bugbear: {
       id: "bugbear", name: { ru: "Багбир", en: "Bugbear" },
+      cry: { ru: 'Багбир выходит из тени там, где её не было.', en: 'The bugbear steps out of a shadow that was not there.' },
       hd: "3+1", hp: 15, ac: 5, thac0: 17, attacks: ["2d4"], xp: 135, morale: 9,
       desc: { ru: "Мохнатая гора мышц, которая умеет подкрадываться.", en: "A shaggy mountain of muscle that knows how to sneak." }
     },
     ogre: {
       id: "ogre", name: { ru: "Огр", en: "Ogre" },
+      cry: { ru: '«Маленький. Вкусный. Иди сюда».', en: '"Small. Tasty. Come here."' },
       hd: "4+1", hp: 18, ac: 5, thac0: 16, attacks: ["1d8"], xp: 250, morale: 10,
       desc: { ru: "Дубина, шкуры и аппетит без меры.", en: "A club, hides and an appetite without measure." }
     },
     owlbear: {
       id: "owlbear", name: { ru: "Совомедведь", en: "Owlbear" }, weakness: "fire",
+      cry: { ru: 'Совомедведь щёлкает клювом и бьёт лапой в пол.', en: 'The owlbear snaps its beak and strikes the floor.' },
       hd: "5", hp: 20, ac: 5, thac0: 15, attacks: ["1d6", "1d6"], xp: 350, morale: 10,
       special: "hug",
       desc: { ru: "Клюв, перья и медвежья злость; обнимает так, что трещат рёбра.", en: "Beak, feathers and a bear's rage; its hug cracks ribs." }
     },
     wight: {
       id: "wight", name: { ru: "Умертвие", en: "Wight" }, weakness: "light",
+      cry: { ru: 'Умертвие поднимает руку: «Останься». Слово пахнет землёй.', en: 'The wight raises a hand: "Stay." The word smells of earth.' },
       hd: "4+3", hp: 12, ac: 6, thac0: 17, attacks: ["1d4"], xp: 450, morale: 11,
       undead: true, special: "drain",
       desc: { ru: "Тёмная фигура в лохмотьях; её касание тянет жизнь.", en: "A dark figure in rags; its touch pulls life away." }
     },
     gargoyle: {
       id: "gargoyle", name: { ru: "Гаргулья", en: "Gargoyle" },
+      cry: { ru: 'Камень поворачивает голову. Пыль сыплется с плеч.', en: 'The stone turns its head. Dust falls from its shoulders.' },
       hd: "4+4", hp: 20, ac: 5, thac0: 16, attacks: ["1d4", "1d6"], xp: 400, morale: 11,
       magicToHit: true,
       desc: { ru: "Каменная тварь, которая притворялась статуей.", en: "A stone beast that pretended to be a statue." }
     },
     wraith: {
       id: "wraith", name: { ru: "Призрак", en: "Wraith" },
+      cry: { ru: 'Призрак не говорит. В голове звучит: «Ты уже был здесь».', en: 'The wraith does not speak. In your head: "You have been here before."' },
       hd: "5+3", hp: 15, ac: 6, thac0: 16, attacks: ["1d6"], xp: 600, morale: 12,
       undead: true, special: "drain",
       desc: { ru: "Тень без лица, холодная, как чужая могила.", en: "A faceless shadow, cold as another's grave." }
     },
     mummy: {
       id: "mummy", name: { ru: "Мумия", en: "Mummy" }, weakness: "fire",
+      cry: { ru: 'Из бинтов вырывается вздох, которому триста лет.', en: 'A sigh three hundred years old escapes the bandages.' },
       hd: "6+3", hp: 20, ac: 5, thac0: 14, attacks: ["1d8"], xp: 700, morale: 12,
       undead: true, special: "mummyRot",
       desc: { ru: "Пропитанная смолой вечность, идущая на тебя.", en: "Resin-soaked eternity walking toward you." }
     },
     troll: {
       id: "troll", name: { ru: "Тролль", en: "Troll" }, weakness: "fire",
+      cry: { ru: '«Ещё один обед», — говорит тролль и улыбается.', en: '"Another meal," says the troll, and smiles.' },
       hd: "6+6", hp: 28, ac: 4, thac0: 14, attacks: ["1d4+3", "1d4+3"], xp: 900, morale: 11,
       special: "regeneration",
       desc: { ru: "Регенерирует и не понимает, почему вы ещё живы.", en: "Regenerates, and cannot see why you are still alive." }
     },
     basilisk: {
       id: "basilisk", name: { ru: "Василиск", en: "Basilisk" },
+      cry: { ru: 'Василиск моргает. Один раз. Этого достаточно.', en: 'The basilisk blinks. Once. That is enough.' },
       hd: "6+1", hp: 28, ac: 4, thac0: 13, attacks: ["1d8"], xp: 900, morale: 10,
       special: "petrify",
       desc: { ru: "Взгляд обращает в камень; подходить нужно с закрытыми глазами.", en: "Its gaze turns flesh to stone; you must approach blind." }
     },
     lich: {
       id: "lich", name: { ru: "Хозяин Дома", en: "Master of the House" },
+      cry: { ru: '«Ты пришёл за именем, — говорит он. — Я его помню».', en: '"You came for a name," he says. "I remember it."' },
       hd: "11", hp: 24, ac: 6, thac0: 15, attacks: ["1d6"], xp: 4000, morale: 15,
       undead: true, special: "paralysis", boss: true, spells: true,
       desc: { ru: "Тот, кто не согласился умирать, и Дом согласился с ним.", en: "One who refused to die, and the House agreed with him." }
     },
     zombie: {
       id: "zombie", name: { ru: "Зомби", en: "Zombie" }, weakness: "blunt",
+      cry: { ru: 'Зомби тянется к вам, не поднимая головы.', en: 'The zombie reaches for you without lifting its head.' },
       hd: "2", hp: 9, ac: 8, thac0: 18, attacks: ["1d8"], xp: 20, morale: 12,
       undead: true,
       desc: { ru: "Мёртвый крестьянин, которого подняли без спешки и без воли. Идёт, пока держат ноги.", en: "A dead peasant raised without haste or will. It walks as long as its legs hold." }
     },
     carrion: {
       id: "carrion", name: { ru: "Падальщик", en: "Carrion Crawler" },
+      cry: { ru: 'Щупальца тянутся к вам раньше, чем тело.', en: 'The tentacles reach you before the body does.' },
       hd: "3+1", hp: 14, ac: 7, thac0: 17, attacks: ["1d4"], xp: 75, morale: 9,
       special: "paralysis",
       desc: { ru: "Многоножка с щупальцами, от прикосновения которых цепенеет тело. Питается тем, что не убежало.", en: "A centipede whose tentacles numb the body. It feeds on whatever fails to run." }
     },
     ghast: {
       id: "ghast", name: { ru: "Упырь-гаст", en: "Ghast" },
+      cry: { ru: 'Вонь идёт раньше него. Он уже рядом.', en: 'The stench arrives before it. It is already close.' },
       hd: "4", hp: 18, ac: 4, thac0: 16, attacks: ["1d4", "1d4"], xp: 175, morale: 11,
       undead: true, special: "paralysis",
       desc: { ru: "Упырь, который голодал слишком долго. Вонь идёт раньше него, а паралич — вместе с когтями.", en: "A ghoul that starved too long. Its stench arrives first; paralysis comes with the claws." }
     },
     shadow: {
       id: "shadow", name: { ru: "Тень", en: "Shadow" },
+      cry: { ru: 'Тень повторяет ваш шаг и улыбается.', en: 'The shadow repeats your step and smiles.' },
       hd: "3+3", hp: 16, ac: 7, thac0: 17, attacks: ["1d4"], xp: 125, morale: 12,
       undead: true, special: "drain",
       desc: { ru: "Плоская темнота без лица. Её касание тянет не кровь, а силу.", en: "Flat darkness without a face. Its touch pulls not blood but strength." }
     },
     wolf: {
       id: "wolf", name: { ru: "Волк", en: "Wolf" },
+      cry: { ru: 'Волк не рычит. Он просто идёт на вас.', en: 'The wolf does not growl. It simply comes at you.' },
       hd: "2+2", hp: 12, ac: 7, thac0: 18, attacks: ["1d6"], xp: 50, morale: 8,
       desc: { ru: "Худой, мокрый и очень голодный. Охотится стаей, даже если стая осталась одна.", en: "Lean, wet and very hungry. It hunts as a pack even when the pack is gone." }
     },
     bandit: {
       id: "bandit", name: { ru: "Разбойник", en: "Bandit" },
+      cry: { ru: '«Кошелёк или имя. Выбирай».', en: '"Purse or name. Choose."' },
       hd: "1", hp: 6, ac: 6, thac0: 19, attacks: ["1d6"], xp: 15, morale: 8,
       desc: { ru: "Человек с ножом и своей правдой. Берёт золото, пока не встретит сталь.", en: "A man with a knife and his own truth. Takes gold until he meets steel." }
     },
     cultist: {
       id: "cultist", name: { ru: "Сектант", en: "Cultist" },
+      cry: { ru: '«Луна уже смотрит», — говорит сектант и поднимает нож.', en: '"The moon is already watching," says the cultist, and lifts the knife.' },
       hd: "1", hp: 5, ac: 7, thac0: 19, attacks: ["1d6"], xp: 15, morale: 9,
       desc: { ru: "Поёт гимн луне и верит, что та отвечает. Иногда действительно отвечает.", en: "Sings a hymn to the moon and believes it answers. Sometimes it does." }
     },
     werewolf: {
       id: "werewolf", name: { ru: "Оборотень", en: "Werewolf" },
+      cry: { ru: '«Уходи, — говорит зверь человеческим голосом. — Пока я прошу».', en: '"Leave," says the beast in a human voice. "While I am asking."' },
       hd: "4", hp: 18, ac: 5, thac0: 16, attacks: ["2d4"], xp: 200, morale: 10,
       magicToHit: true,
       desc: { ru: "Человек, который перестал выбирать, когда меняться. Обычная сталь ему не указ.", en: "A person who stopped choosing when to change. Ordinary steel means nothing to it." }
     },
     minotaur: {
       id: "minotaur", name: { ru: "Минотавр", en: "Minotaur" },
+      cry: { ru: 'Рёв бьёт в стены и возвращается втрое громче.', en: 'The roar strikes the walls and returns three times louder.' },
       hd: "6", hp: 27, ac: 6, thac0: 14, attacks: ["1d6", "1d6"], xp: 450, morale: 12,
       desc: { ru: "Бык с человеческими руками и старым лабиринтом в голове. Рвёт и бодает.", en: "A bull with human hands and an old labyrinth in its head. It gores and tears." }
     },
     gelatinous: {
       id: "gelatinous", name: { ru: "Студень", en: "Gelatinous Cube" },
+      cry: { ru: 'Студень медленно поворачивает прозрачное тело.', en: 'The cube slowly turns its transparent body.' },
       hd: "4", hp: 18, ac: 8, thac0: 16, attacks: ["2d4"], xp: 125, morale: 12,
       special: "paralysis",
       desc: { ru: "Прозрачный куб, который медленно чистит коридор. Внутри видны чужие кошели и кости.", en: "A transparent cube slowly cleaning the corridor. Other people's purses and bones float inside." }
     },
     spectre: {
       id: "spectre", name: { ru: "Спектр", en: "Spectre" },
+      cry: { ru: 'Спектр шепчет список имён. Ваше — в конце.', en: 'The spectre whispers a list of names. Yours is last.' },
       hd: "6+3", hp: 27, ac: 4, thac0: 14, attacks: ["1d8"], xp: 725, morale: 12,
       undead: true, special: "drain",
       desc: { ru: "Тень умершего, которая помнит только голод. Её удар отнимает жизнь вместе с уровнем.", en: "A dead shadow that remembers only hunger. Its blow takes life and a level with it." }
     },
     manticore: {
       id: "manticore", name: { ru: "Мантикора", en: "Manticore" },
+      cry: { ru: 'Мантикора смеётся человеческим, слишком человеческим смехом.', en: 'The manticore laughs a human, far too human laugh.' },
       hd: "6+3", hp: 25, ac: 4, thac0: 14, attacks: ["1d4", "1d4", "1d6"], xp: 725, morale: 11,
       desc: { ru: "Лев с крыльями и человечьим лицом. Смеётся и бьёт когтями и хвостом.", en: "A lion with wings and a human face. It laughs and strikes with claws and tail." }
     },
     chimera: {
       id: "chimera", name: { ru: "Химера", en: "Chimera" },
+      cry: { ru: 'Три глотки рычат вразнобой, и все смотрят на вас.', en: 'Three throats snarl out of time, and all of them watch you.' },
       hd: "9", hp: 40, ac: 4, thac0: 12, attacks: ["1d4", "1d4", "2d6"], xp: 1100, morale: 12,
       desc: { ru: "Лев, козёл и дракон, собранные в одно злое целое. Рвёт когтями и бодает.", en: "Lion, goat and dragon assembled into one cruel whole. It tears and gores." }
     }
