@@ -3854,6 +3854,8 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
 .journal__item--fight::before { content: "✕"; color: var(--danger); }
 .journal__item--system::before { content: "·"; color: var(--faint); font-size: 1.3em; top: 0.35em; }
 .journal__item--event::before { content: "✦"; color: var(--accent); }
+.journal__item--choice { color: var(--ink-2); }
+.journal__item--choice::before { content: "›"; color: var(--accent); }
 
 .journal__item.is-typing::after {
   content: "▍";

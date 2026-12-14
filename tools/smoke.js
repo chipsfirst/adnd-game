@@ -56,6 +56,8 @@ function fresh(name) {
 (function () {
   console.log("\nЖурнал");
   var st = fresh();
+  check("блок выбора есть в журнале", st.log.indexOf(H.t("choicePrompt")) !== -1 && st.log.some(function (l) { return /^\[1\] /.test(l); }));
+  check("блок выбора стоит в конце стартового текста", /^\[2\] /.test(st.log[st.log.length - 1] || ""), st.log[st.log.length - 1]);
   var before = st.log.slice();
   E.act("wait");
   check("старые записи остались выше", before.every(function (line, i) { return st.log[i] === line; }));

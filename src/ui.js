@@ -598,6 +598,14 @@
     }, 16);
   }
 
+  function pinJournalToBottom(node) {
+    if (!node) return;
+    var set = function () { node.scrollTop = node.scrollHeight; };
+    set();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(set);
+    setTimeout(set, 60);
+  }
+
   function renderJournal() {
     var st = E.getState();
     var key = [st.logVersion || 0, st.hero.turn, st.pendingVow ? 1 : 0, st.lang].join("|");
@@ -644,7 +652,7 @@
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    if (listEl) pinJournalToBottom(listEl);
   }
 
   /* --- Карта ------------------------------------------------------------ */

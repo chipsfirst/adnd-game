@@ -298,6 +298,7 @@
     state.combatHintShown = false;
     state.variants = {};
     state.chosen = {};
+    state.choiceLogged = {};
     state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
     state.ending = null;
     state.deathCause = null;
@@ -317,6 +318,7 @@
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
     if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
+    logChoices(state.hero.location);
     notify();
     save(true);
     return true;
@@ -345,6 +347,7 @@
       pending: null,
       pendingVow: null,
       chosen: {},
+      choiceLogged: {},
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
       ash: 0,
@@ -715,6 +718,7 @@
     } else if (r.after) {
       say(pick(r.after));
     }
+    logChoices(h.location);
     h.effects = {};
   }
 
@@ -732,6 +736,7 @@
       say(fmt(t("monsterFlees"), pick(m.name)));
       awardSeal();
       gainXp(Math.floor((m.xp || 0) / 2));
+      logChoices(hero().location);
       return true;
     }
     return false;
@@ -1096,7 +1101,7 @@
          нежити сверх первой минус 2 за каждый уровень клирика сверх первого. */
       var hd = Math.max(1, Math.floor(parseFloat(String(m.hd)) || 1));
       var need = 7 + 2 * (hd - 1) - 2 * (h.level - 1);
-      if (need <= 2) { say(t("turnSuccess")); state.monsterHp[h.location] = 0; awardSeal(); gainXp(Math.floor((m.xp || 0) / 2)); tick(); return; }
+      if (need <= 2) { say(t("turnSuccess")); state.monsterHp[h.location] = 0; awardSeal(); gainXp(Math.floor((m.xp || 0) / 2)); logChoices(h.location); tick(); return; }
       if (need > 12) { say(t("turnFail")); tick(); return; }
       var roll = needRoll(6, t("turnBtn"));
       var extra = needRoll(6, t("turnBtn"));
@@ -1105,6 +1110,7 @@
         say(t("turnSuccess"));
         awardSeal();
         gainXp(Math.floor((m.xp || 0) / 2));
+        logChoices(h.location);
       } else {
         say(t("turnFail"));
       }
@@ -1303,6 +1309,23 @@
     for (var i = 0; i < parts.length; i++) say(parts[i], "room");
   }
 
+  /* Блок «Что вы сделаете?» дублируется в журнал один раз на комнату,
+     когда выбор доступен: нет живого врага и вариант ещё не выбран. */
+  function logChoices(id) {
+    var r = room(id);
+    if (!r || !r.choices || !r.choices.length) return;
+    if (state.over) return;
+    if (state.chosen && state.chosen[id]) return;
+    if (r.monster && (state.monsterHp[id] || 0) > 0) return;
+    if (!state.choiceLogged) state.choiceLogged = {};
+    if (state.choiceLogged[id]) return;
+    state.choiceLogged[id] = true;
+    say(t("choicePrompt"), "choice");
+    r.choices.forEach(function (ch, i) {
+      say("[" + (i + 1) + "] " + pick(ch.label), "choice");
+    });
+  }
+
   function briefLine(r) {
     var names = [];
     roomExits(r.id).forEach(function (e) {
@@ -1387,6 +1410,7 @@
       /* Чем выше луна, тем чаще твари застают врасплох. */
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
+    logChoices(id);
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -1470,12 +1494,14 @@
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
       if (!s.chosen) s.chosen = {};
+      if (!s.choiceLogged) s.choiceLogged = {};
       if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
       if (typeof s.ending === "undefined") s.ending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
       state = s;
+      logChoices(state.hero.location);
       notify();
       return true;
     } catch (e) { return false; }
