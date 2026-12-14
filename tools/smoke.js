@@ -49,10 +49,20 @@ function fresh(name) {
   check("герой дошёл до комнаты с врагом", H.monsterAlive() && H.monsterHp(at) > 0, at);
   E.act("move", "west");
   check("выход закрыт", st.hero.location === at, st.hero.location);
-  check("журнал объясняет запрет", /не даёт пройти/.test(st.log[0] || ""), st.log[0]);
+  check("журнал объясняет запрет", /не даёт пройти/.test(st.log[st.log.length - 1] || ""), st.log[st.log.length - 1]);
 })();
 
-/* 2. Слоты: сохранение и загрузка возвращают состояние. */
+/* 2. Журнал растёт вниз: старые записи остаются выше, новая — в конце. */
+(function () {
+  console.log("\nЖурнал");
+  var st = fresh();
+  var before = st.log.slice();
+  E.act("wait");
+  check("старые записи остались выше", before.every(function (line, i) { return st.log[i] === line; }));
+  check("новая запись в конце", /Вы ждёте/.test(st.log[st.log.length - 1] || ""), st.log[st.log.length - 1]);
+})();
+
+/* 3. Слоты: сохранение и загрузка возвращают состояние. */
 (function () {
   console.log("\nСохранения");
   var st = fresh();
@@ -69,7 +79,7 @@ function fresh(name) {
   check("хиты вернулись", after.hero.hp === 5, String(after.hero.hp));
 })();
 
-/* 3. Новая партия сбрасывает свет, печати и золото. */
+/* 4. Новая партия сбрасывает свет, печати и золото. */
 (function () {
   console.log("\nНовая партия");
   var st = fresh();
@@ -85,7 +95,7 @@ function fresh(name) {
   check("золото 0", freshState.hero.gold === 0, String(freshState.hero.gold));
 })();
 
-/* 4. Телеграф: сильный враг иногда тратит ход на замах. */
+/* 5. Телеграф: сильный враг иногда тратит ход на замах. */
 (function () {
   console.log("\nТелеграф атак");
   var st = fresh();

@@ -185,13 +185,14 @@
   /* kind — тип записи для оформления журнала: room, fight, system, event.
      Лог остаётся массивом строк, типы лежат рядом, чтобы старые сейвы читались. */
   function say(text, kind) {
-    state.log.unshift(text);
+    state.log.push(text);
     if (!state.logKinds) state.logKinds = [];
-    state.logKinds.unshift(kind || "");
+    state.logKinds.push(kind || "");
     state.logVersion = (state.logVersion || 0) + 1;
     if (state.log.length > MAX_LOG) {
-      state.log.length = MAX_LOG;
-      state.logKinds.length = MAX_LOG;
+      var extra = state.log.length - MAX_LOG;
+      state.log.splice(0, extra);
+      state.logKinds.splice(0, extra);
     }
   }
 
@@ -313,9 +314,9 @@
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
-    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
+    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     notify();
     save(true);
     return true;
@@ -1298,9 +1299,8 @@
 
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
-    /* Новые записи показываются сверху: первый абзац добавляем последним,
-       чтобы он оказался выше второго. */
-    for (var i = parts.length - 1; i >= 0; i--) say(parts[i], "room");
+    /* Журнал растёт вниз: абзацы идут в естественном порядке. */
+    for (var i = 0; i < parts.length; i++) say(parts[i], "room");
   }
 
   function briefLine(r) {
@@ -1343,43 +1343,43 @@
     if (state.visited.indexOf(id) === -1) state.visited.push(id);
     h.effects = {};
     h.paralysed = 0;
-    tick();
     if (!state.visitedBefore) state.visitedBefore = {};
     var firstVisit = !state.visitedBefore[id];
-    if (firstVisit) {
-      state.visitedBefore[id] = true;
-      gainXp(25);
-    }
+    if (firstVisit) state.visitedBefore[id] = true;
     var here = room(id);
-    if (id === "library" && !state.mapKnown) {
-      state.mapKnown = true;
-      say(t("mapFound"), "event");
-    }
     var full = firstVisit || state.verbose === true;
-    /* Лог показывает новые записи сверху, поэтому добавляем строки в обратном
-       порядке: последняя добавленная встанет первой. */
     state.variants = state.variants || {};
     if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-    if (firstVisit && state.verbose) {
-      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-      var extra = alt || (D.EXTRA && D.EXTRA[id]);
-      if (extra) say(pick(extra), "room");
-    }
+
+    /* Журнал растёт вниз: сначала место и описание, затем время и враг. */
+    say(fmt(t("enterLine"), pick(here.name)), "place");
     if (firstVisit && here.omen) say(pick(here.omen), "event");
-    if (firstVisit) {
-      var objs = roomObjects(here);
-      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
-    }
-    if (full) say(t("whatNow"), "system");
-    if (full) say(exitsLine(here), "system");
-    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
     if (full && here.desc) {
       describeRoom(here);
     } else {
       say(briefLine(here), "room");
     }
-    say(fmt(t("enterLine"), pick(here.name)), "place");
-    if (firstVisit && here.omen) say(pick(here.omen), "event");
+    if (firstVisit && state.verbose) {
+      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+      var extra = alt || (D.EXTRA && D.EXTRA[id]);
+      if (extra) say(pick(extra), "room");
+    }
+    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
+    if (firstVisit) {
+      var objs = roomObjects(here);
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
+    }
+    if (full) say(exitsLine(here), "system");
+    if (full) say(t("whatNow"), "system");
+
+    if (firstVisit) gainXp(25);
+    if (id === "library" && !state.mapKnown) {
+      state.mapKnown = true;
+      say(t("mapFound"), "event");
+    }
+    tick();
+    if (state.over) return;
+
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)), "foe");

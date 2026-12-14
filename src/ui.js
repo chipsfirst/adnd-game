@@ -590,7 +590,7 @@
       shown = Math.min(text.length, shown + step);
       node.textContent = text.slice(0, shown);
       var sc = node.closest ? node.closest(".journal__list") : null;
-      if (sc) sc.scrollTop = 0;
+      if (sc) sc.scrollTop = sc.scrollHeight;
       if (shown >= text.length) {
         clearInterval(timer);
         node.classList.remove("is-typing");
@@ -622,19 +622,19 @@
       var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
       fresh = Math.min(fresh, st.log.length, 8);
       var kinds = st.logKinds || [];
-      /* Новые записи сверху: при входе в комнату сразу видно, что произошло,
-         без прокрутки вверх. */
+      var firstFresh = st.log.length - fresh;
+      /* Журнал растёт вниз: свежие записи в конце списка. */
       for (var i = 0; i < st.log.length; i++) {
         var entry = st.log[i];
         var kind = kinds[i] || "";
         var cls = "journal__item";
         if (kind) cls += " journal__item--" + kind;
-        if (i < fresh) cls += " journal__item--new";
-        if (i === 0) cls += " journal__item--latest";
+        if (i >= firstFresh) cls += " journal__item--new";
+        if (i === st.log.length - 1) cls += " journal__item--latest";
         var li = el("li", cls);
         var text = hyphenate(entry);
         list.appendChild(li);
-        if (i === 0 && fresh > 0) typeInto(li, text);
+        if (i === st.log.length - 1 && fresh > 0) typeInto(li, text);
         else li.textContent = text;
       }
       seenLogVersion = st.logVersion || 0;
@@ -644,7 +644,7 @@
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) listEl.scrollTop = 0;
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -1456,7 +1456,7 @@
   }
 
   function syncLive(st) {
-    var text = st && st.log && st.log.length && st.phase === "play" ? st.log[0] : "";
+    var text = st && st.log && st.log.length && st.phase === "play" ? st.log[st.log.length - 1] : "";
     if (text !== lastLive) {
       lastLive = text;
       nodes.live.textContent = text;

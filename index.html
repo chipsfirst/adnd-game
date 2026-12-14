@@ -7234,13 +7234,14 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
   /* kind — тип записи для оформления журнала: room, fight, system, event.
      Лог остаётся массивом строк, типы лежат рядом, чтобы старые сейвы читались. */
   function say(text, kind) {
-    state.log.unshift(text);
+    state.log.push(text);
     if (!state.logKinds) state.logKinds = [];
-    state.logKinds.unshift(kind || "");
+    state.logKinds.push(kind || "");
     state.logVersion = (state.logVersion || 0) + 1;
     if (state.log.length > MAX_LOG) {
-      state.log.length = MAX_LOG;
-      state.logKinds.length = MAX_LOG;
+      var extra = state.log.length - MAX_LOG;
+      state.log.splice(0, extra);
+      state.logKinds.splice(0, extra);
     }
   }
 
@@ -7362,9 +7363,9 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     state.log = [];
     say(fmt(D.UI[state.lang].introLine, hero().name, pick(c.name)));
     say(D.UI[state.lang].introLine2);
-    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
+    if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
     notify();
     save(true);
     return true;
@@ -8347,9 +8348,8 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
 
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
-    /* Новые записи показываются сверху: первый абзац добавляем последним,
-       чтобы он оказался выше второго. */
-    for (var i = parts.length - 1; i >= 0; i--) say(parts[i], "room");
+    /* Журнал растёт вниз: абзацы идут в естественном порядке. */
+    for (var i = 0; i < parts.length; i++) say(parts[i], "room");
   }
 
   function briefLine(r) {
@@ -8392,43 +8392,43 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     if (state.visited.indexOf(id) === -1) state.visited.push(id);
     h.effects = {};
     h.paralysed = 0;
-    tick();
     if (!state.visitedBefore) state.visitedBefore = {};
     var firstVisit = !state.visitedBefore[id];
-    if (firstVisit) {
-      state.visitedBefore[id] = true;
-      gainXp(25);
-    }
+    if (firstVisit) state.visitedBefore[id] = true;
     var here = room(id);
-    if (id === "library" && !state.mapKnown) {
-      state.mapKnown = true;
-      say(t("mapFound"), "event");
-    }
     var full = firstVisit || state.verbose === true;
-    /* Лог показывает новые записи сверху, поэтому добавляем строки в обратном
-       порядке: последняя добавленная встанет первой. */
     state.variants = state.variants || {};
     if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-    if (firstVisit && state.verbose) {
-      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-      var extra = alt || (D.EXTRA && D.EXTRA[id]);
-      if (extra) say(pick(extra), "room");
-    }
+
+    /* Журнал растёт вниз: сначала место и описание, затем время и враг. */
+    say(fmt(t("enterLine"), pick(here.name)), "place");
     if (firstVisit && here.omen) say(pick(here.omen), "event");
-    if (firstVisit) {
-      var objs = roomObjects(here);
-      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
-    }
-    if (full) say(t("whatNow"), "system");
-    if (full) say(exitsLine(here), "system");
-    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
     if (full && here.desc) {
       describeRoom(here);
     } else {
       say(briefLine(here), "room");
     }
-    say(fmt(t("enterLine"), pick(here.name)), "place");
-    if (firstVisit && here.omen) say(pick(here.omen), "event");
+    if (firstVisit && state.verbose) {
+      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+      var extra = alt || (D.EXTRA && D.EXTRA[id]);
+      if (extra) say(pick(extra), "room");
+    }
+    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
+    if (firstVisit) {
+      var objs = roomObjects(here);
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
+    }
+    if (full) say(exitsLine(here), "system");
+    if (full) say(t("whatNow"), "system");
+
+    if (firstVisit) gainXp(25);
+    if (id === "library" && !state.mapKnown) {
+      state.mapKnown = true;
+      say(t("mapFound"), "event");
+    }
+    tick();
+    if (state.over) return;
+
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
       say(fmt(t("blocksLine"), pick(m.name)), "foe");
@@ -9257,7 +9257,7 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
       shown = Math.min(text.length, shown + step);
       node.textContent = text.slice(0, shown);
       var sc = node.closest ? node.closest(".journal__list") : null;
-      if (sc) sc.scrollTop = 0;
+      if (sc) sc.scrollTop = sc.scrollHeight;
       if (shown >= text.length) {
         clearInterval(timer);
         node.classList.remove("is-typing");
@@ -9289,19 +9289,19 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
       var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
       fresh = Math.min(fresh, st.log.length, 8);
       var kinds = st.logKinds || [];
-      /* Новые записи сверху: при входе в комнату сразу видно, что произошло,
-         без прокрутки вверх. */
+      var firstFresh = st.log.length - fresh;
+      /* Журнал растёт вниз: свежие записи в конце списка. */
       for (var i = 0; i < st.log.length; i++) {
         var entry = st.log[i];
         var kind = kinds[i] || "";
         var cls = "journal__item";
         if (kind) cls += " journal__item--" + kind;
-        if (i < fresh) cls += " journal__item--new";
-        if (i === 0) cls += " journal__item--latest";
+        if (i >= firstFresh) cls += " journal__item--new";
+        if (i === st.log.length - 1) cls += " journal__item--latest";
         var li = el("li", cls);
         var text = hyphenate(entry);
         list.appendChild(li);
-        if (i === 0 && fresh > 0) typeInto(li, text);
+        if (i === st.log.length - 1 && fresh > 0) typeInto(li, text);
         else li.textContent = text;
       }
       seenLogVersion = st.logVersion || 0;
@@ -9311,7 +9311,7 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) listEl.scrollTop = 0;
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -10123,7 +10123,7 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
   }
 
   function syncLive(st) {
-    var text = st && st.log && st.log.length && st.phase === "play" ? st.log[0] : "";
+    var text = st && st.log && st.log.length && st.phase === "play" ? st.log[st.log.length - 1] : "";
     if (text !== lastLive) {
       lastLive = text;
       nodes.live.textContent = text;
