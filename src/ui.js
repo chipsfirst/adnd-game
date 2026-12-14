@@ -24,7 +24,8 @@
   var THEMES = [
     { id: "ash", name: { ru: "Терминал", en: "Terminal" }, color: "#050505" },
     { id: "parchment", name: { ru: "Бумага", en: "Paper" }, color: "#f4f1e8" },
-    { id: "phosphor", name: { ru: "Фосфор", en: "Phosphor" }, color: "#04140a" }
+    { id: "phosphor", name: { ru: "Фосфор", en: "Phosphor" }, color: "#04140a" },
+    { id: "matrix", name: { ru: "Матрица", en: "Matrix" }, color: "#000000" }
   ];
 
   var draft = {

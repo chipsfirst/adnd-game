@@ -317,6 +317,8 @@
     var rumors = (D.UI[state.lang] && D.UI[state.lang].rumors) || [];
     if (rumors.length) say(rumors[d(rumors.length) - 1]);
     if (room(state.hero.location).desc) describeRoom(room(state.hero.location));
+    var startExtra = roomExtra(state.hero.location, true);
+    if (startExtra) say(pick(startExtra), "room");
     logChoices(state.hero.location);
     notify();
     save(true);
@@ -1301,6 +1303,13 @@
     return out;
   }
 
+  function roomExtra(id, fixed) {
+    state.variants = state.variants || {};
+    if (state.variants[id] === undefined) state.variants[id] = fixed ? 0 : d(2) - 1;
+    var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+    return alt || (D.EXTRA && D.EXTRA[id]) || null;
+  }
+
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
     /* Журнал растёт вниз: абзацы идут в естественном порядке. */
@@ -1371,9 +1380,6 @@
     if (firstVisit) state.visitedBefore[id] = true;
     var here = room(id);
     var full = firstVisit || state.verbose === true;
-    state.variants = state.variants || {};
-    if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-
     /* Журнал растёт вниз: сначала место и описание, затем время и враг. */
     say(fmt(t("enterLine"), pick(here.name)), "place");
     if (firstVisit && here.omen) say(pick(here.omen), "event");
@@ -1382,9 +1388,8 @@
     } else {
       say(briefLine(here), "room");
     }
-    if (firstVisit && state.verbose) {
-      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-      var extra = alt || (D.EXTRA && D.EXTRA[id]);
+    if (firstVisit) {
+      var extra = roomExtra(id);
       if (extra) say(pick(extra), "room");
     }
     if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
