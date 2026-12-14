@@ -510,6 +510,7 @@
     stepBack: "Назад",
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
+    choiceHint: "Введите номер варианта в строке команд.",
       ashOmens: [
         "Багровая луна встаёт над кровлей. Твари просыпаются.",
         "Луна в зените. Свет густеет, а в темноте что-то идёт.",
@@ -878,6 +879,7 @@
     stepBack: "Back",
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
+    choiceHint: "Enter the option number in the command line.",
       ashOmens: [
         "The crimson moon rises over the roof. The beasts are waking.",
         "The moon stands overhead. The light thickens, and something walks in the dark.",

@@ -2833,34 +2833,6 @@ body[data-phase="menu"] .footer { display: none; }
 .dicetray > summary { font-size: 0.6rem; letter-spacing: 0.12em; }
 .dicetray > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-/* --- Выбор в комнате -------------------------------------------------- */
-.choice {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-}
-.choice__title {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.choice__row { display: flex; flex-wrap: wrap; gap: 7px; }
-.choice__btn {
-  padding: 7px 11px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: background .13s, color .13s, border-color .13s;
-}
-.choice__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.choice__done { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
-
 /* ======================================================================
    СВЕТЛАЯ ТЕМА «БУМАГА»: тёмный текст на светлой бумаге, без потери контраста.
    ====================================================================== */
@@ -2909,9 +2881,9 @@ html[data-theme="parchment"] .panel, html[data-theme="parchment"] .classcard, ht
   background: #ffffff;
   border-color: var(--line);
   color: var(--ink);
-}html[data-theme="parchment"] .topbar, html[data-theme="parchment"] .footer{ background: #f4f1e8; }/* Текст, html[data-theme="parchment"] .beast__name, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .panel__title, html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .final__title, html[data-theme="parchment"] .enterbar__info strong, html[data-theme="parchment"] .modal__title{ color: #111111; text-shadow: none; }html[data-theme="parchment"] .journal__item, html[data-theme="parchment"] .choice__done{ color: #1d1d1d; }
+}html[data-theme="parchment"] .topbar, html[data-theme="parchment"] .footer{ background: #f4f1e8; }/* Текст, html[data-theme="parchment"] .beast__name, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .panel__title, html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .final__title, html[data-theme="parchment"] .enterbar__info strong, html[data-theme="parchment"] .modal__title{ color: #111111; text-shadow: none; }html[data-theme="parchment"] .journal__item{ color: #1d1d1d; }
 
-html[data-theme="parchment"] .journal__item { color: #333333; }html[data-theme="parchment"] .hint, html[data-theme="parchment"] .panel__meta, html[data-theme="parchment"] .statusbar__count, html[data-theme="parchment"] .statusbar__act, html[data-theme="parchment"] .saverow__label, html[data-theme="parchment"] .invslot__count, html[data-theme="parchment"] .skillrow__name, html[data-theme="parchment"] .choice__title{ color: #444444; }
+html[data-theme="parchment"] .journal__item { color: #333333; }html[data-theme="parchment"] .hint, html[data-theme="parchment"] .panel__meta, html[data-theme="parchment"] .statusbar__count, html[data-theme="parchment"] .statusbar__act, html[data-theme="parchment"] .saverow__label, html[data-theme="parchment"] .invslot__count, html[data-theme="parchment"] .skillrow__name{ color: #444444; }
 
 html[data-theme="parchment"] .statusbar__light,
 html[data-theme="parchment"] .statusbar__ash { color: #111111; }
@@ -3057,8 +3029,6 @@ html[data-theme="parchment"] .actgroup__title,
 html[data-theme="parchment"] .eyebrow,
 html[data-theme="parchment"] .panel__meta,
 html[data-theme="parchment"] .footer__key kbd { color: #444444; }
-html[data-theme="parchment"] .choice__btn { color: #111111; border-color: rgba(0, 0, 0, 0.45); }
-html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-color: #111111; color: #ffffff; }
 
 /* --- Журнал — главная лента слева, карта справа от него ---------------- */
 @media (min-width: 1321px) {
@@ -3089,16 +3059,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
 /* --- Кости под листом персонажа --------------------------------------- */
 .panel--dice { padding: 10px 12px; }
 .panel--dice .dicetray { padding-top: 0; border-top: 0; }
-
-/* --- Выбор в журнале -------------------------------------------------- */
-.panel--journal .choice {
-  margin: 0 0 8px;
-  padding: 8px 0 10px;
-  border-top: 0;
-  border-bottom: 1px dashed var(--line);
-}
-.choice__key { color: var(--muted); font-family: var(--mono); }
-.choice__btn { display: inline-flex; align-items: center; gap: 6px; }
 
 /* «Готовые герои» — свёрнутая вкладка на главной. */
 .panel--presets > summary {

@@ -298,7 +298,6 @@
     state.combatHintShown = false;
     state.variants = {};
     state.chosen = {};
-    state.choiceLogged = {};
     state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
     state.ending = null;
     state.deathCause = null;
@@ -347,7 +346,6 @@
       pending: null,
       pendingVow: null,
       chosen: {},
-      choiceLogged: {},
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
       ash: 0,
@@ -1317,13 +1315,15 @@
     if (state.over) return;
     if (state.chosen && state.chosen[id]) return;
     if (r.monster && (state.monsterHp[id] || 0) > 0) return;
-    if (!state.choiceLogged) state.choiceLogged = {};
-    if (state.choiceLogged[id]) return;
-    state.choiceLogged[id] = true;
+    /* Блок уже в журнале — не дублируем; если он вытеснен старыми
+       записями, при входе в комнату покажем варианты снова. */
+    var first = "[" + 1 + "] " + pick(r.choices[0].label);
+    if (state.log.indexOf(first) !== -1) return;
     say(t("choicePrompt"), "choice");
     r.choices.forEach(function (ch, i) {
       say("[" + (i + 1) + "] " + pick(ch.label), "choice");
     });
+    say(t("choiceHint"), "choice");
   }
 
   function briefLine(r) {
@@ -1494,7 +1494,6 @@
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
       if (!s.chosen) s.chosen = {};
-      if (!s.choiceLogged) s.choiceLogged = {};
       if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
       if (typeof s.ending === "undefined") s.ending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];

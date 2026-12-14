@@ -2844,34 +2844,6 @@ body[data-phase="menu"] .footer { display: none; }
 .dicetray > summary { font-size: 0.6rem; letter-spacing: 0.12em; }
 .dicetray > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-/* --- Выбор в комнате -------------------------------------------------- */
-.choice {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-}
-.choice__title {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.choice__row { display: flex; flex-wrap: wrap; gap: 7px; }
-.choice__btn {
-  padding: 7px 11px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: background .13s, color .13s, border-color .13s;
-}
-.choice__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.choice__done { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
-
 /* ======================================================================
    СВЕТЛАЯ ТЕМА «БУМАГА»: тёмный текст на светлой бумаге, без потери контраста.
    ====================================================================== */
@@ -2920,9 +2892,9 @@ html[data-theme="parchment"] .panel, html[data-theme="parchment"] .classcard, ht
   background: #ffffff;
   border-color: var(--line);
   color: var(--ink);
-}html[data-theme="parchment"] .topbar, html[data-theme="parchment"] .footer{ background: #f4f1e8; }/* Текст, html[data-theme="parchment"] .beast__name, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .panel__title, html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .final__title, html[data-theme="parchment"] .enterbar__info strong, html[data-theme="parchment"] .modal__title{ color: #111111; text-shadow: none; }html[data-theme="parchment"] .journal__item, html[data-theme="parchment"] .choice__done{ color: #1d1d1d; }
+}html[data-theme="parchment"] .topbar, html[data-theme="parchment"] .footer{ background: #f4f1e8; }/* Текст, html[data-theme="parchment"] .beast__name, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .panel__title, html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .final__title, html[data-theme="parchment"] .enterbar__info strong, html[data-theme="parchment"] .modal__title{ color: #111111; text-shadow: none; }html[data-theme="parchment"] .journal__item{ color: #1d1d1d; }
 
-html[data-theme="parchment"] .journal__item { color: #333333; }html[data-theme="parchment"] .hint, html[data-theme="parchment"] .panel__meta, html[data-theme="parchment"] .statusbar__count, html[data-theme="parchment"] .statusbar__act, html[data-theme="parchment"] .saverow__label, html[data-theme="parchment"] .invslot__count, html[data-theme="parchment"] .skillrow__name, html[data-theme="parchment"] .choice__title{ color: #444444; }
+html[data-theme="parchment"] .journal__item { color: #333333; }html[data-theme="parchment"] .hint, html[data-theme="parchment"] .panel__meta, html[data-theme="parchment"] .statusbar__count, html[data-theme="parchment"] .statusbar__act, html[data-theme="parchment"] .saverow__label, html[data-theme="parchment"] .invslot__count, html[data-theme="parchment"] .skillrow__name{ color: #444444; }
 
 html[data-theme="parchment"] .statusbar__light,
 html[data-theme="parchment"] .statusbar__ash { color: #111111; }
@@ -3068,8 +3040,6 @@ html[data-theme="parchment"] .actgroup__title,
 html[data-theme="parchment"] .eyebrow,
 html[data-theme="parchment"] .panel__meta,
 html[data-theme="parchment"] .footer__key kbd { color: #444444; }
-html[data-theme="parchment"] .choice__btn { color: #111111; border-color: rgba(0, 0, 0, 0.45); }
-html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-color: #111111; color: #ffffff; }
 
 /* --- Журнал — главная лента слева, карта справа от него ---------------- */
 @media (min-width: 1321px) {
@@ -3100,16 +3070,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
 /* --- Кости под листом персонажа --------------------------------------- */
 .panel--dice { padding: 10px 12px; }
 .panel--dice .dicetray { padding-top: 0; border-top: 0; }
-
-/* --- Выбор в журнале -------------------------------------------------- */
-.panel--journal .choice {
-  margin: 0 0 8px;
-  padding: 8px 0 10px;
-  border-top: 0;
-  border-bottom: 1px dashed var(--line);
-}
-.choice__key { color: var(--muted); font-family: var(--mono); }
-.choice__btn { display: inline-flex; align-items: center; gap: 6px; }
 
 /* «Готовые герои» — свёрнутая вкладка на главной. */
 .panel--presets > summary {
@@ -5348,6 +5308,7 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     stepBack: "Назад",
     choicePrompt: "Что вы сделаете?",
     choiceDone: "Выбор уже сделан.",
+    choiceHint: "Введите номер варианта в строке команд.",
       ashOmens: [
         "Багровая луна встаёт над кровлей. Твари просыпаются.",
         "Луна в зените. Свет густеет, а в темноте что-то идёт.",
@@ -5716,6 +5677,7 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     stepBack: "Back",
     choicePrompt: "What will you do?",
     choiceDone: "That choice is already made.",
+    choiceHint: "Enter the option number in the command line.",
       ashOmens: [
         "The crimson moon rises over the roof. The beasts are waking.",
         "The moon stands overhead. The light thickens, and something walks in the dark.",
@@ -7349,7 +7311,6 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     state.combatHintShown = false;
     state.variants = {};
     state.chosen = {};
-    state.choiceLogged = {};
     state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
     state.ending = null;
     state.deathCause = null;
@@ -7398,7 +7359,6 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
       pending: null,
       pendingVow: null,
       chosen: {},
-      choiceLogged: {},
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
       ash: 0,
@@ -8368,13 +8328,15 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     if (state.over) return;
     if (state.chosen && state.chosen[id]) return;
     if (r.monster && (state.monsterHp[id] || 0) > 0) return;
-    if (!state.choiceLogged) state.choiceLogged = {};
-    if (state.choiceLogged[id]) return;
-    state.choiceLogged[id] = true;
+    /* Блок уже в журнале — не дублируем; если он вытеснен старыми
+       записями, при входе в комнату покажем варианты снова. */
+    var first = "[" + 1 + "] " + pick(r.choices[0].label);
+    if (state.log.indexOf(first) !== -1) return;
     say(t("choicePrompt"), "choice");
     r.choices.forEach(function (ch, i) {
       say("[" + (i + 1) + "] " + pick(ch.label), "choice");
     });
+    say(t("choiceHint"), "choice");
   }
 
   function briefLine(r) {
@@ -8545,7 +8507,6 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
       if (typeof s.darkSaid !== "boolean") s.darkSaid = false;
       if (typeof s.pendingVow === "undefined") s.pendingVow = null;
       if (!s.chosen) s.chosen = {};
-      if (!s.choiceLogged) s.choiceLogged = {};
       if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
       if (typeof s.ending === "undefined") s.ending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
@@ -9238,30 +9199,6 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     nodes.cmd.__input = inp;
   }
 
-  function renderChoice(st) {
-    var r = H.currentRoom();
-    if (!r.choices || !r.choices.length || H.monsterAlive()) return null;
-    var chosenId = (st.chosen || {})[r.id];
-    var box = el("section", "choice");
-    if (chosenId) {
-      var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
-      if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
-      return box;
-    }
-    box.appendChild(el("p", "choice__title", t("choicePrompt")));
-    var row = el("div", "choice__row");
-    r.choices.forEach(function (ch, i) {
-      var b = el("button", "choice__btn");
-      b.type = "button";
-      b.appendChild(el("span", "choice__key", "[" + (i + 1) + "]"));
-      b.appendChild(el("span", null, pick(ch.label)));
-      b.addEventListener("click", function () { E.act("choose", ch.id); });
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-    return box;
-  }
-
   var seenLogVersion = null;
   var journalKey = null;
   var typeRun = 0;
@@ -9313,9 +9250,6 @@ body[data-phase="play"] #story #storyBody { display: none; }/* Старт: ка�
     head.appendChild(el("h3", "panel__title", t("journal")));
     head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), st.hero.turn)));
     panel.appendChild(head);
-
-    var choice = renderChoice(st);
-    if (choice) panel.appendChild(choice);
 
     var list = el("ol", "journal__list");
     list.setAttribute("aria-label", t("journal"));

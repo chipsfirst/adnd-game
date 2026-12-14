@@ -543,30 +543,6 @@
     nodes.cmd.__input = inp;
   }
 
-  function renderChoice(st) {
-    var r = H.currentRoom();
-    if (!r.choices || !r.choices.length || H.monsterAlive()) return null;
-    var chosenId = (st.chosen || {})[r.id];
-    var box = el("section", "choice");
-    if (chosenId) {
-      var made = r.choices.filter(function (ch) { return ch.id === chosenId; })[0];
-      if (made) box.appendChild(el("p", "choice__done", pick(made.outcome)));
-      return box;
-    }
-    box.appendChild(el("p", "choice__title", t("choicePrompt")));
-    var row = el("div", "choice__row");
-    r.choices.forEach(function (ch, i) {
-      var b = el("button", "choice__btn");
-      b.type = "button";
-      b.appendChild(el("span", "choice__key", "[" + (i + 1) + "]"));
-      b.appendChild(el("span", null, pick(ch.label)));
-      b.addEventListener("click", function () { E.act("choose", ch.id); });
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-    return box;
-  }
-
   var seenLogVersion = null;
   var journalKey = null;
   var typeRun = 0;
@@ -618,9 +594,6 @@
     head.appendChild(el("h3", "panel__title", t("journal")));
     head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), st.hero.turn)));
     panel.appendChild(head);
-
-    var choice = renderChoice(st);
-    if (choice) panel.appendChild(choice);
 
     var list = el("ol", "journal__list");
     list.setAttribute("aria-label", t("journal"));
