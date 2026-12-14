@@ -87,14 +87,6 @@
   function room(id) { return D.ROOMS[id]; }
   function itemDef(id) { return D.ITEMS[id]; }
 
-  /* Раса теперь часть класса: дварф, эльф и полурослик — отдельные классы. */
-  function classAllowed(raceId, classId) {
-    var c = klass(classId);
-    if (!c) return false;
-    if (c.raceId && raceId && c.raceId !== raceId) return false;
-    return true;
-  }
-
   function levelLimit(classId) {
     var c = klass(classId);
     return (c && c.maxLevel) || 14;
@@ -103,8 +95,6 @@
   /* --- Производные значения -------------------------------------------- */
 
   function hero() { return state.hero; }
-
-  function ability(score) { return score; }
 
   function weaponHitBonus() {
     var h = hero();
@@ -140,9 +130,10 @@
     var h = hero();
     var c = klass(h.classId);
     var row = R.atLevel(c.saves, h.level);
+    var ash = h.vowCounts ? (h.vowCounts.ash || 0) : (h.vows && h.vows.ash ? 1 : 0);
     var out = {};
     ["ppd", "pp", "rsw", "bw", "sp"].forEach(function (k, i) {
-      var v = row[i] - (h.items.amulet ? 1 : 0) - (h.effects.protection ? 1 : 0) - (h.vows && h.vows.ash ? 1 : 0);
+      var v = row[i] - (h.items.amulet ? 1 : 0) - (h.effects.protection ? 1 : 0) - ash;
       out[k] = Math.max(2, v);
     });
     return out;
@@ -276,6 +267,7 @@
       kills: 0,
       seals: 0,
       vows: { bone: false, ash: false, ember: false },
+      vowCounts: { bone: 0, ash: 0, ember: 0 },
       vowHit: 0,
       location: "village",
       dead: false
@@ -524,8 +516,9 @@
       var half = saveThrow("sp");
       var dmgBlast = half ? Math.ceil(blast / 2) : blast;
       h.hp -= dmgBlast;
+      state.deathCause = { name: pick(m.name), room: h.location, dmg: dmgBlast };
       say(fmt(t("enemyHit"), pick(m.name), dmgBlast, Math.max(0, h.hp)), "fight");
-      if (h.hp <= 0) die();
+      if (h.hp <= 0) { die(); return; }
       return;
     }
 
@@ -534,7 +527,6 @@
       if (state.over) return;
       var roll = d(20);
       var attAc = ac();
-      if (klass(h.classId).id === "paladin") attAc += 1;
       var need = m.thac0 - attAc;
       var hit = roll === 20 || (roll !== 1 && roll >= need);
       if (!hit) { say(fmt(t("enemyMiss"), pick(m.name)), "fight"); return; }
@@ -544,9 +536,7 @@
       h.hp -= dmg;
       state.deathCause = { name: pick(m.name), room: h.location, dmg: dmg };
       say(fmt(t("enemyHit"), pick(m.name), dmg, Math.max(0, h.hp)), "fight");
-      if (dmg >= 0 && h.hp <= 0) { die(); return; }
-      if (dmg < 0) h.hp = Math.min(h.maxHp, h.hp);
-
+      if (h.hp <= 0) { die(); return; }
       if (m.special === "paralysis" && !state.over && d(6) <= 3) {
         if (!saveThrow("rsw")) {
           h.paralysed = 1;
@@ -634,10 +624,28 @@
     say(t("factionNote_" + key));
   }
 
+  function vowEnding(h) {
+    var c = (h && h.vowCounts) || {};
+    var best = null;
+    var bestVal = 1;
+    var tie = false;
+    ["bone", "ash", "ember"].forEach(function (k) {
+      var v = c[k] || 0;
+      if (v > bestVal) { best = k; bestVal = v; tie = false; }
+      else if (v === bestVal && v > 0) { tie = true; }
+    });
+    if (!best || tie || bestVal < 2) return null;
+    return "vow" + best.charAt(0).toUpperCase() + best.slice(1);
+  }
+
   function endingKey() {
+    /* Обеты решают финал: два и более одинаковых обета задают концовку.
+       Ничья (по одному обету) отдаёт выбор фракциям. */
+    var vow = vowEnding(state.hero);
+    if (vow) return vow;
     var f = state.factions || {};
     var best = "keeper";
-    var bestVal = 2; /* нужен хотя бы 3, иначе — Хозяин */
+    var bestVal = 2;
     ["hunters", "rebels", "servants"].forEach(function (k) {
       if ((f[k] || 0) > bestVal) { bestVal = f[k]; best = k; }
     });
@@ -678,7 +686,8 @@
       var taken = ["bone", "ash", "ember"].filter(function (v) { return h.vows && h.vows[v]; });
       if (taken.length) {
         say(fmt(t("winVows"), taken.map(function (v) {
-          return t(v === "bone" ? "vowBone" : v === "ash" ? "vowAsh" : "vowEmber");
+          var n = (h.vowCounts && h.vowCounts[v]) || 1;
+          return t(v === "bone" ? "vowBone" : v === "ash" ? "vowAsh" : "vowEmber") + (n > 1 ? " \u00d7" + n : "");
         }).join(", ")));
       }
       say(t("winText"));
@@ -738,7 +747,7 @@
       return false;
     }
     var dice = opts.dice || klass(h.classId).weapon;
-    var dmg = rollDamage(dice, t("rollDamage")) + R.strDmg(h.abilities.str) + weaponHitBonus();
+    var dmg = rollDamage(dice, t("rollDamage")) + R.strDmg(h.abilities.str) + weaponHitBonus() + (h.vowHit || 0);
     if (hidden && (klass(h.classId).abilities || []).indexOf("backstab") !== -1) {
       dmg *= 2;
       say(t("backstab"));
@@ -836,7 +845,10 @@
       if (kind === "potion") h.potions += 1;
       if (kind === "torch") state.light = Math.min(30, (state.light || 0) + 6);
       if (kind === "shield") h.items.shield = true;
-      if (kind === "rumor") say(pick(t("rumors")), "event");
+      if (kind === "rumor") {
+        var rumors = t("shopRumors") || [];
+        if (rumors.length) say(rumors[d(rumors.length) - 1], "event");
+      }
       say(fmt(t("shopBought"), name));
       notify();
       save(true);
@@ -891,7 +903,6 @@
         if (h.items.shield) out.push(t("invShield"));
         if (h.items.amulet) out.push(t("invAmulet"));
       }
-      if (h.torches) out.push(fmt(t("invTorch"), h.torches));
       out.push(fmt(t("invGold"), h.gold || 0));
       say(t("invTitle") + " " + (out.length ? out.join("; ") : t("invEmpty")));
       notify();
@@ -941,6 +952,7 @@
 
     flee: function () {
       if (!playing()) return;
+      if (state.pendingVow) { say(t("vowFirst")); return; }
       if (!monsterAlive()) { say(t("noEnemy")); return; }
       var h = hero();
       var exits = roomExits(h.location);
@@ -1142,17 +1154,21 @@
       if (!playing() || !state.pendingVow) return;
       if (["bone", "ash", "ember"].indexOf(which) === -1) return;
       var h = hero();
+      if (!h.vowCounts) h.vowCounts = { bone: 0, ash: 0, ember: 0 };
       h.vows[which] = true;
+      h.vowCounts[which] = (h.vowCounts[which] || 0) + 1;
       h.seals = (h.seals || 0) + 1;
       if (which === "bone") { h.maxHp += 2; h.hp += 2; }
-      if (which === "ember") { h.vowHit = (h.vowHit || 0) + 1; }
+      if (which === "ember") { h.vowHit = h.vowCounts.ember; }
       state.pendingVow = null;
       say(fmt(t("vowMade"), t(which === "bone" ? "vowBone" : which === "ash" ? "vowAsh" : "vowEmber")));
+      say(t(which === "bone" ? "vowGainBone" : which === "ash" ? "vowGainAsh" : "vowGainEmber"));
       tick();
     },
 
     move: function (dir) {
       if (!playing()) return;
+      if (state.pendingVow) { say(t("vowFirst")); return; }
       var h = hero();
       var exits = roomExits(h.location);
       var dest = null;
@@ -1259,8 +1275,9 @@
 
   function describeRoom(r) {
     var parts = String(pick(r.desc)).split("\n\n");
-    /* Последний say оказывается сверху, поэтому первый абзац добавляем последним. */
-    for (var i = 0; i < parts.length; i++) say(parts[i], "room");
+    /* Новые записи показываются сверху: первый абзац добавляем последним,
+       чтобы он оказался выше второго. */
+    for (var i = parts.length - 1; i >= 0; i--) say(parts[i], "room");
   }
 
   function briefLine(r) {
@@ -1315,28 +1332,30 @@
       state.mapKnown = true;
       say(t("mapFound"), "event");
     }
-    /* Заголовок места — первым: лог разворачивается хронологически, и эта
-       строка становится верхней в блоке «куда я пришёл». */
-    say(fmt(t("enterLine"), pick(here.name)), "place");
     var full = firstVisit || state.verbose === true;
+    /* Лог показывает новые записи сверху, поэтому добавляем строки в обратном
+       порядке: последняя добавленная встанет первой. */
+    state.variants = state.variants || {};
+    if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
+    if (firstVisit && state.verbose) {
+      var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
+      var extra = alt || (D.EXTRA && D.EXTRA[id]);
+      if (extra) say(pick(extra), "room");
+    }
+    if (firstVisit && here.omen) say(pick(here.omen), "event");
+    if (firstVisit) {
+      var objs = roomObjects(here);
+      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
+    }
+    if (full) say(t("whatNow"), "system");
+    if (full) say(exitsLine(here), "system");
+    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
     if (full && here.desc) {
       describeRoom(here);
     } else {
       say(briefLine(here), "room");
     }
-    if (here.air) say(t("airLine") + " " + pick(here.air) + ".", "air");
-    if (full) say(exitsLine(here), "system");
-    if (firstVisit) {
-      var objs = roomObjects(here);
-      if (objs.length) say(fmt(t("roomHere"), objs.join(", ")), "system");
-      state.variants = state.variants || {};
-      if (state.variants[id] === undefined) state.variants[id] = d(2) - 1;
-      if (state.verbose) {
-        var alt = state.variants[id] === 1 && D.EXTRA_ALT && D.EXTRA_ALT[id];
-        var extra = alt || (D.EXTRA && D.EXTRA[id]);
-        if (extra) say(pick(extra), "room");
-      }
-    }
+    say(fmt(t("enterLine"), pick(here.name)), "place");
     if (firstVisit && here.omen) say(pick(here.omen), "event");
     var m = monsterHere();
     if (m && monsterHp(id) > 0) {
@@ -1411,7 +1430,16 @@
       if (!c) return false;
       s.hero.raceId = c.raceId;
       if (!s.hero.vows) s.hero.vows = { bone: false, ash: false, ember: false };
-      if (typeof s.hero.vowHit !== "number") s.hero.vowHit = 0;
+      if (!s.hero.vowCounts) {
+        s.hero.vowCounts = { bone: 0, ash: 0, ember: 0 };
+        ["bone", "ash", "ember"].forEach(function (k) {
+          if (s.hero.vows[k]) s.hero.vowCounts[k] = 1;
+        });
+        if (typeof s.hero.vowHit === "number" && s.hero.vowHit > s.hero.vowCounts.ember) {
+          s.hero.vowCounts.ember = s.hero.vowHit;
+        }
+      }
+      if (typeof s.hero.vowHit !== "number") s.hero.vowHit = s.hero.vowCounts.ember || 0;
       if (typeof s.ash !== "number") s.ash = 0;
       if (typeof s.light !== "number") s.light = 12;
       if (typeof s.peril !== "number") s.peril = 0;
@@ -1454,7 +1482,9 @@
   function clearSave() {
     var ls = storage();
     if (!ls) return;
-    try { ls.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    for (var n = 1; n <= 3; n++) {
+      try { ls.removeItem(slotKey(n)); } catch (e) { /* ignore */ }
+    }
   }
 
   /* --- Публичный интерфейс ---------------------------------------------- */
@@ -1529,8 +1559,6 @@
     peekSave: peekSave,
     clearSave: clearSave,
     rollAbilities: rollAbilities,
-    applyRacialMods: applyRacialMods,
-    classAllowed: classAllowed,
     helpers: {
       t: t,
       pick: pick,

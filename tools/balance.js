@@ -20,12 +20,6 @@ var SEED = Number(arg("seed", 1));
 var root = path.join(__dirname, "..");
 
 /* Детерминированный ГПСЧ: прогоны должны воспроизводиться. */
-var seed = SEED >>> 0;
-Math.random = function () {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return seed / 4294967296;
-};
-
 var sandbox = {
   console: console,
   setTimeout: setTimeout,
@@ -39,6 +33,14 @@ sandbox.localStorage = {
   removeItem: function (k) { delete this._d[k]; }
 };
 vm.createContext(sandbox);
+/* ГПСЧ и время задаём внутри контекста: у vm свой Math/Date. Иначе прогоны
+   с одним --seed дают разные результаты. */
+vm.runInContext(
+  "var __seed = " + (SEED >>> 0) + ";\n" +
+  "Math.random = function () { __seed = (__seed * 1664525 + 1013904223) >>> 0; return __seed / 4294967296; };\n" +
+  "Date.now = function () { return 1700000000000; };",
+  sandbox
+);
 
 ["rules.js", "data.js", "scenes.js", "presets.js", "engine.js"].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(root, "src", f), "utf8"), sandbox, { filename: f });

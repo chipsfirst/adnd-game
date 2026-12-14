@@ -174,8 +174,8 @@
       name: { ru: "Кухня", en: "The Kitchen" },
       air: { ru: "гарью, жиром и остывшим металлом", en: "of soot, grease and cold metal" },
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, лежит третья печать.",
-        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Behind it, in the flame, lies the third seal."
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, что-то блестит — но жар не подпускает.",
+        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Something glints behind it in the flame, but the heat will not let you near."
       },
       monster: "ogre",
       exits: { south: "cell", east: "tower" }
@@ -486,10 +486,19 @@
       restRoused: "Отдых тянется, а луна всё выше.",
       foundTorch: "Факелы: +%d к свету.",
       vowPrompt: "В руке печать. Какой обет вы примете?",
+      vowFirst: "Сначала примите обет: печать ждёт решения.",
       vowBone: "Кость · жизнь",
       vowAsh: "Кровь · знание",
-      vowEmber: "Уголь · сила",
+      vowEmber: "Сталь · сила",
       vowMade: "Обет принят: %s.",
+      vowGainBone: "Обет жизни: +2 к максимуму хитов.",
+      vowGainAsh: "Обет знания: +1 ко всем спасброскам.",
+      vowGainEmber: "Обет силы: +1 к попаданию и урону.",
+      vowHintBone: "+2 к максимуму хитов",
+      vowHintAsh: "+1 ко всем спасброскам",
+      vowHintEmber: "+1 к попаданию и урону",
+      vowsTitle: "Обеты",
+      vowNone: "Обетов нет.",
     stepOf: "Шаг %d из 3",
     stepNext: "Далее",
     stepBack: "Назад",
@@ -541,9 +550,8 @@
       shopIntro: "У моста стоит человек с фонарём и ящиком. «Плачу вперёд», — говорит он.",
       shopList: "Зелье — 10 золота. Факел — 5. Щит — 15. Слух — 6.",
       shopHaveShield: "Щит у вас уже есть.",
-      invShield: "щит",
       invRumor: "слух",
-      rumors: [
+      shopRumors: [
         "«Мумия боится огня. Факел в лицо — и она отшатнётся».",
 
         "«Призрака не взять простой сталью, но свет режет его, как нож».",
@@ -592,7 +600,6 @@
       invPotion: "Зелья лечения: %d",
       invPotion2: "зелье лечения",
       invTorch2: "факел",
-      invTorch: "Факелы: %d",
       invSword: "Меч +1",
       invArmor: "Кольчуга",
       invShield: "Щит +1",
@@ -629,6 +636,18 @@
       factionNote_hunters: "Охотники это запомнят.",
       factionNote_servants: "Слуги это запомнят.",
       endings: {
+        vowBone: {
+          title: "Тихая жизнь",
+          text: "Вы возвращаете имена и открываете ворота. Слуги уходят первыми, за ними — те, кто ещё помнит своё имя. Дом остаётся пустым, и в Терне вас встречают как живого. Кость помнит, что её просили не о власти, а о жизни."
+        },
+        vowAsh: {
+          title: "Наследник",
+          text: "Кровь на стенах складывается в буквы, и вы читаете то, что Дом хранил столетиями. Трон принимает вас без любви, но навсегда: теперь вы знаете, зачем он стоит. Имена возвращаются в Терн — кроме вашего."
+        },
+        vowEmber: {
+          title: "Стальной рассвет",
+          text: "Вы не берёте Дом и не торгуетесь с ним. Сталь проходит сквозь сердце, и вместе с ним гаснет багровый свет. Рассвет застаёт вас на пустом склоне с пустыми руками — и это честная цена."
+        },
         throne: {
           title: "Наследница на троне",
           text: "Вы отдали Дом той, кто ждала этого дольше всех. Она держит слово: вас выпускают с золотом и с меткой на шее. Через год в Терне снова начнут пропадать имена — но это уже не ваша история."
@@ -810,10 +829,19 @@
       restRoused: "The rest drags on, and the moon keeps rising.",
       foundTorch: "Torches: +%d light.",
       vowPrompt: "A seal is in your hand. Which vow will you take?",
+      vowFirst: "Take the vow first: the seal waits for your answer.",
       vowBone: "Bone · life",
       vowAsh: "Blood · knowledge",
-      vowEmber: "Ember · strength",
+      vowEmber: "Steel · strength",
       vowMade: "Vow taken: %s.",
+      vowGainBone: "Vow of life: +2 maximum hit points.",
+      vowGainAsh: "Vow of knowledge: +1 to all saving throws.",
+      vowGainEmber: "Vow of steel: +1 to hit and damage.",
+      vowHintBone: "+2 maximum hit points",
+      vowHintAsh: "+1 to all saving throws",
+      vowHintEmber: "+1 to hit and damage",
+      vowsTitle: "Vows",
+      vowNone: "No vows taken.",
     stepOf: "Step %d of 3",
     stepNext: "Next",
     stepBack: "Back",
@@ -865,9 +893,8 @@
       shopIntro: "A man with a lantern and a crate stands by the bridge. 'Payment first,' he says.",
       shopList: "Potion — 10 gold. Torch — 5. Shield — 15. Rumour — 6.",
       shopHaveShield: "You already carry a shield.",
-      invShield: "shield",
       invRumor: "rumour",
-      rumors: [
+      shopRumors: [
         "\"The mummy fears fire. A torch in its face and it recoils.\"",
 
         "\"Steel alone will not hold a wraith, but light cuts it like a knife.\"",
@@ -916,7 +943,6 @@
       invPotion: "Potions of healing: %d",
       invPotion2: "a potion of healing",
       invTorch2: "a torch",
-      invTorch: "Torches: %d",
       invSword: "Sword +1",
       invArmor: "Chain mail",
       invShield: "Shield +1",
@@ -953,6 +979,18 @@
       factionNote_hunters: "The Hunters will remember this.",
       factionNote_servants: "The Servants will remember this.",
       endings: {
+        vowBone: {
+          title: "A Quiet Life",
+          text: "You return the names and open the gates. The servants leave first, then everyone who still remembers their own name. The House stands empty, and Thurn greets you as a living person. Bone remembers that you asked not for power, but for life."
+        },
+        vowAsh: {
+          title: "The Heir",
+          text: "The blood on the walls settles into letters, and you read what the House kept for centuries. The throne takes you without love, but forever: now you know why it stands. Names return to Thurn — all but yours."
+        },
+        vowEmber: {
+          title: "Steel Dawn",
+          text: "You neither take the House nor bargain with it. Steel passes through its heart, and the crimson light dies with it. Dawn finds you on an empty slope with empty hands — and that is an honest price."
+        },
         throne: {
           title: "The Heir upon the Throne",
           text: "You gave the House to the one who waited longest for it. She keeps her word: you leave with gold and a mark on your neck. In a year, names will start to vanish in Thurn again — but that is no longer your story."
@@ -1149,15 +1187,21 @@
     enterLine: "Вы входите: %s.",
     airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
+    whatNow: "Что вы сделаете? атаковать · защита · обыскать · взять · идти вперёд · отдых · карта",
     exitBlockedFoe: "%s не даёт пройти. Бейтесь или отступайте.",
     windupTell: "%s замахивается — следующий удар будет тяжёлым.",
     slainLine: "%s повержен.",
     spellDamage: "%s: %d урона, у врага %d.",
     tooStrong: "Слишком сильное существо для этого заклинания.",
     layHeal: "Возложение рук: +%d HP.",
-    lead: "Три ночи багровой луны. Три печати. Дом ждёт того, кто вернёт имена.",
-    startNote: "Выберите класс, бросьте характеристики и введите имя. В игре пишите команды в строке ниже — или нажимайте подсказки.",
+    lead: "Багровая луна встаёт третью ночь подряд. В Терне давно не называют имён вслух, а Дом на холме ждёт того, кто вернёт их — живым или мёртвым.",
+    startCmdPlaceholder: "класс 2 · имя Влад · войти · продолжить · помощь",
+    startHelp: "Команды: войти, класс <номер или имя>, имя <как звать>, продолжить, помощь, язык.",
+    startNote: "Кем вы войдёте в Дом? Назовите класс — и Дом запомнит вас таким.",
     startClass: "Класс",
+    startPicked: "Вы выбрали",
+    startNoName: "имя ещё не названо",
+    startHow: "Сменить класс — «класс 2». Назвать себя — «имя Влад». Начать — «войти».",
     startName: "Имя",
     startRoll: "бросить 4d6",
     startEnter: "войти в дом",
@@ -1223,15 +1267,21 @@
     enterLine: "You enter: %s.",
     airLine: "It smells",
     blocksLine: "%s blocks your way!",
+    whatNow: "What will you do? attack · parry · search · take · go forward · rest · map",
     exitBlockedFoe: "%s blocks the way. Fight or flee.",
     windupTell: "%s winds up — the next blow will be heavy.",
     slainLine: "%s is slain.",
     spellDamage: "%s: %d damage, the enemy has %d.",
     tooStrong: "The creature is too powerful for this spell.",
     layHeal: "Lay on hands: +%d HP.",
-    lead: "Three nights under the crimson moon. Three seals. The House waits for the one who brings the names back.",
-    startNote: "Choose a class, roll your scores and type a name. In game, type commands below — or tap the hints.",
+    lead: "The crimson moon has risen for the third night. In Thurn no one speaks names aloud any more, and the House on the hill waits for the one who will bring them back.",
+    startCmdPlaceholder: "class 2 · name Vlad · enter · continue · help",
+    startHelp: "Commands: enter, class <number or name>, name <yours>, continue, help, lang.",
+    startNote: "Whom will the House remember? Name a class — and it will remember you so.",
     startClass: "Class",
+    startPicked: "You chose",
+    startNoName: "no name yet",
+    startHow: "Change class — \"class 2\". Name yourself — \"name Vlad\". Begin — \"enter\".",
     startName: "Name",
     startRoll: "roll 4d6",
     startEnter: "enter the House",
@@ -1266,7 +1316,6 @@
     noteDmg: "урон",
     noteHp: "HP",
     rollHintScores: "4d6 без меньшего кубика: от 3 до 18.",
-    attackHint: "Один бросок d20 против AC",
     parryHint: "+2 AC до следующего удара",
     turnHint: "Изгнание нежити: 2d6 против таблицы OSE",
     acHint: "Чем меньше, тем лучше",
@@ -1295,9 +1344,6 @@
     effectDiseased: "Болезнь",
     effectParalysed: "Паралич",
     effectPetrifying: "Окаменение",
-    mobileRoom: "Комната",
-    mobileActions: "Действия",
-    mobileSheet: "Лист",
 
     floorPrologue: "Пролог",
     floorMonastery: "Дом",
@@ -1338,7 +1384,6 @@
     noteDmg: "dmg",
     noteHp: "HP",
     rollHintScores: "4d6 drop the lowest: 3 to 18.",
-    attackHint: "One d20 roll against AC",
     parryHint: "+2 AC until the next blow",
     turnHint: "Turn undead: 2d6 against the OSE table",
     acHint: "Lower is better",
@@ -1367,9 +1412,6 @@
     effectDiseased: "Disease",
     effectParalysed: "Paralysed",
     effectPetrifying: "Petrifying",
-    mobileRoom: "Room",
-    mobileActions: "Actions",
-    mobileSheet: "Sheet",
 
     floorPrologue: "Prologue",
     floorMonastery: "House",

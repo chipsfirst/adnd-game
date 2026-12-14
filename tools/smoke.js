@@ -97,7 +97,7 @@ function fresh(name) {
   var seen = false;
   for (var i = 0; i < 25 && !st.over; i++) {
     E.act("attack");
-    if (/замахивается/.test(st.log[0] || "")) seen = true;
+    if (st.log.some(function (line) { return /замахивается/.test(line); })) seen = true;
   }
   check("замах появляется в журнале", seen);
   check("бой не сломался", st.hero.turn > 0, String(st.hero.turn));

@@ -6,18 +6,15 @@
   var H = E.helpers;
   var D = root.DATA;
   var R = root.RULES;
-  var PRESETS = root.PRESETS || [];
 
   var nodes = {
     story: document.getElementById("storyBody"),
-    map: document.getElementById("mapTop"),
     journal: document.getElementById("journal"),
     cmd: document.getElementById("cmdbar"),
     actions: document.getElementById("actions"),
     sheet: document.getElementById("sheet"),
     tools: document.getElementById("tools"),
     status: document.getElementById("statusbar"),
-    mobilebar: document.getElementById("mobilebar"),
     live: document.getElementById("live"),
     modal: document.getElementById("modal"),
     modalBody: document.getElementById("modal-body"),
@@ -31,8 +28,6 @@
   ];
 
   var draft = {
-    presetId: (window.PRESETS && window.PRESETS[0]) ? window.PRESETS[0].id : null,
-    custom: null,
     classId: "fighter",
     abilities: null,
     name: ""
@@ -40,14 +35,12 @@
 
   var themeId = readTheme();
   var lastHp = null;
-  var lastMapLoc = null;
-  var activeView = "room";
   var lastCommand = "";
   var scanOn = readFlag("ashen-scan");
   var soundOn = readFlag("ashen-sound");
   /* Режим печати: auto уважает «меньше движения», on/off — по выбору игрока. */
-  var typeMode = "auto";
-  try { typeMode = localStorage.getItem("ashen-type") || "auto"; } catch (e) { /* ignore */ }
+  var typeMode = "on";
+  try { typeMode = localStorage.getItem("ashen-type") || "on"; } catch (e) { /* ignore */ }
   function setTypeMode(mode) {
     typeMode = mode;
     try { localStorage.setItem("ashen-type", mode); } catch (e) { /* ignore */ }
@@ -230,21 +223,6 @@
     return (c && c.raceId) || "human";
   }
 
-  function selectedPreset() {
-    return PRESETS.filter(function (p) { return p.id === draft.presetId; })[0] || null;
-  }
-
-  function presetConfig(preset) {
-    if (!preset) return null;
-    return {
-      presetId: preset.id,
-      raceId: classRaceId(preset.classId),
-      classId: preset.classId,
-      abilities: preset.abilities,
-      name: pick(preset.name)
-    };
-  }
-
   function abilityNote(key, score) {
     if (key === "str") {
       var hit = R.strHit(score);
@@ -263,180 +241,12 @@
     }
     return "";
   }
-  function resumeCard() {
-    if (typeof E.peekSave !== "function") return null;
-    var info = E.peekSave();
-    if (!info) return null;
-    var b = el("button", "resume");
-    b.type = "button";
-    b.appendChild(avatar(info.classId, "sm"));
-    var body = el("span", "resume__body");
-    body.appendChild(el("span", "resume__title", t("continueGame")));
-    body.appendChild(el("span", "resume__meta",
-      info.name + " · " + pick(H.klass(info.classId).name) + " · " +
-      t("level") + " " + info.level + " · " + fmt(t("turnLabel"), info.turn)));
-    b.appendChild(body);
-    b.appendChild(el("span", "resume__go", "→"));
-    b.addEventListener("click", function () {
-      if (!E.load()) showToast(t("corrupt"));
-    });
-    return b;
-  }
-
-  function lobbyPanel() {
-    var wrap = el("div", "start");
-
-    wrap.appendChild(el("p", "start__lead", t("lead")));
-    wrap.appendChild(el("p", "start__note", t("startNote")));
-
-    var resume = resumeCard();
-    if (resume) wrap.appendChild(resume);
-
-    wrap.appendChild(el("p", "start__label", t("startClass")));
-    var list = el("div", "start__classes");
-    R.CLASSES.forEach(function (c, idx) {
-      var active = draft.classId === c.id;
-      var b = el("button", "start__class" + (active ? " start__class--on" : ""));
-      b.type = "button";
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-      b.appendChild(el("span", "start__num", "[" + (idx + 1) + "]"));
-      b.appendChild(el("span", "start__cname", pick(c.name)));
-      var primes = [].concat(c.prime).map(function (k) { return pick(R.ABILITY_NAMES[k].short); }).join("/");
-      b.appendChild(el("span", "start__cstat", "d" + c.hd + " \u00b7 " + primes));
-      b.addEventListener("click", function () {
-        draft.classId = c.id;
-        render();
-      });
-      list.appendChild(b);
-    });
-    wrap.appendChild(list);
-
-    var nameRow = el("div", "start__row");
-    var nameLabel = el("label", "start__label", t("startName"));
-    var input = el("input", "start__input");
-    input.type = "text";
-    input.autocomplete = "off";
-    input.maxLength = 24;
-    input.value = draft.name || "";
-    input.placeholder = t("namePlaceholder");
-    input.addEventListener("input", function () { draft.name = input.value; });
-    nameLabel.appendChild(input);
-    nameRow.appendChild(nameLabel);
-    wrap.appendChild(nameRow);
-
-    var actions = el("div", "start__actions");
-    var roll = el("button", "start__btn", t("startRoll"));
-    roll.type = "button";
-    roll.addEventListener("click", function () {
-      draft.abilities = E.rollAbilities();
-      render();
-    });
-    actions.appendChild(roll);
-
-    var enter = el("button", "start__btn start__btn--primary", t("startEnter"));
-    enter.type = "button";
-    enter.addEventListener("click", function () {
-      if (!draft.classId) { showToast(t("startPickClass")); return; }
-      var abilities = draft.abilities || E.rollAbilities();
-      E.begin({
-        raceId: classRaceId(draft.classId),
-        classId: draft.classId,
-        abilities: abilities,
-        name: (draft.name || "").trim() || null
-      });
-    });
-    actions.appendChild(enter);
-    wrap.appendChild(actions);
-
-    if (draft.abilities) {
-      var scores = E.applyRacialMods(draft.abilities, classRaceId(draft.classId));
-      var parts = R.ABILITY_ORDER.map(function (k) {
-        return pick(R.ABILITY_NAMES[k].short) + " " + scores[k];
-      });
-      wrap.appendChild(el("p", "start__scores", fmt(t("startRolled"), parts.join("  "))));
-    }
-
-    wrap.appendChild(el("p", "start__hint", t("cmdPlaceholder")));
-
-    return wrap;
-  }
   /* --- Комната ---------------------------------------------------------- */
 
   function actLabel(r) {
     if (r.y < 0) return t("actPrologue");
     if (r.y <= 3) return t("actMonastery");
     return t("actDepths");
-  }
-
-  function renderStory() {
-    var c = E.getState().hero;
-    var r = H.currentRoom();
-    var sec = el("section", "panel panel--story");
-    sec.id = "room";
-
-    var room = el("div", "story__room");
-    room.appendChild(el("p", "eyebrow", actLabel(r)));
-
-    var title = el("h2", "room__name");
-    if (r.glyph) {
-      var glyph = el("span", "room__glyph", r.glyph);
-      glyph.setAttribute("aria-hidden", "true");
-      title.appendChild(glyph);
-    }
-    title.appendChild(el("span", null, pick(r.name)));
-    room.appendChild(title);
-
-    var descText = pick(r.desc);
-    if (descText) {
-      var desc = el("p", "room__desc", descText);
-      desc.title = t("roomDescOpen");
-      desc.setAttribute("role", "button");
-      desc.setAttribute("tabindex", "0");
-      desc.addEventListener("click", function () {
-        desc.classList.toggle("is-open");
-      });
-      desc.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); desc.classList.toggle("is-open"); }
-      });
-      room.appendChild(desc);
-    }
-
-    var foe = renderFoe(c);
-    if (foe) room.appendChild(foe);
-
-    sec.appendChild(room);
-
-    return sec;
-  }
-  function renderFoe(c) {
-    var m = H.monsterHere();
-    if (!m) return null;
-    var hp = H.monsterHp(c.location);
-    if (hp <= 0) return null;
-
-    var card = el("section", "foe");
-    var head = el("div", "foe__head");
-    head.appendChild(el("span", "foe__mark", "!"));
-    head.appendChild(el("span", "foe__name", pick(m.name)));
-    head.appendChild(el("span", "foe__hp", hp + " / " + m.hp));
-    card.appendChild(head);
-    card.appendChild(bar(hp, m.hp, "enemy", "sm"));
-
-    var meta = el("p", "foe__meta");
-    meta.textContent = [
-      "AC " + m.ac,
-      t("attackAC0") + " " + m.thac0,
-      "HD " + m.hd,
-      "XP " + m.xp,
-      (m.attacks || []).join(" + ")
-    ].join(" \u00b7 ");
-    card.appendChild(meta);
-
-    if (m.special) {
-      card.appendChild(el("p", "foe__special",
-        t("special" + m.special.charAt(0).toUpperCase() + m.special.slice(1))));
-    }
-    return card;
   }
 
   /* --- Журнал ----------------------------------------------------------- */
@@ -487,16 +297,63 @@
     var st = E.getState();
     var h = st.hero;
     var has = key === "potion" ? h.potions > 0
-      : key === "torch" ? (st.torches || 0) > 0
+      : key === "torch" ? (st.light || 0) > 0
       : !!(h.items && h.items[key]);
     if (!has) return t("noSuchItem");
     var def = D.ITEMS[key];
     return def ? pick(def.name) + ". " + pick(def.desc) : t("noSuchItem");
   }
 
+  function startHero() {
+    var abilities = draft.abilities || E.rollAbilities();
+    E.begin({
+      raceId: classRaceId(draft.classId),
+      classId: draft.classId,
+      abilities: abilities,
+      name: (draft.name || "").trim() || null
+    });
+  }
+
+  function runStartCommand(norm, tokens, raw) {
+    var word = tokens[0] || "";
+    if (/^(войти|вход|начать|enter|start|go)$/.test(word)) { startHero(); return; }
+    if (/^(продолж|continue|resume)$/.test(word)) {
+      if (E.hasSave(1) && E.load(1)) return;
+      showToast(t("noSave"));
+      return;
+    }
+    if (/^(класс|class|к)$/.test(word)) {
+      var arg = tokens.slice(1).join(" ");
+      var num = parseInt(arg, 10);
+      var found = num ? R.CLASSES[num - 1] : R.CLASSES.filter(function (c) {
+        return pick(c.name).toLowerCase().indexOf(arg) === 0;
+      })[0];
+      if (!found) { showToast(t("startPickClass")); return; }
+      draft.classId = found.id;
+      draft.abilities = null;
+      render();
+      return;
+    }
+    if (/^(имя|name|н)$/.test(word)) {
+      var given = String(raw || "").replace(/^\s*(имя|name|н)\s+/i, "").trim();
+      draft.name = given.slice(0, 24);
+      render();
+      return;
+    }
+    if (/^(помощь|help|справка|\?)$/.test(word)) { showToast(t("startHelp")); return; }
+    if (/^(язык|lang)$/.test(word)) { E.toggleLang(); return; }
+    showToast(t("cmdUnknown"));
+  }
+
   function runCommand(text) {
     var st = E.getState();
-    if (!st || st.phase !== "play") return;
+    if (!st) return;
+    if (st.phase === "menu") {
+      var startNorm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
+      if (startNorm) runStartCommand(startNorm, startNorm.split(/\s+/).filter(Boolean), String(text || "").trim());
+      return;
+    }
+    if (st.phase !== "play") return;
     var norm = String(text || "").toLowerCase().replace(/ё/g, "е").trim();
     if (!norm) return;
     var tokens = norm.split(/\s+/).filter(Boolean);
@@ -563,8 +420,7 @@
     }
 
     /* Команды интерфейса. */
-    if (/^(карт|map)/.test(tokens[0])) { showMap(); return; }
-    if (/^(лист|персонаж|sheet)/.test(tokens[0])) { activeView = "sheet"; renderNow(); return; }
+    if (/^(лист|персонаж|sheet)/.test(tokens[0])) { showSheet(); return; }
     if (/^(кост|dice)/.test(tokens[0])) {
       var dice = document.querySelector(".dicetray");
       if (dice) dice.open = !dice.open;
@@ -628,10 +484,11 @@
   var histPos = 0;
 
   var CMD_WORDS = [
+    "войти", "класс", "имя", "продолжить", "помощь",
     "осмотреться", "идти", "вперёд", "назад", "влево", "вправо",
     "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
     "изгнать", "спрятаться", "подношение", "заклинание",
-    "карта", "лист", "кости", "справка", "язык",
+    "лист", "кости", "справка", "язык",
     "счёт", "цели", "где", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
   ];
 
@@ -719,7 +576,7 @@
   function typeInto(node, text) {
     var run = ++typeRun;
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (typeMode === "off" || (typeMode === "auto" && still) || document.hidden || !text || text.length < 6) {
+    if (typeMode === "off" || (typeMode === "auto" && still) || !text || text.length < 6) {
       node.textContent = text;
       return;
     }
@@ -733,7 +590,7 @@
       shown = Math.min(text.length, shown + step);
       node.textContent = text.slice(0, shown);
       var sc = node.closest ? node.closest(".journal__list") : null;
-      if (sc) sc.scrollTop = sc.scrollHeight;
+      if (sc) sc.scrollTop = 0;
       if (shown >= text.length) {
         clearInterval(timer);
         node.classList.remove("is-typing");
@@ -765,9 +622,9 @@
       var fresh = seenLogVersion === null ? 0 : Math.max(0, (st.logVersion || 0) - seenLogVersion);
       fresh = Math.min(fresh, st.log.length, 8);
       var kinds = st.logKinds || [];
-      /* Лог хранит новые записи сверху. В журнале они идут хронологически:
-         старые выше, новые ниже, и лента сама прокручивается к концу. */
-      for (var i = st.log.length - 1; i >= 0; i--) {
+      /* Новые записи сверху: при входе в комнату сразу видно, что произошло,
+         без прокрутки вверх. */
+      for (var i = 0; i < st.log.length; i++) {
         var entry = st.log[i];
         var kind = kinds[i] || "";
         var cls = "journal__item";
@@ -787,84 +644,39 @@
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
     var listEl = nodes.journal.querySelector(".journal__list");
-    if (listEl) {
-      /* Догнать конец ленты: на мобильном высота списка считается после
-         раскладки, поэтому повторяем прокрутку на следующем кадре. */
-      listEl.scrollTop = listEl.scrollHeight;
-      setTimeout(function () {
-        if (listEl.isConnected) listEl.scrollTop = listEl.scrollHeight;
-      }, 60);
-    }
+    if (listEl) listEl.scrollTop = 0;
   }
 
   /* --- Карта ------------------------------------------------------------ */
 
 
-  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */
-  function routeTo(from, to) {
-    var st = E.getState();
-    var seen = {};
-    var queue = [[from, []]];
-    seen[from] = true;
-    while (queue.length) {
-      var cur = queue.shift();
-      var here = cur[0], path = cur[1];
-      if (here === to) return path;
-      var exits = H.roomExits(here);
-      for (var i = 0; i < exits.length; i++) {
-        var next = exits[i].to;
-        if (seen[next] || !D.ROOMS[next]) continue;
-        if ((st.visited || []).indexOf(next) === -1 && H.knownIds().indexOf(next) === -1) continue;
-        if (D.ROOMS[next].sealsRequired && (st.hero.seals || 0) < D.ROOMS[next].sealsRequired) continue;
-        seen[next] = true;
-        queue.push([next, path.concat([exits[i].dir])]);
-      }
-    }
-    return null;
-  }
+  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */  function renderStartScreen() {
+    var lang = E.getState().lang || "ru";
+    var panel = el("section", "panel panel--journal start-panel");
+    var list = el("ol", "journal__list start-journal");
 
-  function travelTo(id) {
-    var st = E.getState();
-    if (!st || st.phase !== "play" || st.over) return;
-    if (!id || id === st.hero.location) return;
-    var path = routeTo(st.hero.location, id);
-    if (!path || !path.length) { showToast(t("noRoute")); return; }
-    for (var i = 0; i < path.length; i++) {
-      E.act("move", path[i]);
-      var now = E.getState();
-      if (!now || now.over || now.phase !== "play") return;
-      if (now.pendingVow) return;
-      if (H.monsterAlive() && H.monsterHp(now.hero.location) > 0) return;
-      if (now.hero.location === id) {
-        if (!nodes.modal.hidden && nodes.modal.classList.contains("modal--map")) showMap();
-        return;
-      }
-    }
-  }
+    list.appendChild(el("li", "journal__item journal__item--place", D.UI[lang].title));
+    list.appendChild(el("li", "journal__item journal__item--room", t("lead")));
+    list.appendChild(el("li", "journal__item journal__item--room", t("startNote")));
 
-  function bindMap(scope) {
-    if (!scope) return;
-    scope.querySelectorAll(".amap__c[data-id]").forEach(function (node) {
-      function go() { travelTo(node.getAttribute("data-id")); }
-      node.addEventListener("click", go);
-      node.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); go(); }
-      });
-    });
-  }
+    var classes = R.CLASSES.map(function (c, i) {
+      return (i + 1) + " — " + pick(c.name);
+    }).join(" · ");
+    list.appendChild(el("li", "journal__item journal__item--system", classes));
 
-  function renderMap() {
-    var st = E.getState();
-    if (!nodes.map || !st || !st.hero) return;
-    var bar = el("div", "mapbar");
-    bar.innerHTML = root.DUNGEON.render({
-      state: st, helpers: H, t: t, pick: pick, local: true
-    });
-    nodes.map.replaceChildren(bar);
-    bindMap(nodes.map);
-    nodes.map.hidden = false;
-  }
+    var cls = R.CLASSES.filter(function (c) { return c.id === draft.classId; })[0];
+    var picked = el("li", "journal__item journal__item--event");
+    picked.textContent = t("startPicked") + ": " + (cls ? pick(cls.name) : "?") +
+      " · " + (draft.name || t("startNoName"));
+    list.appendChild(picked);
+    list.appendChild(el("li", "journal__item journal__item--system", t("startHow")));
 
+    panel.appendChild(list);
+    nodes.journal.replaceChildren(panel);
+    nodes.journal.hidden = false;
+    nodes.journal.scrollTop = 0;
+    if (nodes.actions) nodes.actions.hidden = true;
+  }
   /* --- Действия --------------------------------------------------------- */
 
   function actionButton(label, key, action, opts) {
@@ -1007,25 +819,26 @@
     panel.appendChild(head);
 
     var row = el("div", "roll__head");
-    row.appendChild(el("span", "roll__die", "d" + p.sides));
+    var low = p.min || 1;
+    row.appendChild(el("span", "roll__die", low === 1 ? "d" + p.sides : low + "–" + p.sides));
     var labelBox = el("div");
     labelBox.appendChild(el("p", "roll__label", p.label));
-    labelBox.appendChild(el("p", "roll__hint", fmt(t("rollRange"), (p.min || 1), p.sides)));
+    labelBox.appendChild(el("p", "roll__hint", fmt(t("rollRange"), low, p.sides)));
     row.appendChild(labelBox);
     panel.appendChild(row);
 
     var input = el("input", "rollinput");
     input.type = "number";
-    input.min = String(p.min || 1);
+    input.min = String(low);
     input.max = String(p.sides);
-    input.placeholder = (p.min || 1) + "–" + p.sides;
+    input.placeholder = low + "–" + p.sides;
     input.id = "roll-input";
     input.setAttribute("aria-label", t("rollInputHint"));
 
     function apply(value) {
       var v = Number(value);
-      if (!v || v < 1 || v > p.sides) {
-        showToast(fmt(t("rollInvalid"), p.sides));
+      if (!v || v < low || v > p.sides) {
+        showToast(fmt(t("rollRange"), low, p.sides));
         return;
       }
       E.resolvePending(v);
@@ -1065,10 +878,6 @@
     if (st.pending) { renderRollPrompt(st); return; }
 
     var panel = el("section", "panel panel--actions");
-    var head = el("div", "panel__head");
-    head.appendChild(el("h3", "panel__title", t("actionsTitle")));
-    head.appendChild(el("span", "panel__meta", fmt(t("turnLabel"), c.turn)));
-    panel.appendChild(head);
 
     var top = el("div", "actiontop");
     var groups = el("div", "actgroups");
@@ -1077,8 +886,8 @@
     var abilities = cls.abilities || [];
 
     if (st.pendingVow) {
-      var vowButtons = [["bone", "vowBone"], ["ash", "vowAsh"], ["ember", "vowEmber"]].map(function (p) {
-        return actionButton(t(p[1]), null, "vow", { arg: p[0], variant: "skill" });
+      var vowButtons = [["bone", "vowBone", "vowHintBone"], ["ash", "vowAsh", "vowHintAsh"], ["ember", "vowEmber", "vowHintEmber"]].map(function (p) {
+        return actionButton(t(p[1]), null, "vow", { arg: p[0], variant: "skill", title: t(p[2]) });
       });
       groups.appendChild(group(t("vowPrompt"), vowButtons));
     }
@@ -1227,6 +1036,22 @@
       factions.appendChild(row);
     });
     panel.appendChild(factions);
+
+    var vowsBox = el("section", "factions");
+    vowsBox.appendChild(el("h4", "section-title", t("vowsTitle")));
+    var vowCounts = c.vowCounts || {};
+    var anyVow = false;
+    ["bone", "ash", "ember"].forEach(function (key) {
+      var n = vowCounts[key] || 0;
+      if (!n) return;
+      anyVow = true;
+      var row = el("div", "factionrow");
+      row.appendChild(el("span", "factionrow__name", t(key === "bone" ? "vowBone" : key === "ash" ? "vowAsh" : "vowEmber")));
+      row.appendChild(el("span", "factionrow__pips", "\u00d7" + n));
+      vowsBox.appendChild(row);
+    });
+    if (!anyVow) vowsBox.appendChild(el("p", "hint", t("vowNone")));
+    panel.appendChild(vowsBox);
 
     var grid = el("div", "statgrid");
     function stat(label, value, modifier, title) {
@@ -1538,16 +1363,6 @@
     list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
 
     if (st && st.phase === "play") {
-      var mapBtn = el("button", "tool tool--map");
-      mapBtn.type = "button";
-      mapBtn.title = t("mapOpenHint");
-      var mapIcon = el("span", null, "▦");
-      mapIcon.setAttribute("aria-hidden", "true");
-      mapBtn.appendChild(mapIcon);
-      mapBtn.appendChild(el("span", "tool__text", t("mapTitle")));
-      mapBtn.addEventListener("click", showMap);
-      list.push(mapBtn);
-
       var sheetBtn = el("button", "tool tool--sheet");
       sheetBtn.type = "button";
       sheetBtn.title = t("sheetOpenHint");
@@ -1622,37 +1437,10 @@
     });
   }
 
-  function renderMobilebar(st) {
-    if (!st || st.phase !== "play") {
-      nodes.mobilebar.hidden = true;
-      clear(nodes.mobilebar);
-      return;
-    }
-    nodes.mobilebar.hidden = false;
-    var items = [
-      ["room", "⌂", t("mobileRoom")],
-      ["sheet", "▤", t("mobileSheet")]
-    ];
-    var buttons = items.map(function (item) {
-      var b = el("button", "mobilebar__btn" + (activeView === item[0] ? " mobilebar__btn--on" : ""));
-      b.type = "button";
-      b.dataset.go = item[0];
-      if (activeView === item[0]) b.setAttribute("aria-current", "page");
-      b.appendChild(el("span", null, item[1]));
-      b.appendChild(el("span", null, item[2]));
-      b.addEventListener("click", function () {
-        activeView = item[0];
-        renderNow();
-      });
-      return b;
-    });
-    nodes.mobilebar.replaceChildren.apply(nodes.mobilebar, buttons);
-  }
-
   /* --- Сборка страницы -------------------------------------------------- */
 
   function hideGame() {
-    [nodes.map, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
+    [nodes.story, nodes.journal, nodes.actions, nodes.sheet].forEach(function (n) {
       if (!n) return;
       n.hidden = true;
       clear(n);
@@ -1660,7 +1448,6 @@
   }
 
   function renderGame() {
-    if (nodes.map) nodes.map.hidden = true;
     nodes.journal.hidden = false;
     nodes.actions.hidden = false;
     if (nodes.sheet) nodes.sheet.hidden = true;
@@ -1679,32 +1466,29 @@
   function renderNow() {
     var st = E.getState();
     if (!st) return;
-    if (st.phase !== "play") activeView = "room";
-    if (activeView === "actions") activeView = "room";
     document.body.dataset.phase = st.phase;
-    document.body.dataset.view = activeView;
+    document.body.dataset.view = "room";
     if (nodes.cmd) {
-      nodes.cmd.hidden = st.phase !== "play";
-      if (nodes.cmd.__input) nodes.cmd.__input.placeholder = t("cmdPlaceholder");
+      nodes.cmd.hidden = st.phase === "end";
+      if (nodes.cmd.__input) {
+        nodes.cmd.__input.placeholder = st.phase === "menu" ? t("startCmdPlaceholder") : t("cmdPlaceholder");
+      }
     }
 
     if (st.phase === "menu") {
       hideGame();
-      nodes.story.replaceChildren(lobbyPanel());
+      renderStartScreen();
       lastHp = null;
     } else if (st.phase === "end") {
       hideGame();
       renderFinal();
     } else {
       renderGame();
-      renderMap();
-      if (nodes.map) nodes.map.hidden = false;
     }
 
     renderTools(st);
     renderStatus(st);
     renderFooter(st.lang);
-    renderMobilebar(st);
     syncLive(st);
   }
 
@@ -1794,27 +1578,6 @@
     nodes.modal.hidden = false;
     document.getElementById("modal-close").focus();
   }
-
-  function showMap() {
-    var st = E.getState();
-    if (!st || !st.hero) return;
-    modalReturnFocus = document.activeElement;
-    nodes.modal.classList.remove("modal--bestiary", "modal--sheet");
-    nodes.modal.classList.add("modal--map");
-    nodes.modalTitle.textContent = t("mapFullTitle");
-
-    var wrap = el("div", "map-full");
-    wrap.appendChild(el("p", "hint", t("mapFullLead")));
-    var sheet = el("div", "map-full__sheet");
-    sheet.innerHTML = root.DUNGEON.render({ state: st, helpers: H, t: t, pick: pick, full: true });
-    wrap.appendChild(sheet);
-    nodes.modalBody.replaceChildren(wrap);
-    bindMap(wrap);
-
-    nodes.modal.hidden = false;
-    document.getElementById("modal-close").focus();
-  }
-
   function hideHelp() {
     nodes.modal.hidden = true;
     nodes.modal.classList.remove("modal--map", "modal--bestiary", "modal--sheet");
@@ -1852,7 +1615,6 @@
 
     if (event.key === "?") { showHelp(); return; }
     if (event.code === "KeyT") { E.toggleLang(); return; }
-    if (event.code === "KeyM" && st.phase === "play") { showMap(); return; }
     if (event.code === "KeyI") {
       var dice = document.querySelector(".dicetray");
       if (dice) { dice.open = !dice.open; if (dice.open) dice.scrollIntoView({ block: "nearest" }); }
@@ -1953,7 +1715,7 @@
     var dx = t.clientX - touchX;
     var dy = t.clientY - touchY;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-    E.act("move", dx > 0 ? "north" : "south");
+    E.act("move", dx > 0 ? "east" : "west");
   }, { passive: true });
 
   applyTheme();

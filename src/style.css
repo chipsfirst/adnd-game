@@ -139,6 +139,7 @@ body[data-phase="play"] .app {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
 body[data-phase="menu"] .app,
@@ -384,9 +385,7 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
   min-height: 0;
 }
 
-#story { overflow: hidden; }
-
-#map:empty, #actions:empty, #sheet:empty, #story:empty { display: none; }
+#story { overflow: hidden; }#actions:empty, #sheet:empty, #story:empty{ display: none; }
 
 #actions {
   display: flex;
@@ -457,143 +456,6 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
   line-height: 1.45;
 }
 
-/* --- Комната ---------------------------------------------------------- */
-
-.panel--story {
-  display: grid;
-  gap: 16px;
-  flex: 0 1 auto;
-  min-height: 0;
-  padding: 20px;
-}
-
-.panel--story .story__room { display: grid; gap: 13px; }
-
-.panel--story .story__journal {
-  border-top: 1px solid var(--line-soft);
-  padding-top: 12px;
-}
-
-.room__name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.34rem, 1.8vw, 1.58rem);
-  font-weight: 500;
-  line-height: 1.2;
-  color: #d3e3f3;
-}
-
-.room__glyph {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  border: 1px solid rgba(156, 196, 228, 0.22);
-  border-radius: 12px;
-  background: rgba(156, 196, 228, 0.06);
-  color: var(--sky);
-  font-family: var(--serif);
-  font-size: 1.05rem;
-  line-height: 1;
-}
-
-.room__text { display: grid; gap: 10px; }
-
-.room__desc {
-  margin: 8px 0 0;
-  font-family: var(--serif);
-  font-size: 0.97rem;
-  line-height: 1.6;
-  color: var(--ink-2);
-  text-align: left;
-  text-align-last: left;
-  overflow-wrap: break-word;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  cursor: pointer;
-}
-.room__desc.is-open {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-
-/* --- Противник -------------------------------------------------------- */
-
-.foe {
-  display: grid;
-  gap: 9px;
-  padding: 13px 14px;
-  border: 1px solid rgba(224, 126, 107, 0.32);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(224, 126, 107, 0.09), rgba(24, 18, 20, 0.4));
-}
-
-.foe__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.foe__label {
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #d9988c;
-}
-
-.foe__hp {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--rose);
-}
-
-.foe__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.foe__name {
-  font-family: var(--serif);
-  font-size: 1.16rem;
-  font-weight: 500;
-  color: #f0b3a4;
-}
-
-.foe__dice {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  color: var(--muted);
-}
-
-.foe__meta { display: flex; flex-wrap: wrap; gap: 5px; }
-
-.foe__meta span {
-  padding: 2px 6px;
-  border: 1px solid var(--line-soft);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.18);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.64rem;
-}
-
-.foe__special {
-  margin: 0;
-  font-size: 0.79rem;
-  line-height: 1.45;
-  color: #d9a08f;
-}
-
 /* --- Полосы ----------------------------------------------------------- */
 
 .bar {
@@ -618,20 +480,6 @@ body[data-phase="end"] .brand__mark::before { width: 20px; height: 20px; }
 .bar--low .bar__fill { background: linear-gradient(90deg, #8a3d33, var(--danger)); }
 .bar--enemy .bar__fill { background: linear-gradient(90deg, #8a473c, var(--rose)); }
 .bar--xp .bar__fill { background: linear-gradient(90deg, #4d5580, #9fb0dd); }
-
-/* --- Журнал ----------------------------------------------------------- */
-
-.story__journal .journal__list {
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.story__journal {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
 
 /* Панельная версия журнала (используется отдельно). */
 .panel--journal {
@@ -1458,61 +1306,12 @@ body[data-phase="end"] .board {
 body[data-phase="end"] .final { width: 100%; }
 
 body[data-phase="menu"] #story,
-body[data-phase="end"] #story { display: block; overflow: visible; }
-
-.lobby { display: grid; gap: 18px; max-width: 1280px; margin: 0 auto; }
-
-.lobby__intro {
-  position: relative;
-  min-height: 218px;
-  border: 1px solid var(--line-soft);
-  border-radius: 22px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-
-.lobby__art,
-.final__art {
+body[data-phase="end"] #story { display: block; overflow: visible; }.final__art{
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.lobby__art svg,
-.final__art svg { display: block; width: 100%; height: 100%; }
-
-.lobby__introInner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 10px;
-  min-height: 218px;
-  padding: 22px 24px;
-  background: linear-gradient(90deg, rgba(8, 12, 18, 0.9) 0%, rgba(8, 12, 18, 0.55) 52%, rgba(8, 12, 18, 0.05) 100%);
-}
-
-.lobby__kicker {
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.62rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-.lobby__lead {
-  max-width: 48ch;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.16rem, 2vw, 1.56rem);
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.lobby__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+}.final__art svg{ display: block; width: 100%; height: 100%; }
 
 .chip {
   padding: 3px 9px;
@@ -1525,106 +1324,8 @@ body[data-phase="end"] #story { display: block; overflow: visible; }
   white-space: nowrap;
 }
 
-.lobby__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.lobby__col {
-  display: grid;
-  gap: 18px;
-  min-width: 0;
-}
-
 .panel--presets .hint,
 .panel--create .hint { margin: -6px 0 12px; color: var(--faint); font-size: 0.8rem; }
-
-.resume {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 14px;
-  padding: 11px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: 13px;
-  background: linear-gradient(90deg, var(--accent-wash), transparent);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .16s, background .16s, transform .16s;
-}
-
-.resume:hover { transform: translateY(-1px); border-color: var(--accent); background: linear-gradient(90deg, var(--accent-wash), transparent); }
-
-.resume__body { display: grid; gap: 1px; min-width: 0; }
-
-.resume__title { font-family: var(--serif); font-size: 1rem; color: #f0ddbb; }
-
-.resume__meta {
-  color: var(--muted);
-  font-size: 0.74rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.resume__go { margin-left: auto; color: var(--accent); font-size: 1.1rem; }
-
-.presetgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.preset {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 13px;
-  background: var(--field);
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .16s, background .16s, transform .16s;
-}
-
-.preset:hover { transform: translateY(-1px); border-color: var(--line-strong); background: rgba(26, 36, 49, 0.9); }
-
-.preset--on {
-  border-color: var(--accent);
-  background: rgba(34, 42, 54, 0.95);
-  box-shadow: 0 0 0 2px var(--accent-ring);
-}
-
-.preset__body { display: grid; gap: 1px; min-width: 0; }
-
-.preset__name { font-family: var(--serif); font-size: 1.04rem; color: #f0ddbb; }
-
-.preset__meta {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.63rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.preset__tag {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.76rem;
-  line-height: 1.35;
-}
-
-.preset__check { margin-left: auto; color: var(--accent); opacity: 0; font-size: 1rem; }
-.preset--on .preset__check { opacity: 1; }
 
 .panel--create { display: grid; gap: 10px; }
 
@@ -1923,11 +1624,6 @@ details.manual summary:hover { color: var(--muted); }
 
 .final__actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
 
-/* --- Мобильная навигация ---------------------------------------------- */
-
-.mobilebar { display: none; }
-.mobilebar[hidden] { display: none; }
-
 /* --- Футер ------------------------------------------------------------ */
 
 .footer {
@@ -2222,48 +1918,16 @@ html[data-theme="parchment"] .panel {
   background: linear-gradient(180deg, #fdf9ef, #f7f0e1);
   border-color: #ddcfb6;
   box-shadow: inset 0 1px 0 #fff, 0 14px 30px -28px rgba(70, 50, 20, 0.5);
-}
+}html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .classname, html[data-theme="parchment"] .racecard__name, html[data-theme="parchment"] .modal__title, html[data-theme="parchment"] .footer__brand strong{ color: #5c4114; }
 
-html[data-theme="parchment"] .brand__title,
-html[data-theme="parchment"] .room__name,
-html[data-theme="parchment"] .hero__name,
-html[data-theme="parchment"] .preset__name,
-html[data-theme="parchment"] .classname,
-html[data-theme="parchment"] .racecard__name,
-html[data-theme="parchment"] .modal__title,
-html[data-theme="parchment"] .resume__title,
-html[data-theme="parchment"] .footer__brand strong { color: #5c4114; }
-
-html[data-theme="parchment"] .brand__sub { color: #7d6d55; }
-
-html[data-theme="parchment"] .tool,
-html[data-theme="parchment"] .act,
-html[data-theme="parchment"] .preset,
-html[data-theme="parchment"] .racecard,
-html[data-theme="parchment"] .classcard,
-html[data-theme="parchment"] .spell,
-html[data-theme="parchment"] .exit,
-html[data-theme="parchment"] .nameinput,
-html[data-theme="parchment"] .btn,
-html[data-theme="parchment"] .die,
-html[data-theme="parchment"] .switch {
+html[data-theme="parchment"] .brand__sub { color: #7d6d55; }html[data-theme="parchment"] .tool, html[data-theme="parchment"] .act, html[data-theme="parchment"] .racecard, html[data-theme="parchment"] .classcard, html[data-theme="parchment"] .spell, html[data-theme="parchment"] .exit, html[data-theme="parchment"] .nameinput, html[data-theme="parchment"] .btn, html[data-theme="parchment"] .die, html[data-theme="parchment"] .switch{
   background: #f7f0e1;
   border-color: #ddcfb6;
   color: var(--ink);
-}
-
-html[data-theme="parchment"] .tool:hover,
-html[data-theme="parchment"] .act:hover:not(:disabled),
-html[data-theme="parchment"] .preset:hover,
-html[data-theme="parchment"] .racecard:hover,
-html[data-theme="parchment"] .classcard:hover {
+}html[data-theme="parchment"] .tool:hover, html[data-theme="parchment"] .act:hover:not(:disabled), html[data-theme="parchment"] .racecard:hover, html[data-theme="parchment"] .classcard:hover{
   background: #efe5d0;
   border-color: var(--accent);
-}
-
-html[data-theme="parchment"] .preset--on,
-html[data-theme="parchment"] .racecard--on,
-html[data-theme="parchment"] .classcard--on {
+}html[data-theme="parchment"] .racecard--on, html[data-theme="parchment"] .classcard--on{
   background: #f0e4cc;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(154, 106, 31, 0.16);
@@ -2273,19 +1937,7 @@ html[data-theme="parchment"] .journal__list { border-left-color: #ddcfb6; }
 html[data-theme="parchment"] .journal__item { color: #6d6250; }
 html[data-theme="parchment"] .journal__item--latest { color: #2b241a; }
 html[data-theme="parchment"] .journal__item::before { background: #cdbfa6; }
-html[data-theme="parchment"] .journal__item--latest::before { background: var(--accent); }
-
-html[data-theme="parchment"] .room__desc,
-html[data-theme="parchment"] .modal__body,
-html[data-theme="parchment"] .final__text,
-html[data-theme="parchment"] .classnote { color: #3f3627; }
-
-html[data-theme="parchment"] .room__glyph { background: #eef4f8; border-color: #d4e0e8; color: #3f6787; }
-
-html[data-theme="parchment"] .foe {
-  background: linear-gradient(180deg, rgba(155, 74, 55, 0.07), rgba(251, 246, 234, 0.9));
-  border-color: rgba(155, 74, 55, 0.32);
-}
+html[data-theme="parchment"] .journal__item--latest::before { background: var(--accent); }html[data-theme="parchment"] .modal__body, html[data-theme="parchment"] .final__text, html[data-theme="parchment"] .classnote{ color: #3f3627; }
 
 html[data-theme="parchment"] .stat,
 html[data-theme="parchment"] .ability,
@@ -2302,21 +1954,10 @@ html[data-theme="parchment"] .seal--open { border-color: var(--accent); backgrou
 
 html[data-theme="parchment"] .avatar__img { filter: none; }
 
-html[data-theme="parchment"] .lobby__intro {
-  background: linear-gradient(180deg, #efe6d5, #e2d4ba);
-  border-color: #d8c9ae;
-}
-
-html[data-theme="parchment"] .lobby__introInner {
-  background: linear-gradient(90deg, rgba(243, 235, 220, 0.96) 0%, rgba(243, 235, 220, 0.65) 54%, rgba(243, 235, 220, 0.05) 100%);
-}
-
 html[data-theme="parchment"] .chip { background: rgba(255, 250, 240, 0.7); border-color: #cdb28a; color: #4b4132; }
 
 html[data-theme="parchment"] .enterbar { background: #fbf6ea; border-color: #ddcfb6; }
 html[data-theme="parchment"] .enterbar__info strong { color: #5c4114; }
-
-html[data-theme="parchment"] .resume { background: linear-gradient(90deg, rgba(154, 106, 31, 0.12), rgba(154, 106, 31, 0.03)); border-color: #cdb28a; }
 
 html[data-theme="parchment"] .modal { background: rgba(60, 47, 27, 0.42); }
 html[data-theme="parchment"] .modal__card { background: #fbf6ea; border-color: #ddcfb6; }
@@ -2326,8 +1967,6 @@ html[data-theme="parchment"] .toast { background: #fbf6ea; color: #5c4114; borde
 html[data-theme="parchment"] .footer { color: #6f6350; }
 html[data-theme="parchment"] .footer h2 { color: #4b4132; }
 html[data-theme="parchment"] .footer__key kbd { background: #f1e8d5; color: #4b4132; border-color: #ddcfb6; }
-
-html[data-theme="parchment"] .mobilebar { background: rgba(251, 246, 234, 0.98); border-color: #ddcfb6; }
 
 html[data-theme="parchment"] .art {
   --art-sky-1: #e7dcc6;
@@ -2384,13 +2023,6 @@ html[data-theme="parchment"] .spell__meta { color: #7a6d8e; }
 html[data-theme="parchment"] .loot__item { color: #6b4a17; border-color: #cdb28a; background: #f3e8d2; }
 html[data-theme="parchment"] .invslot--have .invslot__name { color: #5c4114; }
 html[data-theme="parchment"] .invslot--have .invslot__count { color: #7d5313; }
-
-html[data-theme="parchment"] .foe { background: linear-gradient(180deg, #f8eee7, #fdf9ef); border-color: rgba(155, 74, 55, 0.32); }
-html[data-theme="parchment"] .foe__label { color: #9b4a37; }
-html[data-theme="parchment"] .foe__name { color: #7f3323; }
-html[data-theme="parchment"] .foe__hp { color: #9b4a37; }
-html[data-theme="parchment"] .foe__special { color: #8a4a3a; }
-html[data-theme="parchment"] .foe__meta span { background: #f1e6d2; color: #6f6350; border-color: #ddcfb6; }
 html[data-theme="parchment"] .legend__mark--foe { color: #9b4a37; }
 html[data-theme="parchment"] .legend__mark--clear { color: #4f7350; }
 
@@ -2419,8 +2051,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   .compass { width: 142px; }
   .panel { padding: 16px; }
   .panel--map { padding: 13px 13px 11px; }
-  .panel--story { padding: 17px; }
-  .room__desc { font-size: 0.98rem; }
 }
 
 @media (max-width: 1080px) {
@@ -2431,10 +2061,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   .compass { width: 134px; }
   .hero__name { font-size: 1.18rem; }
   .avatar--lg { width: 54px; height: 54px; }
-}
-
-@media (max-width: 1120px) {
-  .lobby__grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 1320px) {
@@ -2478,17 +2104,9 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   }
 
   #story { display: contents; }
-
-  .panel--story { order: 1; max-height: none; }
-  .story__journal { max-height: 320px; }
   .col--sheet { order: 4; overflow: visible; }
 
   .panel { padding: 15px; border-radius: 16px; }
-  .panel--story { padding: 16px; }
-
-  .room__name { font-size: 1.3rem; }
-  .room__glyph { width: 34px; height: 34px; }
-  .room__desc { font-size: 0.99rem; line-height: 1.7; }
 
   .actiontop { grid-template-columns: 1fr; gap: 12px; }
   .compass { width: 100%; max-width: 208px; margin: 0 auto; }
@@ -2502,53 +2120,13 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   .spell { width: 100%; }
 
   .panel--sheet { display: grid; }
-  .abilitygrid { grid-template-columns: repeat(3, 1fr); }
-
-  #room, #map, #actions, #sheet { scroll-margin-top: 64px; }
-
-  .mobilebar {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-  }
-
-  .mobilebar__btn {
-    display: grid;
-    justify-items: center;
-    gap: 1px;
-    min-height: 46px;
-    padding: 4px 2px;
-    border-radius: 10px;
-    color: var(--muted);
-    font-size: 0.6rem;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-  }
-
-  .mobilebar__btn span:first-child { font-size: 1rem; line-height: 1.1; }
-
-  .mobilebar__btn:hover,
-  .mobilebar__btn:focus-visible { background: var(--accent-wash); color: var(--accent); }
+  .abilitygrid { grid-template-columns: repeat(3, 1fr); }#actions, #sheet{ scroll-margin-top: 64px; }
 
   .modal { padding: 12px; }
   .modal__card { max-height: 90vh; padding: 18px; }
 
   .final { padding: 24px 18px 28px; }
   .final__inner { max-width: none; }
-
-  .lobby__grid { grid-template-columns: 1fr; }
-  .lobby__intro { min-height: 190px; }
-  .lobby__introInner { min-height: 190px; padding: 20px; }
-  .lobby__lead { font-size: 1.08rem; }
-  .presetgrid { grid-template-columns: 1fr; }
   .enterbar { position: static; }
   .footer { grid-template-columns: 1fr; gap: 18px; padding: 18px; }
 }
@@ -2569,18 +2147,12 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   .tools { gap: 5px; }
   .tool { padding: 5px 9px; }
   .tool--theme .tool__text { display: none; }
-  .lobby__intro { min-height: 168px; }
-  .lobby__introInner { min-height: 168px; padding: 16px; }
-  .lobby__lead { font-size: 1rem; }
-  .lobby__kicker { font-size: 0.56rem; }
   .chip { font-size: 0.6rem; }
   .abgrid { grid-template-columns: repeat(3, 1fr); }
   .abbox__score { font-size: 1.05rem; }
-  .preset__tag { -webkit-line-clamp: 3; }
   .classgrid { grid-template-columns: repeat(2, 1fr); }
   .classname { font-size: 0.9rem; }
   .hero__meta { font-size: 0.72rem; }
-  .room__desc { font-size: 0.97rem; }
   .compass { max-width: 196px; }
 }
 
@@ -2599,19 +2171,10 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   body[data-phase="menu"] .brand__mark { width: 38px; height: 38px; }
   body[data-phase="menu"] .brand__mark::before { width: 17px; height: 17px; }
   body[data-phase="menu"] .brand__title { font-size: 1.18rem; }
-
-  .lobby__intro { min-height: 176px; }
-  .lobby__introInner { min-height: 176px; padding: 16px 20px; }
-  .lobby__lead { font-size: 1.1rem; line-height: 1.4; }
-  .lobby__kicker { font-size: 0.58rem; }
-  .lobby__chips { gap: 5px; }
   .chip { font-size: 0.62rem; }
 
   .panel--presets .hint,
   .panel--create .hint { margin-bottom: 8px; }
-  .preset { padding: 8px 10px; }
-  .preset__tag { font-size: 0.73rem; }
-  .resume { margin-bottom: 10px; padding: 9px 10px; }
 
   .panel--create { gap: 8px; }
   .panel--create .panel__head { margin-bottom: 8px; }
@@ -2651,40 +2214,6 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
 
 @media (min-width: 761px) and (max-width: 1320px) {
   body[data-phase="play"] { padding-bottom: 66px; }
-
-  .mobilebar {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-  }
-
-  .mobilebar[hidden] { display: none; }
-
-  .mobilebar__btn {
-    display: grid;
-    justify-items: center;
-    gap: 1px;
-    min-height: 46px;
-    padding: 4px 2px;
-    border-radius: 10px;
-    color: var(--muted);
-    font-size: 0.62rem;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-  }
-
-  .mobilebar__btn span:first-child { font-size: 1rem; line-height: 1.1; }
-
-  .mobilebar__btn:hover,
-  .mobilebar__btn:focus-visible { background: var(--accent-wash); color: var(--accent); }
 }
 
 /* --- План подземелья --------------------------------------------------- */
@@ -2842,35 +2371,8 @@ html[data-theme="parchment"] .journal__turn { color: #7d6d55; }
   overflow-wrap: anywhere;
 }
 
-@keyframes map-step {
-  0% { opacity: .2; transform: translate(var(--step-x), var(--step-y)) scale(1.03); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes room-arrive {
-  0% { opacity: .25; }
-  45% { opacity: 1; }
-  100% { opacity: 1; }
-}
-
-@keyframes glow-arrive {
-  0% { opacity: .15; transform: scale(.55); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes dot-arrive {
-  0% { transform: scale(.3); }
-  55% { transform: scale(1.7); }
-  100% { transform: scale(1); }
-}
-
 /* --- Режим приложения: страница не прокручивается ---------------------- */
 body[data-phase="play"] { overflow: hidden; }
-
-.mobilebar__btn--on {
-  color: var(--accent);
-  background: var(--accent-wash);
-}
 
 @media (max-width: 1320px) {
   body[data-phase="play"] { padding-bottom: 0; }
@@ -2888,10 +2390,6 @@ body[data-phase="play"] { overflow: hidden; }
   }
   body[data-view="room"] .col--story,
   body[data-view="room"] #story { display: flex; overflow-y: auto; }
-  body[data-view="sheet"] .col--sheet { display: flex; overflow-y: auto; }
-  body[data-view="map"] #actions { display: none; }
-  body[data-view="actions"] #map { display: none; }
-  .story__journal { max-height: none; }
 }
 
 /* Компактные заклинания: одна строка вместо карточки. */
@@ -2927,14 +2425,6 @@ body[data-phase="play"] { overflow: hidden; }
 
 /* Десктоп: карта развёрнута по центру, действия компактной полосой сверху. */
 @media (min-width: 1321px) {
-  .col--center { overflow: hidden; }
-  .col--center #map {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .col--center #actions { flex: 0 0 auto; }
   .panel--map {
     display: flex;
     flex: 1 1 auto;
@@ -2973,12 +2463,6 @@ body[data-phase="play"] { overflow: hidden; }
   .panel--actions { flex: 0 0 auto; }
 }
 
-@media (max-width: 1320px) {
-  body[data-view="map"] #story,
-  body[data-view="actions"] #story,
-  body[data-view="sheet"] #story { display: none; }
-}
-
 /* Компас — горизонтальная полоса под группами действий на всех экранах. */
 .actiontop {
   display: flex;
@@ -3013,39 +2497,17 @@ body[data-phase="play"] { overflow: hidden; }
 @media (max-width: 1320px) {
   .board > .col,
   .board > #story { width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; }
-  .story__journal { flex: 0 0 auto; max-height: 44vh; }
-  .col--center .panel { width: 100%; }
-}
-
-
-/* --- Типографика ------------------------------------------------------- */
-h1, h2, h3, .room__name, .panel__title { text-wrap: balance; }
-.room__desc, .journal__item, .preset__tag, .classnote, .final__text { text-wrap: pretty; }
-.room__desc { font-size: 1.02rem; line-height: 1.72; }
+}/* --- Типографика ------------------------------------------------------- */
+h1, h2, h3, .panel__title{ text-wrap: balance; }.journal__item, .classnote, .final__text{ text-wrap: pretty; }
 .vital__num, .stat__value, .ability__score, .saverow__value,
 .hero__level, .classcard__stats, .spell__meta, .seals__count,
-.panel__meta, .statusbar, .dicetray__state { font-variant-numeric: tabular-nums; }
-.room__name, .panel__title { letter-spacing: -0.005em; }
+.panel__meta, .statusbar, .dicetray__state { font-variant-numeric: tabular-nums; }.panel__title{ letter-spacing: -0.005em; }
 .eyebrow, .label, .actgroup__title, .map-tier__label { letter-spacing: 0.14em; }
 
 @media (min-width: 761px) {
   .spellrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .spell { width: 100%; }
 }
-
-/* --- Бестиарий --------------------------------------------------------- */
-.lobby__link {
-  justify-self: start;
-  padding: 4px 0;
-  border: 0;
-  border-bottom: 1px solid var(--accent-line);
-  background: none;
-  color: var(--accent);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-.lobby__link:hover { border-color: var(--accent); }
 
 .modal--bestiary .modal__card { max-width: 1000px; }
 
@@ -3150,24 +2612,11 @@ body::after {
     rgba(0, 0, 0, 0.22) 3px
   );
   opacity: 0.5;
-}
-
-/* Свечение фосфора на заголовках. */
-.brand__title,
-.room__name,
-.panel__title,
-.hero__name,
-.final__title {
+}/* Свечение фосфора на заголовках. */
+.brand__title, .panel__title, .hero__name, .final__title{
   text-shadow: 0 0 8px rgba(226, 169, 62, 0.28);
-}
-
-/* Все прямоугольники — прямые. */
-.panel, .act, .btn, .chip, .preset, .classcard, .resume, .modal__card,
-.tool, .iconbtn, .compass__btn, .vital, .stat, .ability, .spell, .beast,
-.lobby__intro, .topbar, .footer, .mobilebar, .modal__head,
-.resume, .preset, .classcard, .actiontop .compass__btn,
-.tool--icon, .switch__knob, .legend__mark, .seal, .seal-dot,
-.skillrow__bar, .skillrow__fill, .vital__bar, .bar, .bar__fill {
+}/* Все прямоугольники — прямые. */
+.panel, .act, .btn, .chip, .classcard, .modal__card, .tool, .iconbtn, .compass__btn, .vital, .stat, .ability, .spell, .beast, .topbar, .footer, .modal__head, .classcard, .actiontop .compass__btn, .tool--icon, .switch__knob, .legend__mark, .seal, .seal-dot, .skillrow__bar, .skillrow__fill, .vital__bar, .bar, .bar__fill{
   border-radius: 0;
 }
 
@@ -3181,15 +2630,8 @@ body::after {
 .statusbar, .statusbar__count, .statusbar__act { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .statusbar__light { color: var(--sage); }
 .statusbar__light:has(+ .statusbar__ash) { margin-right: 2px; }
-.statusbar__ash { color: var(--accent); }
-
-/* Заголовки панелей как ярлыки терминала. */
-.panel__title,
-.eyebrow,
-.actgroup__title,
-.lobby__kicker,
-.footer h2,
-h1, h2, h3, h4 {
+.statusbar__ash { color: var(--accent); }/* Заголовки панелей как ярлыки терминала. */
+.panel__title, .eyebrow, .actgroup__title, .footer h2, h1, h2, h3, h4{
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 500;
@@ -3254,15 +2696,10 @@ h1, h2, h3, h4 {
   width: auto;
   height: auto;
   top: 0;
-  left: -20px;
+  left: -14px;
   font-size: 0.9em;
 }
 .journal__list { border-left: 1px dashed var(--line); }
-
-/* Описание комнаты — машинный текст. */
-.room__name { text-transform: uppercase; letter-spacing: 0.06em; }
-.room__desc { font-family: var(--mono); font-size: 1.02rem; line-height: 1.72; text-align: left; }
-.room__glyph { border-radius: 0; border-color: var(--line); }
 
 /* Аватарки — монохром, прямые рамки. */
 .avatar { border-radius: 0; }
@@ -3283,24 +2720,14 @@ input, select { background: var(--field); border: 1px solid var(--line); color: 
 
 /* Тонкие скроллбары под тему. */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 0; }
-
-/* Лобби и финал: те же правила. */
-.classcard, .preset, .resume { border-color: var(--line); background: transparent; }
-.classcard--on, .preset--on { border-color: var(--accent); box-shadow: none; background: rgba(226, 169, 62, 0.08); }
-.final__text { font-family: var(--mono); }
-
-/* ======================================================================
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 0; }/* Лобби и финал: те же правила. */
+.classcard{ border-color: var(--line); background: transparent; }.classcard--on{ border-color: var(--accent); box-shadow: none; background: rgba(226, 169, 62, 0.08); }
+.final__text { font-family: var(--mono); }/* ======================================================================
    ЧЁРНО-БЕЛЫЙ РЕЖИМ: убираем цвет полностью, оставляем свет и контраст.
    ====================================================================== */
 
 /* Гарантия: никакой оттенок не просочится из старых правил. */
-.board,
-.topbar,
-.footer,
-.mobilebar,
-.modal,
-.modal__card { filter: grayscale(1); }
+.board, .topbar, .footer, .modal, .modal__card{ filter: grayscale(1); }
 
 :root,
 html[data-theme],
@@ -3384,32 +2811,8 @@ html[data-theme="parchment"] {
 .sheetfold .inventory,
 .sheetfold .skills { border-top: 0; padding-top: 8px; }
 
-/* --- Компактное лобби ------------------------------------------------ */
-.preset { padding: 8px 10px; gap: 9px; }
-.presetgrid { gap: 8px; }
-.preset__name { font-size: 0.98rem; }
-.preset__meta { font-size: 0.6rem; }
-
 /* На входе подвал не нужен — меньше текста и всё влезает в экран. */
 body[data-phase="menu"] .footer { display: none; }
-
-/* --- Компактный враг и свёрнутые редкие команды ----------------------- */
-.foe {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-}
-.foe__head { display: flex; align-items: baseline; gap: 8px; }
-.foe__mark { color: var(--ink); font-weight: 700; }
-.foe__name { flex: 1 1 auto; min-width: 0; }
-.foe__hp { white-space: nowrap; font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
-.foe__meta {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  line-height: 1.4;
-}
 
 .altar > summary {
   display: flex;
@@ -3501,59 +2904,14 @@ html[data-theme="parchment"] body { background: #f4f1e8; color: #111111; }
 html[data-theme="parchment"] body::after {
   background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, 0.05) 3px);
   opacity: 0.6;
-}
-
-/* Панели и карточки — белые с чёрной линией. */
-html[data-theme="parchment"] .panel,
-html[data-theme="parchment"] .foe,
-html[data-theme="parchment"] .preset,
-html[data-theme="parchment"] .classcard,
-html[data-theme="parchment"] .resume,
-html[data-theme="parchment"] .enterbar,
-html[data-theme="parchment"] .modal__card,
-html[data-theme="parchment"] .dicetray,
-html[data-theme="parchment"] .altar,
-html[data-theme="parchment"] .chip,
-html[data-theme="parchment"] .compass__btn {
+}/* Панели и карточки — белые с чёрной линией. */
+html[data-theme="parchment"] .panel, html[data-theme="parchment"] .classcard, html[data-theme="parchment"] .enterbar, html[data-theme="parchment"] .modal__card, html[data-theme="parchment"] .dicetray, html[data-theme="parchment"] .altar, html[data-theme="parchment"] .chip, html[data-theme="parchment"] .compass__btn{
   background: #ffffff;
   border-color: var(--line);
   color: var(--ink);
-}
+}html[data-theme="parchment"] .topbar, html[data-theme="parchment"] .footer{ background: #f4f1e8; }/* Текст, html[data-theme="parchment"] .beast__name, html[data-theme="parchment"] .hero__name, html[data-theme="parchment"] .panel__title, html[data-theme="parchment"] .brand__title, html[data-theme="parchment"] .final__title, html[data-theme="parchment"] .enterbar__info strong, html[data-theme="parchment"] .modal__title{ color: #111111; text-shadow: none; }html[data-theme="parchment"] .journal__item, html[data-theme="parchment"] .choice__done{ color: #1d1d1d; }
 
-html[data-theme="parchment"] .topbar,
-html[data-theme="parchment"] .footer,
-html[data-theme="parchment"] .mobilebar { background: #f4f1e8; }
-
-/* Текст, который раньше был светло-жёлтым — теперь чёрный. */
-html[data-theme="parchment"] .preset__name,
-html[data-theme="parchment"] .resume__title,
-html[data-theme="parchment"] .foe__name,
-html[data-theme="parchment"] .beast__name,
-html[data-theme="parchment"] .room__name,
-html[data-theme="parchment"] .hero__name,
-html[data-theme="parchment"] .panel__title,
-html[data-theme="parchment"] .brand__title,
-html[data-theme="parchment"] .final__title,
-html[data-theme="parchment"] .enterbar__info strong,
-html[data-theme="parchment"] .lobby__lead,
-html[data-theme="parchment"] .modal__title { color: #111111; text-shadow: none; }
-
-html[data-theme="parchment"] .room__desc,
-html[data-theme="parchment"] .journal__item,
-html[data-theme="parchment"] .choice__done { color: #1d1d1d; }
-
-html[data-theme="parchment"] .journal__item { color: #333333; }
-
-html[data-theme="parchment"] .hint,
-html[data-theme="parchment"] .panel__meta,
-html[data-theme="parchment"] .statusbar__count,
-html[data-theme="parchment"] .statusbar__act,
-html[data-theme="parchment"] .preset__meta,
-html[data-theme="parchment"] .resume__meta,
-html[data-theme="parchment"] .saverow__label,
-html[data-theme="parchment"] .invslot__count,
-html[data-theme="parchment"] .skillrow__name,
-html[data-theme="parchment"] .choice__title { color: #444444; }
+html[data-theme="parchment"] .journal__item { color: #333333; }html[data-theme="parchment"] .hint, html[data-theme="parchment"] .panel__meta, html[data-theme="parchment"] .statusbar__count, html[data-theme="parchment"] .statusbar__act, html[data-theme="parchment"] .saverow__label, html[data-theme="parchment"] .invslot__count, html[data-theme="parchment"] .skillrow__name, html[data-theme="parchment"] .choice__title{ color: #444444; }
 
 html[data-theme="parchment"] .statusbar__light,
 html[data-theme="parchment"] .statusbar__ash { color: #111111; }
@@ -3561,8 +2919,6 @@ html[data-theme="parchment"] .statusbar__ash { color: #111111; }
 html[data-theme="parchment"] .vital__bar,
 html[data-theme="parchment"] .bar,
 html[data-theme="parchment"] .skillrow__bar { background: rgba(0, 0, 0, 0.1); }
-
-html[data-theme="parchment"] .room__glyph { background: rgba(0, 0, 0, 0.04); border-color: var(--line); }
 
 html[data-theme="parchment"] .avatar { background: #ffffff; border-color: var(--line); }
 
@@ -3646,79 +3002,26 @@ html[data-theme="parchment"] .btn--primary:disabled {
     flex: 1 1 auto;
     min-height: 0;
   }
-  #storyBody > .panel--story {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
   .col--story #actions { flex: 0 0 auto; }
-
-  .col--center {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow: hidden;
-  }
-  #center #map {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-  #center #journal {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 auto;
-    min-height: 0;
-    height: clamp(180px, 26vh, 280px);
-  }
-  #center #journal .panel--journal {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: 100%;
-  }
 }
 
 /* Мобильные вкладки под новую структуру. */
 @media (max-width: 1320px) {
   body[data-view="room"] #story { display: flex; overflow-y: auto; }
   body[data-view="room"] #story #actions { display: none; }
-  body[data-view="actions"] #story { display: flex; overflow-y: auto; }
-  body[data-view="actions"] #story #storyBody { display: none; }
-  body[data-view="map"] .col--center { display: flex; flex-direction: column; }
-  #center #journal { max-height: 38vh; }
 }
 
 /* Компактнее все панели. */
 .panel { padding: 12px 14px; }
-.panel--story { padding: 15px 16px; }
 .panel--actions { padding: 9px 11px; gap: 5px; }
 .panel--journal { padding: 9px 12px 6px; }
 .panel--sheet { padding: 12px 14px; }
 .panel__head { margin-bottom: 6px; }
-.room__name { font-size: 1.3rem; }
-.room__desc { font-size: 0.97rem; line-height: 1.6; }
 .journal__item { font-size: 0.85rem; line-height: 1.45; }
 .statgrid { gap: 6px; }
 .vitals { gap: 6px; }
 .abilitygrid { gap: 4px; }
 .act { min-height: 30px; }
-
-/* Мобильный журнал под картой — та же явная высота, чтобы не схлопывался. */
-@media (max-width: 1320px) {
-  #center #journal {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 auto;
-    height: clamp(150px, 26vh, 240px);
-  }
-  #center #journal .panel--journal {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: 100%;
-  }
-}
 
 /* На телефоне заголовок бренда переносится, а не обрезается. */
 @media (max-width: 760px) {
@@ -3760,12 +3063,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
 /* --- Журнал — главная лента слева, карта справа от него ---------------- */
 @media (min-width: 1321px) {
   #storyBody { flex: 0 0 auto; }
-  #storyBody > .panel--story {
-    flex: 0 0 auto;
-    overflow: visible;
-    padding: 10px 12px;
-    gap: 8px;
-  }
   .col--story #journal {
     display: flex;
     flex-direction: column;
@@ -3776,8 +3073,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
     flex: 1 1 auto;
     min-height: 0;
   }
-  .panel--story .room__name { font-size: 1.14rem; }
-  .panel--story .foe { margin-top: 2px; }
 }
 
 @media (max-width: 1320px) {
@@ -3789,7 +3084,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
   }
   #story #journal .panel--journal { flex: 1 1 auto; min-height: 0; }
   body[data-view="room"] #story #journal { display: flex; }
-  body[data-view="actions"] #story #journal { display: none; }
 }
 
 /* --- Кости под листом персонажа --------------------------------------- */
@@ -3805,23 +3099,6 @@ html[data-theme="parchment"] .choice__btn:hover { background: #111111; border-co
 }
 .choice__key { color: var(--muted); font-family: var(--mono); }
 .choice__btn { display: inline-flex; align-items: center; gap: 6px; }
-
-/* --- Главная: компактнее ---------------------------------------------- */
-.lobby__about {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-.lobby__intro,
-.lobby__introInner { min-height: 186px; }
-.lobby__lead { font-size: clamp(1.02rem, 1.6vw, 1.3rem); }
-.preset { padding: 6px 9px; gap: 8px; }
-.preset .avatar { width: 40px; height: 40px; }
-.preset__name { font-size: 0.92rem; }
-.preset__meta { font-size: 0.58rem; }
-.presetgrid { gap: 6px; }
 
 /* «Готовые герои» — свёрнутая вкладка на главной. */
 .panel--presets > summary {
@@ -3944,23 +3221,17 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 }
 
 /* --- Мобильный экран: действия всегда под рукой ------------------------ */
-@media (max-width: 1320px) {
-  /* Действия не прячем: на телефоне это главный экран игры. */
-  body[data-view="room"] #story #actions,
-  body[data-view="actions"] #story #actions {
+@media (max-width: 1320px) {/* Действия не прячем: на телефоне это главный экран игры. */
+  body[data-view="room"] #story #actions{
     display: flex;
     flex: 0 0 auto;
     max-height: 34vh;
     overflow-y: auto;
     scrollbar-width: thin;
-  }
-  body[data-view="room"] #story #storyBody,
-  body[data-view="actions"] #story #storyBody {
+  }body[data-view="room"] #story #storyBody{
     display: flex;
     flex: 0 0 auto;
-  }
-  body[data-view="room"] #story,
-  body[data-view="actions"] #story {
+  }body[data-view="room"] #story{
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -3997,49 +3268,6 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 
   #actions .act { min-height: 42px; font-size: 0.78rem; }
   #story #journal .journal__item { font-size: 0.82rem; line-height: 1.4; }
-  .panel--story { padding: 12px 14px; }
-  .room__name { font-size: 1.16rem; }
-  .room__desc { -webkit-line-clamp: 2; font-size: 0.92rem; }
-  .room__desc.is-open { -webkit-line-clamp: unset; }
-}
-
-/* На карте действия тоже под рукой: с карты можно ходить. */
-@media (max-width: 1320px) {
-  body[data-view="map"] .board {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    height: calc(100dvh - 53px);
-    overflow: hidden;
-  }
-  body[data-view="map"] #center {
-    order: 1;
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-  }
-  body[data-view="map"] #center #map { flex: 1 1 auto; min-height: 0; }
-  body[data-view="map"] #story {
-    display: flex;
-    order: 2;
-    flex: 0 0 auto;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 0;
-  }
-  body[data-view="map"] #story #storyBody,
-  body[data-view="map"] #story #journal,
-  body[data-view="map"] #story #cmdbar { display: none; }
-  body[data-view="map"] #story #actions {
-    display: flex;
-    max-height: 30vh;
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 1320px) {
-  body[data-view="map"] #story { height: auto; max-height: none; }
-  body[data-view="map"] #center { height: auto; }
 }
 
 /* Журнал не должен исчезать в бою: панель действий прокручивается внутри. */
@@ -4050,10 +3278,7 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
   .compass__btn { min-height: 38px; }
 }
 
-@media (max-width: 760px) {
-  body[data-view="room"] #story #actions,
-  body[data-view="actions"] #story #actions { max-height: 200px; }
-  body[data-view="map"] #story #actions { max-height: 200px; }
+@media (max-width: 760px) {body[data-view="room"] #story #actions{ max-height: 200px; }
 }
 
 @media (min-width: 1321px) {
@@ -4084,18 +3309,15 @@ html[data-theme="parchment"] .cmd__send:hover { background: #111111; color: #fff
 }
 
 /* На планшете колонка листа не должна оставлять пустое место. */
-@media (min-width: 761px) and (max-width: 1320px) {
-  body[data-view="room"] .board,
-  body[data-view="sheet"] .board { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) and (max-width: 1320px) {body[data-view="room"] .board{ grid-template-columns: minmax(0, 1fr); }
   body[data-view="room"] .board { max-width: 900px; }
 }
-
-.mobilebar { display: none !important; }
 
 body[data-phase="play"] .board {
   grid-template-columns: minmax(0, 760px);
   justify-content: center;
-  height: calc(100dvh - 70px);
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -4517,7 +3739,6 @@ body[data-phase="play"] .cmd { border-top: 1px dashed var(--line-soft); padding-
 }
 .start__btn--primary:hover { background: var(--accent); color: var(--accent-ink); }
 .start__scores { margin: 0; font-size: 0.8rem; color: var(--ink-2); }
-.start .resume { margin: 0; }
 
 @media (max-width: 760px) {
   .start { padding: 4px 2px 24px; gap: 12px; }
@@ -4592,12 +3813,6 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
     max-width: 1408px;
     column-gap: 16px;
   }
-  body[data-phase="play"] .col--center {
-    display: flex !important;
-    flex-direction: column;
-    overflow-y: auto;
-  }
-  body[data-phase="play"] .col--center #map { display: block; }
 }
 
 /* --- Журнал: разные типы записей читаются с первого взгляда ------------ */
@@ -4759,133 +3974,12 @@ body[data-phase="play"] #story #journal .journal__item--air::before {
 /* Лист как найденный в доме: тень и лёгкий наклон. */
 .map-sheet, .map-full__sheet {
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));
-}
-
-/* --- Карта: терминальная сетка со значками ----------------------------- */
-.amap-set { display: grid; gap: 16px; }
-.amap-set--full { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 900px) { .amap-set--full { grid-template-columns: minmax(0, 1fr); } }
-
-.amap {
-  font-family: var(--mono);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.22);
-  padding: 12px 12px 10px;
-}
-
-.amap__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-}
-.amap__title { text-transform: uppercase; }
-.amap__here {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.78rem;
-  letter-spacing: 0;
-  color: var(--muted);
-  text-transform: none;
-}
-
-.amap__grid {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  white-space: pre;
-  overflow-x: auto;
-  color: var(--faint);
-}
-
-.amap__c--current { color: var(--accent); font-weight: 700; }
-.amap__c--foe { color: var(--danger); }
-.amap__c--loot { color: #e2a93e; }
-.amap__c--unknown { color: var(--faint); }
-.amap__c--locked { color: #c9735b; }
-.amap__c--clear { color: var(--sage); }
-.amap__c--empty { color: transparent; }
-.amap__link { color: var(--line-strong); }
-
-.amap__legend { margin-top: 10px; }
-
-.amap__empty {
-  margin: 14px 0 6px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.86rem;
-  color: var(--faint);
-  text-align: center;
-}
-
-/* --- Карта: кликабельные комнаты, лестницы, легенда -------------------- */
-.amap__c[data-id] { cursor: pointer; }
-.amap__c[data-id]:hover,
-.amap__c[data-id]:focus-visible {
-  outline: none;
-  color: var(--accent);
-  text-shadow: 0 0 10px var(--accent-glow);
-}
-
-.amap__stairs {
-  margin: 8px 0 0;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.amap__legendbox {
-  grid-column: 1 / -1;
-  margin-top: 4px;
-  font-size: 0.74rem;
-  color: var(--faint);
-}
-.amap__legendbox > summary {
-  cursor: pointer;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.amap__legendbox[open] > summary { margin-bottom: 8px; }
-.amap__legend { margin: 0; }
-
-/* Карта на белой панели темы «Фосфор»: чернила вместо неона. */
-html[data-theme="phosphor"] .panel--map .amap {
-  background: #ffffff;
-  border-color: #111111;
-}
-html[data-theme="phosphor"] .panel--map .amap__title,
-html[data-theme="phosphor"] .panel--map .amap__here { color: #111111; }
-html[data-theme="phosphor"] .panel--map .amap__grid { color: #444444; }
-html[data-theme="phosphor"] .panel--map .amap__c--current { color: #000000; }
-html[data-theme="phosphor"] .panel--map .amap__c--clear { color: #1a5c33; }
-html[data-theme="phosphor"] .panel--map .amap__c--unknown { color: #777777; }
-html[data-theme="phosphor"] .panel--map .amap__c--foe { color: #9d3a26; }
-html[data-theme="phosphor"] .panel--map .amap__c--loot { color: #8f5f1d; }
-html[data-theme="phosphor"] .panel--map .amap__c--locked { color: #9d3a26; }
-html[data-theme="phosphor"] .panel--map .amap__link { color: #999999; }
-html[data-theme="phosphor"] .panel--map .amap__stairs { color: #333333; }
-html[data-theme="phosphor"] .panel--map .amap__legendbox { color: #333333; }
-html[data-theme="phosphor"] .panel--map .amap__legendbox > summary { color: #333333; }
-
-/* --- Карта сверху, журнал под ней, всё по центру ------------------------ */
-#mapTop {
+}/* --- Карта: кликабельные комнаты, лестницы{ cursor: pointer; }/* --- Карта сверху, журнал под ней{
   display: flex;
   justify-content: center;
   flex: 0 0 auto;
   width: 100%;
 }
-#mapTop:empty { display: none; }
 
 #story { align-items: center; }
 #journal { width: 100%; }
@@ -4916,33 +4010,7 @@ html[data-theme="phosphor"] .panel--map .amap__legendbox > summary { color: #333
   margin-right: 1px;
 }
 .actgroup .actions { flex-wrap: nowrap; }
-.act { flex: 0 0 auto; }
-
-/* --- Полоса карты: без панели, заголовков и флагов ---------------------- */
-#mapTop { padding: 10px 0 2px; }
-.mapbar {
-  width: 100%;
-  max-width: 732px;
-  margin: 0 auto;
-  padding: 8px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.22);
-}
-.mapbar .amap { border: 0; padding: 0; background: none; }
-.mapbar .amap__head { margin-bottom: 4px; font-size: 0.6rem; letter-spacing: 0.16em; }
-.mapbar .amap__grid { font-size: 11px; line-height: 1.06; }
-.mapbar .amap__stairs { margin-top: 4px; font-size: 0.62rem; }
-.mapbar .amap__legendbox { display: none; }
-
-html[data-theme="phosphor"] .mapbar { background: rgba(0, 0, 0, 0.35); border-color: rgba(184, 255, 107, 0.22); }
-html[data-theme="phosphor"] .mapbar .amap__c--current { color: var(--accent); }
-html[data-theme="phosphor"] .mapbar .amap__c--clear { color: var(--sage); }
-html[data-theme="phosphor"] .mapbar .amap__c--unknown { color: var(--faint); }
-html[data-theme="phosphor"] .mapbar .amap__c--foe { color: var(--danger); }
-html[data-theme="phosphor"] .mapbar .amap__c--loot { color: #e2a93e; }
-html[data-theme="phosphor"] .mapbar .amap__link { color: var(--line-strong); }
-html[data-theme="phosphor"] .mapbar .amap__stairs { color: var(--muted); }
+.act { flex: 0 0 auto; }/* --- Полоса карты: без панели{ padding: 10px 0 2px; }
 
 /* Всё в строку: действия и переходы одним рядом с прокруткой. */
 body[data-phase="play"] #actions .actiontop {
@@ -4974,32 +4042,19 @@ body[data-phase="play"] #actions .compass {
 
 /* --- Центрирование потока: карта, журнал, ввод и действия одной ширины -- */
 #story { align-items: stretch; }
-#story > * { width: 100%; }
-#mapTop, #journal, #cmdbar, #actions {
+#story > * { width: 100%; }#journal, #cmdbar, #actions{
   max-width: 732px;
   margin-left: auto;
   margin-right: auto;
 }
-@media (max-width: 760px) {
-  #mapTop, #journal, #cmdbar, #actions { max-width: 100%; }
-}
-
-/* Карта — прямоугольная полоса, сетка по центру. */
-.mapbar {
+@media (max-width: 760px) {#journal, #cmdbar, #actions{ max-width: 100%; }
+}/* Карта — прямоугольная полоса{
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 176px;
   padding: 14px 18px;
 }
-.mapbar .amap__head { justify-content: center; gap: 18px; }
-.mapbar .amap__grid {
-  width: fit-content;
-  margin: 0 auto;
-  font-size: 13px;
-  line-height: 1.14;
-}
-.mapbar .amap__stairs { text-align: center; }
 
 /* Панель показателей — по центру под шапкой. */
 .statusbar { margin: 10px auto 0; }
@@ -5070,5 +4125,14 @@ body[data-phase="play"] #actions .actgroup .actions {
 }
 body[data-phase="play"] #actions .act { max-width: 100%; }
 
-.amap__c--seal { color: var(--accent); }
-html[data-theme="phosphor"] .mapbar .amap__c--seal { color: var(--accent); }
+/* В игре описание комнаты живёт в журнале: старый блок скрыт. */
+body[data-phase="play"] #storyBody { display: none; }
+body[data-phase="play"] .col--sheet { display: none; }
+
+/* Телефон: старый блок комнаты тоже скрыт в игре. */
+body[data-phase="play"] #story #storyBody { display: none; }/* Старт: карта — главный элемент{
+  min-height: 320px;
+  padding: 18px 20px;
+}
+.start-panel { border: 0; background: none; box-shadow: none; padding: 0; }
+.start-journal { padding-left: 16px; }
