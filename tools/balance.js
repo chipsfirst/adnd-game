@@ -119,6 +119,13 @@ function playOne() {
     var h = s.hero;
     var here = D.ROOMS[h.location];
 
+    if (s.pending) {
+      var low = s.pending.min || 1;
+      var sides = s.pending.sides || 6;
+      E.resolvePending(Math.min(sides, Math.max(low, Math.round((low + sides) / 2))));
+      continue;
+    }
+
     if (s.pendingVow) { E.act("vow", pickVow()); continue; }
 
     if (H.monsterAlive() && H.monsterHp(h.location) > 0) {
@@ -168,6 +175,7 @@ function playOne() {
     gold: s.hero.gold || 0,
     kills: s.hero.kills || 0,
     rooms: Object.keys(s.visitedBefore || {}).length,
+    twists: Object.keys(s.twistsSeen || {}).length,
     hp: s.hero.hp,
     maxHp: s.hero.maxHp,
     light: s.light,
@@ -201,6 +209,8 @@ console.log("Ходы: медиана " + median(results.map(function (r) { retu
 console.log("Золото: медиана " + median(results.map(function (r) { return r.gold; })) +
   ", максимум " + Math.max.apply(null, results.map(function (r) { return r.gold; })));
 console.log("Убийства: медиана " + median(results.map(function (r) { return r.kills; })));
+console.log("Повороты судьбы: медиана " + median(results.map(function (r) { return r.twists || 0; })) +
+  ", максимум " + Math.max.apply(null, results.map(function (r) { return r.twists || 0; })));
 console.log("Побед: " + wins.length + "/" + RUNS +
   (wins.length ? " (медиана ходов " + median(wins.map(function (r) { return r.turns; })) + ")" : ""));
 var deaths = {};

@@ -3820,6 +3820,14 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
 .journal__item--fight::before { content: "✕"; color: var(--danger); }
 .journal__item--system::before { content: "·"; color: var(--faint); font-size: 1.3em; top: 0.35em; }
 .journal__item--event::before { content: "✦"; color: var(--accent); }
+.journal__item--twist {
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  font-style: italic;
+}
+.journal__item--twist::before { content: "✶"; color: var(--accent); }
 .journal__item--choice { color: var(--ink-2); }
 .journal__item--choice::before { content: "›"; color: var(--accent); }
 
@@ -3840,6 +3848,7 @@ html[data-theme="parchment"] .journal__item--room { color: #2b241a; }
 html[data-theme="parchment"] .journal__item--fight { color: #8a4a3c; }
 html[data-theme="parchment"] .journal__item--system { color: #8d8170; }
 html[data-theme="parchment"] .journal__item--event { color: #8a6520; }
+html[data-theme="parchment"] .journal__item--twist { color: #6f4714; }
 
 /* В фазе игры базовые правила задают один цвет всем записям — типы
    возвращаем с той же специфичностью, но ниже в каскаде. */
@@ -3862,6 +3871,11 @@ body[data-phase="play"] .journal__item--system {
   color: var(--faint);
 }
 body[data-phase="play"] .journal__item--event {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+body[data-phase="play"] .journal__item--twist {
   font-family: var(--sans);
   font-size: 0.9rem;
   color: var(--accent);
@@ -4416,4 +4430,138 @@ html[data-theme="matrix"] .journal__list { border-left-color: var(--line); }
 body[data-phase="play"] #story #journal .journal__item,
 body[data-phase="play"] #story #journal .journal__item--room {
   max-width: 100%;
+}
+
+/* ======================================================================
+   ЧИТАЕМОСТЬ: масштаб текста, крупнее журнал, контрастнее подписи.
+   ====================================================================== */
+
+html { font-size: calc(16px * var(--font-scale, 1)); }
+
+:root,
+html[data-theme] {
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+.tools { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Кнопки шапки и группа размера текста. */
+.tool { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink-2); }
+.tool--font {
+  min-width: 36px;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tool--font:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Журнал: Alegreya крупнее, контрастнее, без разреженных строк. */
+body[data-phase="play"] .journal__item,
+body[data-phase="play"] #story #journal .journal__item {
+  font-family: var(--prose);
+  font-size: 1.06rem;
+  line-height: 1.72;
+  color: var(--ink-2);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+body[data-phase="play"] #story #journal .journal__item--room {
+  font-size: 1.09rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+body[data-phase="play"] #story #journal .journal__item--choice {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+body[data-phase="play"] #story #journal .journal__item--fight {
+  font-family: var(--prose);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--rose);
+}
+body[data-phase="play"] #story #journal .journal__item--event,
+body[data-phase="play"] #story #journal .journal__item--twist {
+  font-family: var(--prose);
+  font-size: 1.03rem;
+  line-height: 1.65;
+}
+body[data-phase="play"] #story #journal .journal__item--system {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.58;
+  letter-spacing: 0.005em;
+  color: var(--muted);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+body[data-phase="play"] #story #journal .journal__item--place {
+  font-family: var(--display);
+  font-size: 0.98rem;
+  letter-spacing: 0.05em;
+}
+body[data-phase="play"] #story #journal .journal__item--air {
+  font-family: var(--prose);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.journal__item {
+  font-size: 1.04rem;
+  line-height: 1.68;
+  color: var(--ink-2);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+.journal__item--room { color: var(--ink); }
+
+/* Подписи, подсказки и элементы управления — крупнее и контрастнее. */
+.panel__meta { font-size: 0.78rem; color: var(--muted); }
+.section-title { font-size: 0.74rem; }
+.eyebrow { font-size: 0.72rem; color: var(--muted); }
+.hint { font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.actgroup__title { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+.act { font-size: 0.88rem; }
+.statusbar, body[data-phase="play"] .statusbar { font-size: 0.78rem; letter-spacing: 0.06em; }
+.statusbar__count, .statusbar__act { color: var(--muted); }
+.cmd__input { font-size: 0.92rem; }
+.cmd__input::placeholder { color: var(--muted); }
+.modal__body { font-size: 1.02rem; line-height: 1.65; color: var(--ink-2); text-align: left; hyphens: manual; }
+.final__text { font-size: 1.1rem; line-height: 1.72; color: var(--ink); text-align: left; hyphens: manual; }
+.beast__desc { font-size: 0.95rem; line-height: 1.6; }
+.beast__stats, .beast__xp { font-size: 0.76rem; }
+
+/* Действия в игре: раньше были почти невидимыми. */
+body[data-phase="play"] #actions .act {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+body[data-phase="play"] #actions .act:hover:not(:disabled) { color: var(--accent); }
+body[data-phase="play"] #actions .act:disabled { color: var(--faint); }
+body[data-phase="play"] #actions .compass__btn { color: var(--ink-2); font-size: 0.88rem; }
+
+.menu-slots--font { min-width: 232px; }
+
+@media (max-width: 760px) {
+  .tool { font-size: 0.72rem; }
+  .tool--font { min-width: 30px; padding: 0 5px; font-size: 0.82rem; }
+  body[data-phase="play"] #actions .act { font-size: 0.82rem; }
+  body[data-phase="play"] #actions .compass__btn { font-size: 0.84rem; }
+  body[data-phase="play"] #story #journal .journal__item { font-size: 1.05rem; line-height: 1.7; }
+  body[data-phase="play"] #story #journal .journal__item--room { font-size: 1.07rem; line-height: 1.72; }
 }

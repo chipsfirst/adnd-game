@@ -270,6 +270,7 @@
       vows: { bone: false, ash: false, ember: false },
       vowCounts: { bone: 0, ash: 0, ember: 0 },
       vowHit: 0,
+      namesFound: { ascetic: false, singer: false, gardener: false },
       location: "village",
       dead: false
     };
@@ -300,6 +301,9 @@
     state.chosen = {};
     state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
     state.ending = null;
+    state.twistsSeen = {};
+    state.lastTwistTurn = null;
+    state.libraryNote = false;
     state.deathCause = null;
     state.visited = ["village"];
     state.visitedBefore = { village: true };
@@ -350,6 +354,9 @@
       chosen: {},
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
+      twistsSeen: {},
+      lastTwistTurn: null,
+      libraryNote: false,
       ash: 0,
       light: 16,
       peril: 0,
@@ -491,6 +498,12 @@
     if (st.held > 0) { st.held -= 1; say(fmt(t("heldSkip"), pick(m.name))); return; }
     if (st.stun > 0) { st.stun -= 1; say(fmt(t("stunned"), pick(m.name))); return; }
     if (st.daze > 0) { st.daze -= 1; say(fmt(t("dazed"), pick(m.name))); return; }
+
+    if (h.effects.images > 0) {
+      h.effects.images -= 1;
+      say(fmt(t("imagesDodge"), pick(m.name)), "fight");
+      return;
+    }
 
     if (m.special === "petrify" && h.turn % 2 === 0) {
       if (saveThrow("rsw")) {
@@ -665,6 +678,7 @@
   function endingKey() {
     /* Обеты решают финал: два и более одинаковых обета задают концовку.
        Ничья (по одному обету) отдаёт выбор фракциям. */
+    if (namesAll()) return "names";
     var vow = vowEnding(state.hero);
     if (vow) return vow;
     var f = state.factions || {};
@@ -829,6 +843,7 @@
     if (state.over) return;
     checkMorale();
     tick();
+    if (playing() && !state.pending) maybeTwist("slay");
   }
 
   /* --- Действия --------------------------------------------------------- */
@@ -884,6 +899,7 @@
       if (!playing()) return;
       tick();
       say(t("youWait"));
+      if (playing() && !state.pending) maybeTwist("wait");
     },
 
     where: function () {
@@ -1088,6 +1104,7 @@
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
       say(t("restDone"), "system");
       if (heal > 0) say(fmt(t("restHeal"), heal), "system");
+      if (playing() && !state.pending) maybeTwist("rest");
     },
 
     turn: function () {
@@ -1164,17 +1181,23 @@
       var ch = r.choices.filter(function (c) { return c.id === id; })[0];
       if (!ch) return;
       state.chosen[h.location] = id;
-      var e = ch.effect || {};
-      if (e.gold) gainGold(e.gold);
-      if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
-      if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
-      if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
-      if (e.potions) h.potions += e.potions;
-      if (e.ash) addAsh(e.ash);
-      if (e.xp) gainXp(e.xp);
-      if (e.faction) addFaction(e.faction, e.amount || 1);
+      if (ch.roll) {
+        var sides = ch.roll.sides || 6;
+        say(ch.roll.ask ? pick(ch.roll.ask) : fmt(t("fateAsk"), sides), "twist");
+        state.pending = {
+          kind: "choice",
+          room: h.location,
+          choice: id,
+          sides: sides,
+          min: 1,
+          label: pick(ch.roll.label || ch.label)
+        };
+        return;
+      }
+      applyEffect(ch.effect);
       say(pick(ch.outcome));
       tick();
+      if (playing() && !state.pending) maybeTwist("choose");
     },
 
     vow: function (which) {
@@ -1194,6 +1217,25 @@
       else if (h.seals === 2) say(t("sealSecond"), "event");
       else if (h.seals === 3) say(t("sealThird"), "event");
       tick();
+      if (playing() && !state.pending) maybeTwist("seal");
+    },
+
+    names: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      var found = [];
+      ["ascetic", "singer", "gardener"].forEach(function (k) {
+        if (h.namesFound && h.namesFound[k]) found.push(pick(D.NAMES[k]));
+      });
+      if (!found.length) {
+        say(t("namesNone"));
+        say(t("namesHint"));
+      } else {
+        say(fmt(t("namesLine"), found.join(", ")));
+        if (namesAll()) say(t("namesAll"));
+        else say(t("namesHint"));
+      }
+      notify();
     },
 
     move: function (dir) {
@@ -1335,6 +1377,121 @@
     say(t("choiceHint"), "choice");
   }
 
+  function namesAll() {
+    var nf = (hero() && hero().namesFound) || {};
+    return !!(nf.ascetic && nf.singer && nf.gardener);
+  }
+
+  function learnName(key) {
+    var h = hero();
+    if (!h.namesFound) h.namesFound = { ascetic: false, singer: false, gardener: false };
+    if (h.namesFound[key]) return;
+    h.namesFound[key] = true;
+    var nm = D.NAMES && D.NAMES[key] ? pick(D.NAMES[key]) : key;
+    say(fmt(t("nameFound"), nm), "event");
+    if (namesAll()) say(t("namesAll"), "twist");
+  }
+
+  function applyEffect(e) {
+    if (!e) return;
+    var h = hero();
+    if (e.gold) gainGold(e.gold);
+    if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
+    if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
+    if (e.light) state.light = Math.max(0, Math.min(24, (state.light || 0) + e.light));
+    if (e.potions) h.potions += e.potions;
+    if (e.ash) addAsh(e.ash);
+    if (e.xp) gainXp(e.xp);
+    if (e.faction) addFaction(e.faction, e.amount || 1);
+    if (e.name) learnName(e.name);
+  }
+
+  function twistEligible(tw) {
+    if (!tw || !tw.id) return false;
+    if (state.twistsSeen && state.twistsSeen[tw.id]) return false;
+    var h = hero();
+    if (tw.minTurn && (h.turn || 0) < tw.minTurn) return false;
+    if (tw.maxTurn && (h.turn || 0) > tw.maxTurn) return false;
+    if (typeof tw.minSeals === "number" && (h.seals || 0) < tw.minSeals) return false;
+    if (typeof tw.maxSeals === "number" && (h.seals || 0) > tw.maxSeals) return false;
+    return true;
+  }
+
+  function twistList(trigger) {
+    return (D.TWISTS || []).filter(function (tw) {
+      if (!twistEligible(tw)) return false;
+      var tr = tw.trigger || "any";
+      if (tr === "any") return true;
+      if (Array.isArray(tr)) return tr.indexOf(trigger) !== -1;
+      return tr === trigger;
+    });
+  }
+
+  function twistOutcome(tw, value) {
+    var list = (tw && tw.outcomes) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (value <= list[i].max) return list[i];
+    }
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  function fireTwist(tw) {
+    if (!tw || !playing()) return;
+    state.twistsSeen = state.twistsSeen || {};
+    state.twistsSeen[tw.id] = true;
+    state.lastTwistTurn = hero().turn || 0;
+    if (tw.text) say(pick(tw.text), "twist");
+    if (tw.sides) {
+      var label = tw.label ? pick(tw.label) : t("fateLabel");
+      say(fmt(t("fateAsk"), tw.sides), "twist");
+      state.pending = { kind: "twist", twist: tw.id, sides: tw.sides, min: 1, label: label };
+      return;
+    }
+    applyEffect(tw.effect);
+  }
+
+  /* Поворот срабатывает нечасто: пауза после прошлого и бросок d6 на шанс. */
+  function maybeTwist(trigger) {
+    if (!playing() || state.pending || state.pendingVow) return;
+    if (state.over) return;
+    if (monsterAlive()) return;
+    var h = hero();
+    if ((h.turn || 0) < 2) return;
+    var last = typeof state.lastTwistTurn === "number" ? state.lastTwistTurn : 0;
+    var since = (h.turn || 0) - last;
+    if (since < 4) return;
+    var list = twistList(trigger);
+    if (!list.length) return;
+    var chance = since >= 16 ? 3 : since >= 8 ? 2 : 1;
+    if (trigger === "seal") chance = Math.max(chance, 3);
+    else if (trigger === "slay") chance = Math.min(6, chance + 1);
+    if (d(6) > chance) return;
+    fireTwist(list[d(list.length) - 1]);
+  }
+
+  function resolveTwist(p, value) {
+    var tw = (D.TWISTS || []).filter(function (x) { return x.id === p.twist; })[0];
+    if (!tw) return;
+    var out = twistOutcome(tw, value);
+    if (!out) return;
+    say(pick(out.text), "twist");
+    applyEffect(out.effect);
+    logChoices(hero().location);
+  }
+
+  function resolveChoiceRoll(p, value) {
+    var r = room(p.room);
+    if (!r || !r.choices) return;
+    var ch = r.choices.filter(function (c) { return c.id === p.choice; })[0];
+    if (!ch || !ch.roll) return;
+    var out = twistOutcome(ch.roll, value);
+    if (!out) return;
+    say(pick(out.text), "event");
+    applyEffect(out.effect);
+    tick();
+    logChoices(hero().location);
+  }
+
   function briefLine(r) {
     var names = [];
     roomExits(r.id).forEach(function (e) {
@@ -1360,13 +1517,21 @@
   }
 
   function exitsLine(here) {
-    var names = [];
+    var seen = [];
+    var fresh = [];
     roomExits(here.id).forEach(function (e) {
       var d = R.DIRS ? R.DIRS.filter(function (x) { return x.id === e.dir; })[0] : null;
-      var seen = state.visited.indexOf(e.to) !== -1;
-      names.push((d ? pick(d) : e.dir) + " " + pick(room(e.to).name) + (seen ? "" : " ?"));
+      var item = (d ? pick(d) : e.dir) + " — " + pick(room(e.to).name);
+      if (state.visited.indexOf(e.to) !== -1) seen.push(item);
+      else fresh.push(item);
     });
-    return fmt(t("cmdExits"), names.join(", "));
+    var out = "";
+    if (seen.length) out = fmt(t("cmdExits"), seen.join(", "));
+    if (fresh.length) {
+      var tail = fmt(t(seen.length ? "cmdExitsFresh" : "cmdExitsFreshOnly"), fresh.join(", "));
+      out = out ? out + " " + tail : tail;
+    }
+    return out || t("cmdNoExits");
   }
 
   function enter(id) {
@@ -1401,9 +1566,9 @@
     if (full) say(t("whatNow"), "system");
 
     if (firstVisit) gainXp(25);
-    if (id === "library" && !state.mapKnown) {
-      state.mapKnown = true;
-      say(t("mapFound"), "event");
+    if (id === "library" && !state.libraryNote) {
+      state.libraryNote = true;
+      say(t("libraryNote"), "event");
     }
     tick();
     if (state.over) return;
@@ -1416,6 +1581,7 @@
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
     logChoices(id);
+    if (playing() && !state.pending) maybeTwist("enter");
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -1501,6 +1667,13 @@
       if (!s.chosen) s.chosen = {};
       if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
       if (typeof s.ending === "undefined") s.ending = null;
+      if (!s.twistsSeen || typeof s.twistsSeen !== "object") s.twistsSeen = {};
+      if (typeof s.lastTwistTurn === "undefined") s.lastTwistTurn = null;
+      if (typeof s.libraryNote !== "boolean") s.libraryNote = false;
+      if (!s.hero.namesFound || typeof s.hero.namesFound !== "object") {
+        s.hero.namesFound = { ascetic: false, singer: false, gardener: false };
+      }
+      if (s.pending && (typeof s.pending !== "object" || !s.pending.sides)) s.pending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -1580,7 +1753,6 @@
         throw err;
       }
       pendingRolls = null;
-      state.pending = null;
       notify();
       if (state && state.hero) save(true);
     },
@@ -1591,6 +1763,20 @@
       var roll = Number(value);
       var low = p.min || 1;
       if (!roll || roll < low || roll > p.sides) return;
+      if (p.kind === "twist") {
+        state.pending = null;
+        resolveTwist(p, roll);
+        notify();
+        save(true);
+        return;
+      }
+      if (p.kind === "choice") {
+        state.pending = null;
+        resolveChoiceRoll(p, roll);
+        notify();
+        save(true);
+        return;
+      }
       var rolls = (p.rolls || []).concat([roll]);
       state.pending = null;
       root.Engine.act(p.action, p.arg, { rolls: rolls });
@@ -1638,6 +1824,7 @@
       thiefSkill: thiefSkill,
       xpNext: xpNext,
       levelLimit: levelLimit,
+      namesAll: namesAll,
       playing: playing,
       currentRoom: currentRoom
     }

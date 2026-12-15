@@ -199,7 +199,7 @@
       id: "spiritualHammer", level: 2, classes: ["cleric"],
       name: { ru: "Молот", en: "Hammer" },
       effect: "hammer", target: "enemy",
-      desc: { ru: "Бьёт 1d6+1 три раунда, даже если вы защищаетесь.", en: "Strikes for 1d6+1 for three rounds, even while you parry." }
+      desc: { ru: "Бьёт 1d6+1 магическим ударом.", en: "Strikes for 1d6+1 with a magical blow." }
     },
     magicMissile: {
       id: "magicMissile", level: 1, classes: ["magic-user"],
@@ -504,6 +504,13 @@
       hd: "2", hp: 9, ac: 8, thac0: 18, attacks: ["1d8"], xp: 20, morale: 12,
       undead: true,
       desc: { ru: "Мёртвый крестьянин, которого подняли без спешки и без воли. Идёт, пока держат ноги.", en: "A dead peasant raised without haste or will. It walks as long as its legs hold." }
+    },
+    drowned: {
+      id: "drowned", name: { ru: "Утопленница", en: "Drowned Woman" }, weakness: "light",
+      cry: { ru: 'Из воды по грудь поднимается женщина в мокром платье. Она не дышит.', en: 'A woman in a soaked dress rises waist-deep from the water. She does not breathe.' },
+      hd: "3", hp: 14, ac: 7, thac0: 17, attacks: ["1d6"], xp: 85, morale: 12,
+      undead: true,
+      desc: { ru: "Утонувшая служанка, которая до сих пор ждёт приказа. Вода стекает с неё, не касаясь пола.", en: "A drowned maid who still waits for orders. Water runs off her without touching the floor." }
     },
     carrion: {
       id: "carrion", name: { ru: "Падальщик", en: "Carrion Crawler" },

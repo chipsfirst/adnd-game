@@ -167,6 +167,41 @@
     try { localStorage.setItem("ashen-theme", themeId); } catch (e) { /* ignore */ }
   }
 
+  /* --- Масштаб шрифта --------------------------------------------------- */
+
+  var FONT_KEY = "ashen-font-scale";
+  var FONT_STEPS = [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
+  var fontScale = readFontScale();
+
+  function readFontScale() {
+    try {
+      var saved = Number(localStorage.getItem(FONT_KEY));
+      if (FONT_STEPS.indexOf(saved) !== -1) return saved;
+    } catch (e) { /* ignore */ }
+    return 1;
+  }
+
+  function applyFontScale() {
+    document.documentElement.style.setProperty("--font-scale", String(fontScale));
+  }
+
+  function setFontScale(value) {
+    if (FONT_STEPS.indexOf(value) === -1) return;
+    fontScale = value;
+    try { localStorage.setItem(FONT_KEY, String(value)); } catch (e) { /* ignore */ }
+    applyFontScale();
+    renderNow();
+    showToast(fmt(t("fontSizeToast"), Math.round(fontScale * 100)));
+  }
+
+  function stepFont(dir) {
+    var idx = FONT_STEPS.indexOf(fontScale);
+    if (idx === -1) idx = FONT_STEPS.indexOf(1);
+    var next = Math.max(0, Math.min(FONT_STEPS.length - 1, idx + dir));
+    if (FONT_STEPS[next] === fontScale) return;
+    setFontScale(FONT_STEPS[next]);
+  }
+
   /* --- Сцена в SVG ------------------------------------------------------ */
 
   function artSvg(prefix) {
@@ -360,6 +395,21 @@
     var tokens = norm.split(/\s+/).filter(Boolean);
     if (!/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) { lastCommand = norm; }
 
+    /* Идёт бросок судьбы — принимаем число прямо из строки команд. */
+    if (st.pending) {
+      if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
+        var pv = Number(tokens[0]);
+        var plow = st.pending.min || 1;
+        if (!pv || pv < plow || pv > st.pending.sides) {
+          showToast(fmt(t("rollRange"), plow, st.pending.sides));
+          return;
+        }
+        E.resolvePending(pv);
+        return;
+      }
+      E.note(t("pendingNote"));
+      return;
+    }
 
     /* Число — выбор в комнате. */
     if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
@@ -392,6 +442,7 @@
     }
 
     /* Терминальные команды. */
+    if (/^(имен|names)/.test(tokens[0])) { E.act("names"); return; }
     if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
     if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
     if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
@@ -490,7 +541,7 @@
     "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
     "изгнать", "спрятаться", "подношение", "заклинание",
     "лист", "кости", "справка", "язык",
-    "счёт", "цели", "где", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+    "счёт", "цели", "где", "имена", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
   ];
 
   function buildCmdBar() {
@@ -575,9 +626,22 @@
     }, 16);
   }
 
+  /* При входе в локацию её заголовок встаёт в начало видимой области,
+     а описание уходит вниз, как в книге. */
   function pinJournalToBottom(node) {
     if (!node) return;
-    var set = function () { node.scrollTop = node.scrollHeight; };
+    var set = function () {
+      var places = node.querySelectorAll(".journal__item--place");
+      var target = places.length ? places[places.length - 1] : null;
+      if (target) {
+        var lt = node.getBoundingClientRect().top;
+        var tt = target.getBoundingClientRect().top;
+        node.scrollTop += tt - lt - 4;
+      } else {
+        /* В начале партии заголовка входа ещё нет — показываем с первой строки. */
+        node.scrollTop = 0;
+      }
+    };
     set();
     if (window.requestAnimationFrame) window.requestAnimationFrame(set);
     setTimeout(set, 60);
@@ -632,32 +696,34 @@
   /* --- Карта ------------------------------------------------------------ */
 
 
-  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */  function renderStartScreen() {
+  function renderStartScreen() {
     var lang = E.getState().lang || "ru";
     var panel = el("section", "panel panel--journal start-panel");
     var list = el("ol", "journal__list start-journal");
 
     list.appendChild(el("li", "journal__item journal__item--place", D.UI[lang].title));
     list.appendChild(el("li", "journal__item journal__item--room", t("lead")));
-    list.appendChild(el("li", "journal__item journal__item--room", t("startNote")));
 
     var classes = R.CLASSES.map(function (c, i) {
       return (i + 1) + " — " + pick(c.name);
     }).join(" · ");
-    list.appendChild(el("li", "journal__item journal__item--system", classes));
+    list.appendChild(el("li", "journal__item journal__item--system", t("startNote") + " " + classes));
 
     var cls = R.CLASSES.filter(function (c) { return c.id === draft.classId; })[0];
     var picked = el("li", "journal__item journal__item--event");
-    picked.textContent = t("startPicked") + ": " + (cls ? pick(cls.name) : "?") +
-      " · " + (draft.name || t("startNoName"));
+    picked.textContent = (cls ? pick(cls.name) : "?") + " · " + (draft.name || t("startNoName")) +
+      " · " + t("startHow");
     list.appendChild(picked);
-    list.appendChild(el("li", "journal__item journal__item--system", t("startHow")));
 
     panel.appendChild(list);
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
-    nodes.journal.scrollTop = 0;
     if (nodes.actions) nodes.actions.hidden = true;
+    var listEl = nodes.journal.querySelector(".journal__list");
+    if (listEl) {
+      listEl.scrollTop = 0;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { listEl.scrollTop = 0; });
+    }
   }
   /* --- Действия --------------------------------------------------------- */
 
@@ -796,7 +862,8 @@
     var panel = el("section", "panel panel--roll");
 
     var head = el("div", "panel__head");
-    head.appendChild(el("h3", "panel__title", t("rollTitle")));
+    var isFate = p.kind === "twist" || p.kind === "choice";
+    head.appendChild(el("h3", "panel__title", isFate ? t("fateLabel") : t("rollTitle")));
     head.appendChild(el("span", "panel__meta", t("pendingNote")));
     panel.appendChild(head);
 
@@ -1035,6 +1102,18 @@
     if (!anyVow) vowsBox.appendChild(el("p", "hint", t("vowNone")));
     panel.appendChild(vowsBox);
 
+    var namesBox = el("section", "factions");
+    namesBox.appendChild(el("h4", "section-title", t("namesTitle")));
+    ["ascetic", "singer", "gardener"].forEach(function (key) {
+      var found = c.namesFound && c.namesFound[key];
+      var row = el("div", "factionrow");
+      row.appendChild(el("span", "factionrow__name", t("nameKind_" + key)));
+      row.appendChild(el("span", "factionrow__pips", found ? pick(D.NAMES[key]) : "\u2014"));
+      namesBox.appendChild(row);
+    });
+    if (H.namesAll()) namesBox.appendChild(el("p", "hint", t("namesAll")));
+    panel.appendChild(namesBox);
+
     var grid = el("div", "statgrid");
     function stat(label, value, modifier, title) {
       var box = el("div", "stat" + (modifier ? " stat--" + modifier : ""));
@@ -1239,7 +1318,8 @@
     b.appendChild(el("span", opts.text ? "tool__text" : null, label));
     if (opts.title) b.title = opts.title;
     if (opts.pressed != null) b.setAttribute("aria-pressed", opts.pressed ? "true" : "false");
-    b.addEventListener("click", handler);
+    if (opts.disabled) b.disabled = true;
+    else b.addEventListener("click", handler);
     return b;
   }
 
@@ -1286,6 +1366,30 @@
       setTypeMode(typeMode === "auto" ? "on" : typeMode === "on" ? "off" : "auto");
       renderNow();
     });
+    var fsRow = el("div", "menu-slots menu-slots--font");
+    fsRow.appendChild(el("span", "menu-slots__label", t("fontLabel") + ": " + Math.round(fontScale * 100) + "%"));
+    var fsMinus = el("button", null, "\u2212");
+    fsMinus.type = "button";
+    fsMinus.className = "menu-slots__btn";
+    fsMinus.title = fmt(t("fontDownTitle"), Math.round(fontScale * 100));
+    fsMinus.disabled = fontScale <= FONT_STEPS[0];
+    fsMinus.addEventListener("click", function () { stepFont(-1); });
+    var fsPlus = el("button", null, "+");
+    fsPlus.type = "button";
+    fsPlus.className = "menu-slots__btn";
+    fsPlus.title = fmt(t("fontUpTitle"), Math.round(fontScale * 100));
+    fsPlus.disabled = fontScale >= FONT_STEPS[FONT_STEPS.length - 1];
+    fsPlus.addEventListener("click", function () { stepFont(1); });
+    var fsReset = el("button", null, "100%");
+    fsReset.type = "button";
+    fsReset.className = "menu-slots__btn";
+    fsReset.title = t("fontResetTitle");
+    fsReset.disabled = fontScale === 1;
+    fsReset.addEventListener("click", function () { setFontScale(1); });
+    fsRow.appendChild(fsMinus);
+    fsRow.appendChild(fsPlus);
+    fsRow.appendChild(fsReset);
+    pop.appendChild(fsRow);
     [1, 2, 3].forEach(function (n) {
       var saveRow = el("div", "menu-slots");
       saveRow.appendChild(el("span", "menu-slots__label", t("slot") + " " + n));
@@ -1340,6 +1444,12 @@
 
     list.push(toolButton(lang === "ru" ? "EN" : "RU", function () { E.toggleLang(); },
       { cls: "tool--lang", title: t("langTitle") }));
+
+    var pct = Math.round(fontScale * 100);
+    list.push(toolButton("A\u2212", function () { stepFont(-1); },
+      { cls: "tool--font", title: fmt(t("fontDownTitle"), pct), disabled: fontScale <= FONT_STEPS[0] }));
+    list.push(toolButton("A+", function () { stepFont(1); },
+      { cls: "tool--font", title: fmt(t("fontUpTitle"), pct), disabled: fontScale >= FONT_STEPS[FONT_STEPS.length - 1] }));
 
     list.push(toolButton("?", showHelp, { cls: "tool--icon", title: t("help") }));
     list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
@@ -1484,6 +1594,7 @@
   /* --- Служебное -------------------------------------------------------- */
 
   function showToast(text) {
+    document.querySelectorAll(".toast").forEach(function (n) { n.remove(); });
     var node = el("div", "toast", text);
     document.body.appendChild(node);
     setTimeout(function () { node.classList.add("toast--out"); }, 1600);
@@ -1702,6 +1813,7 @@
 
   applyTheme();
   applyScan();
+  applyFontScale();
   E.start();
   E.onChange(render);
   buildCmdBar();

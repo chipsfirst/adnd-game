@@ -3831,6 +3831,14 @@ body[data-phase="play"] .statusbar__light.is-out { color: var(--danger); }
 .journal__item--fight::before { content: "✕"; color: var(--danger); }
 .journal__item--system::before { content: "·"; color: var(--faint); font-size: 1.3em; top: 0.35em; }
 .journal__item--event::before { content: "✦"; color: var(--accent); }
+.journal__item--twist {
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  font-style: italic;
+}
+.journal__item--twist::before { content: "✶"; color: var(--accent); }
 .journal__item--choice { color: var(--ink-2); }
 .journal__item--choice::before { content: "›"; color: var(--accent); }
 
@@ -3851,6 +3859,7 @@ html[data-theme="parchment"] .journal__item--room { color: #2b241a; }
 html[data-theme="parchment"] .journal__item--fight { color: #8a4a3c; }
 html[data-theme="parchment"] .journal__item--system { color: #8d8170; }
 html[data-theme="parchment"] .journal__item--event { color: #8a6520; }
+html[data-theme="parchment"] .journal__item--twist { color: #6f4714; }
 
 /* В фазе игры базовые правила задают один цвет всем записям — типы
    возвращаем с той же специфичностью, но ниже в каскаде. */
@@ -3873,6 +3882,11 @@ body[data-phase="play"] .journal__item--system {
   color: var(--faint);
 }
 body[data-phase="play"] .journal__item--event {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+body[data-phase="play"] .journal__item--twist {
   font-family: var(--sans);
   font-size: 0.9rem;
   color: var(--accent);
@@ -4429,6 +4443,140 @@ body[data-phase="play"] #story #journal .journal__item--room {
   max-width: 100%;
 }
 
+/* ======================================================================
+   ЧИТАЕМОСТЬ: масштаб текста, крупнее журнал, контрастнее подписи.
+   ====================================================================== */
+
+html { font-size: calc(16px * var(--font-scale, 1)); }
+
+:root,
+html[data-theme] {
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+.tools { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Кнопки шапки и группа размера текста. */
+.tool { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink-2); }
+.tool--font {
+  min-width: 36px;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tool--font:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Журнал: Alegreya крупнее, контрастнее, без разреженных строк. */
+body[data-phase="play"] .journal__item,
+body[data-phase="play"] #story #journal .journal__item {
+  font-family: var(--prose);
+  font-size: 1.06rem;
+  line-height: 1.72;
+  color: var(--ink-2);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+body[data-phase="play"] #story #journal .journal__item--room {
+  font-size: 1.09rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+body[data-phase="play"] #story #journal .journal__item--choice {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+body[data-phase="play"] #story #journal .journal__item--fight {
+  font-family: var(--prose);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--rose);
+}
+body[data-phase="play"] #story #journal .journal__item--event,
+body[data-phase="play"] #story #journal .journal__item--twist {
+  font-family: var(--prose);
+  font-size: 1.03rem;
+  line-height: 1.65;
+}
+body[data-phase="play"] #story #journal .journal__item--system {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.58;
+  letter-spacing: 0.005em;
+  color: var(--muted);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+body[data-phase="play"] #story #journal .journal__item--place {
+  font-family: var(--display);
+  font-size: 0.98rem;
+  letter-spacing: 0.05em;
+}
+body[data-phase="play"] #story #journal .journal__item--air {
+  font-family: var(--prose);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.journal__item {
+  font-size: 1.04rem;
+  line-height: 1.68;
+  color: var(--ink-2);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+.journal__item--room { color: var(--ink); }
+
+/* Подписи, подсказки и элементы управления — крупнее и контрастнее. */
+.panel__meta { font-size: 0.78rem; color: var(--muted); }
+.section-title { font-size: 0.74rem; }
+.eyebrow { font-size: 0.72rem; color: var(--muted); }
+.hint { font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.actgroup__title { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+.act { font-size: 0.88rem; }
+.statusbar, body[data-phase="play"] .statusbar { font-size: 0.78rem; letter-spacing: 0.06em; }
+.statusbar__count, .statusbar__act { color: var(--muted); }
+.cmd__input { font-size: 0.92rem; }
+.cmd__input::placeholder { color: var(--muted); }
+.modal__body { font-size: 1.02rem; line-height: 1.65; color: var(--ink-2); text-align: left; hyphens: manual; }
+.final__text { font-size: 1.1rem; line-height: 1.72; color: var(--ink); text-align: left; hyphens: manual; }
+.beast__desc { font-size: 0.95rem; line-height: 1.6; }
+.beast__stats, .beast__xp { font-size: 0.76rem; }
+
+/* Действия в игре: раньше были почти невидимыми. */
+body[data-phase="play"] #actions .act {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+body[data-phase="play"] #actions .act:hover:not(:disabled) { color: var(--accent); }
+body[data-phase="play"] #actions .act:disabled { color: var(--faint); }
+body[data-phase="play"] #actions .compass__btn { color: var(--ink-2); font-size: 0.88rem; }
+
+.menu-slots--font { min-width: 232px; }
+
+@media (max-width: 760px) {
+  .tool { font-size: 0.72rem; }
+  .tool--font { min-width: 30px; padding: 0 5px; font-size: 0.82rem; }
+  body[data-phase="play"] #actions .act { font-size: 0.82rem; }
+  body[data-phase="play"] #actions .compass__btn { font-size: 0.84rem; }
+  body[data-phase="play"] #story #journal .journal__item { font-size: 1.05rem; line-height: 1.7; }
+  body[data-phase="play"] #story #journal .journal__item--room { font-size: 1.07rem; line-height: 1.72; }
+}
+
 </style>
 </head>
 <body data-phase="menu">
@@ -4690,7 +4838,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       id: "spiritualHammer", level: 2, classes: ["cleric"],
       name: { ru: "Молот", en: "Hammer" },
       effect: "hammer", target: "enemy",
-      desc: { ru: "Бьёт 1d6+1 три раунда, даже если вы защищаетесь.", en: "Strikes for 1d6+1 for three rounds, even while you parry." }
+      desc: { ru: "Бьёт 1d6+1 магическим ударом.", en: "Strikes for 1d6+1 with a magical blow." }
     },
     magicMissile: {
       id: "magicMissile", level: 1, classes: ["magic-user"],
@@ -4996,6 +5144,13 @@ body[data-phase="play"] #story #journal .journal__item--room {
       undead: true,
       desc: { ru: "Мёртвый крестьянин, которого подняли без спешки и без воли. Идёт, пока держат ноги.", en: "A dead peasant raised without haste or will. It walks as long as its legs hold." }
     },
+    drowned: {
+      id: "drowned", name: { ru: "Утопленница", en: "Drowned Woman" }, weakness: "light",
+      cry: { ru: 'Из воды по грудь поднимается женщина в мокром платье. Она не дышит.', en: 'A woman in a soaked dress rises waist-deep from the water. She does not breathe.' },
+      hd: "3", hp: 14, ac: 7, thac0: 17, attacks: ["1d6"], xp: 85, morale: 12,
+      undead: true,
+      desc: { ru: "Утонувшая служанка, которая до сих пор ждёт приказа. Вода стекает с неё, не касаясь пола.", en: "A drowned maid who still waits for orders. Water runs off her without touching the floor." }
+    },
     carrion: {
       id: "carrion", name: { ru: "Падальщик", en: "Carrion Crawler" },
       cry: { ru: 'Щупальца тянутся к вам раньше, чем тело.', en: 'The tentacles reach you before the body does.' },
@@ -5125,11 +5280,11 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Деревня у моста", en: "Village by the Bridge" },
       air: { ru: "сырой землёй, дымом и мокрой шерстью", en: "of wet earth, smoke and damp wool" },
       desc: {
-        ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.\n\nВыше крыш, в багровой дымке, темнеет стена монастыря — и кажется ближе, чем должна быть. Над воротами не кружат птицы. У ближнего дома под крыльцом лежит собака и не поднимает головы; на двери мелом нарисованы три круга — кость, кровь и сталь.",
-        en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back.\n\nAbove the roofs, in the crimson haze, the monastery wall darkens — and seems closer than it should be. No birds circle the gate. Under the porch of the nearest house a dog lies with its head down; on the door three circles are drawn in chalk — bone, blood and steel."
+        ru: "Дома стоят по склону, и над каждым висит багровая дымка — ровным слоем, будто где-то горит небо. Колодец затянут коркой, вёдра пусты, ставни закрыты в третью ночь подряд.\n\nЗа мостом начинается аллея. На столбе у въезда висит фонарь, и в его свете отпечатались чужие шаги — все вели вверх и ни одни обратно.\n\nВыше крыш, в багровой дымке, темнеет стена монастыря — и кажется ближе, чем должна быть. Над воротами не кружат птицы. У ближнего дома под крыльцом лежит собака и не поднимает головы; на двери мелом нарисованы три круга — кость, кровь и сталь. У моста, под фонарём, сидит смотритель — единственный, кто ещё поднимает глаза; у ног его ведро с водой.",
+        en: "Houses climb the slope, each with a crimson haze on its roof — like smoke that will not rise. The well is crusted over, the buckets empty, the shutters shut for the third night running.\n\nThe drive begins beyond the bridge. A lantern hangs from the gatepost, and in its light the mud holds footprints — every one leading up, not a single one coming back.\n\nAbove the roofs, in the crimson haze, the monastery wall darkens — and seems closer than it should be. No birds circle the gate. Under the porch of the nearest house a dog lies with its head down; on the door three circles are drawn in chalk — bone, blood and steel. By the bridge, under the lantern, sits the gatekeeper — the only one who still looks up; a bucket of water stands at his feet."
       },
       items: [{ type: "potion", n: 1 }],
-      exits: { north: "road" }
+      exits: { north: "road", west: "well" }
     },
     chapel: {
       id: "chapel", x: -1, y: -1,
@@ -5140,7 +5295,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
         en: "The chapel is small, but its walls are painted in three tiers: bone below, blood in the middle, steel above. That is how Thurn remembered the three vows with which the House held the mountain.\n\nThe table has not been looted. Three coins and a note lie on it: 'Who returns the seals returns the names.'"
       },
       altar: true,
-      exits: { east: "road" }
+      exits: { east: "road", north: "belfry" }
     },
     graveyard: {
       id: "graveyard", x: 1, y: -1,
@@ -5152,15 +5307,15 @@ body[data-phase="play"] #story #journal .journal__item--room {
       },
       stash: [{ type: "amulet", n: 1 }],
       monster: "zombie",
-      exits: { west: "road" }
+      exits: { west: "road", north: "hermit" }
     },
     road: {
       id: "road", x: 0, y: -1,
       name: { ru: "Аллея к Дому", en: "The House Drive" },
       air: { ru: "пылью, железом и багровой гарью", en: "of dust, iron and crimson soot" },
       desc: {
-        ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной.",
-        en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall."
+        ru: "Дорога поднимается серпантином, и с каждым шагом багровой дымки больше. Она не хрустит под сапогом — она дышит, медленно и ровно, как спящий.\n\nВпереди видны врата Дома. Над ними нет ни птиц, ни облаков — только багровая мгла, которая начинается сразу за стеной. Слева под дорогой шумит река, справа тянется сухая изгородь, в которой путается ветер.",
+        en: "The drive climbs in switchbacks, and with every step the crimson haze thickens. It does not crunch underfoot — it breathes, slow and even, like a sleeper.\n\nThe House gates are ahead. Above them there are no birds and no clouds — only crimson murk that begins right behind the wall. Below the road a river mutters; to the right a dead hedge catches the wind."
       },
       exits: { south: "village", west: "chapel", east: "graveyard", north: "gate" }
     },
@@ -5179,12 +5334,12 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Парадный двор", en: "The Forecourt" },
       air: { ru: "битой травой, кровью и стоячей водой", en: "of crushed grass, blood and still water" },
       desc: {
-        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится.",
-        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it."
+        ru: "Чёрная трава хрустит под ногами, будто битое стекло. Посреди двора — сухой фонтан с фигурой в ливрее; из её рта тонкой струйкой сочится кровь. У фонтана кто-то копошится. Вокруг фонтана — кольцо следов: кто-то ходил по кругу.",
+        en: "Black grass crunches underfoot like broken glass. In the middle of the courtyard stands a dry fountain with a liveried figure; blood trickles in a thin stream from its mouth. Something is moving beside it. A ring of footprints circles the fountain, as if someone walked round and round."
       },
       monster: "kobold",
       items: [{ type: "potion", n: 1 }, { type: "torch", n: 2 }],
-      exits: { south: "gate", north: "nave" }
+      exits: { south: "gate", north: "nave", east: "cistern" }
     },
     nave: {
       id: "nave", x: 0, y: 2,
@@ -5204,33 +5359,33 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Столовая", en: "The Dining Hall" },
       air: { ru: "остывшей золой, вином и плесенью", en: "of cold ash, wine and mould" },
       desc: {
-        ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит.",
-        en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table."
+        ru: "Длинные столы накрыты на десятки гостей, но тарелки пусты, а свечи оплыли столетия назад. Пахнет воском и мокрой шерстью. Под столом кто-то шуршит. У стола отодвинут стул, в углу — буфет с приоткрытой дверцей.",
+        en: "Long tables are laid for dozens of guests, but the plates are empty and the candles guttered out centuries ago. It smells of wax and wet wool. Something rustles under the table. One chair is pulled back from the table; in the corner a sideboard stands with its door ajar."
       },
       monster: "rat",
       items: [{ type: "potion", n: 2 }, { type: "gold", n: 5 }, { type: "torch", n: 2 }],
       stash: [{ type: "potion", n: 2 }],
-      exits: { east: "nave", north: "crypt" }
+      exits: { east: "nave", north: "crypt", west: "mirror" }
     },
     armory: {
       id: "armory", x: 1, y: 2,
       name: { ru: "Оружейная", en: "The Armoury" },
       air: { ru: "маслом, ржавчиной и кожей", en: "of oil, rust and leather" },
       desc: {
-        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой.",
-        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm."
+        ru: "Стойки пусты. Лишь в углу, под паутиной, лежит меч с клеймом оружейника: клинок тусклый, но в нём ещё живёт злость. В воздухе гудит, будто где-то рядом пчелиный рой. На полке у входа — банка с маслом.",
+        en: "The weapon racks are bare. Only in the corner, under cobwebs, lies a sword bearing an armourer's mark: its edge is dull, but an old anger still lives in the steel. Something buzzes in the air like a distant swarm. On a shelf by the door stands a jar of oil."
       },
       monster: "stirge",
       items: [{ type: "sword", n: 1 }],
-      exits: { west: "nave", north: "cell" }
+      exits: { west: "nave", north: "cell", south: "cistern" }
     },
     cell: {
       id: "cell", x: 1, y: 3,
       name: { ru: "Комната прислуги", en: "Servants’ Room" },
       air: { ru: "затхлой соломой, потом и щёлочью", en: "of stale straw, sweat and lye" },
       desc: {
-        ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл.",
-        en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did."
+        ru: "Узкая комната: продавленная койка, перевёрнутый портрет хозяйки, на гвозде — кольчуга, зашитая грубой нитью. Кто-то готовился уходить, но так и не ушёл. На стене — зарубки: кто-то считал дни.",
+        en: "A narrow room: a sagging cot, the mistress's portrait turned to the wall, and a chain shirt on a nail, mended with coarse thread. Someone meant to leave, and never did. Marks are cut into the wall — someone counted the days."
       },
       monster: "skeleton",
       items: [{ type: "armor", n: 1 }, { type: "gold", n: 2 }, { type: "torch", n: 1 }],
@@ -5254,8 +5409,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Библиотека", en: "The Library" },
       air: { ru: "чернилами, пылью и сухой бумагой", en: "of ink, dust and dry paper" },
       desc: {
-        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит.",
-        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines."
+        ru: "Книги разбухли от сырости, страницы слиплись в серые комья. На конторке уцелел дневник: «Печати не запирают его. Они держат нас внутри». За корешками книг что-то тускло блестит. В шкафу у двери догорают свечи.",
+        en: "The books are swollen with damp, their pages clotted into grey lumps. A diary survives on the desk: 'The seals do not lock him in. They keep us inside.' Something glints dully behind the spines. In a cupboard by the door candles still burn."
       },
       monster: "orc",
       items: [{ type: "potion", n: 1 }, { type: "gold", n: 4 }, { type: "torch", n: 2 }],
@@ -5279,8 +5434,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Кабинет", en: "The Study" },
       air: { ru: "чернилами, воском и холодным пеплом", en: "of ink, wax and cold ash" },
       desc: {
-        ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем.",
-        en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet."
+        ru: "Конторки стоят рядами, как надгробия. По полу тянется бурый след к лестнице наверх. В шкафу уцелела склянка с зельем. На конторках — чернильницы и перья, рядом стопки бумаг.",
+        en: "Desks stand in rows like headstones. A brown trail crosses the floor toward the stairs above. A vial of medicine survives in a cabinet. Inkwells and quills lie on the desks beside stacks of paper."
       },
       monster: "hobgoblin",
       items: [{ type: "torch", n: 3 }, { type: "gold", n: 3 }],
@@ -5291,8 +5446,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Кухня", en: "The Kitchen" },
       air: { ru: "гарью, жиром и остывшим металлом", en: "of soot, grease and cold metal" },
       desc: {
-        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, что-то блестит — но жар не подпускает.",
-        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Something glints behind it in the flame, but the heat will not let you near."
+        ru: "Огромная печь ещё дышит жаром, хотя топки давно пусты. Из углей медленно поднимается фигура из шлака и сажи. За ней, в огне, что-то блестит — но жар не подпускает. У шестка лежат щипцы.",
+        en: "The great furnace still breathes heat though its fires died long ago. From the coals a figure of slag and cinder slowly rises. Something glints behind it in the flame, but the heat will not let you near. Tongs lie by the hearth."
       },
       monster: "ogre",
       exits: { south: "cell", east: "tower" }
@@ -5364,8 +5519,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Обсерватория", en: "The Observatory" },
       air: { ru: "пылью, латунью и сквозняком", en: "of dust, brass and a draught" },
       desc: {
-        ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет.",
-        en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue."
+        ru: "Колокол давно упал и треснул. На стенах — царапины, будто кто-то считал дни. В нише сидит горгулья, и нельзя понять, статуя это или нет. У окна — треснувший телескоп, на полу медная линейка.",
+        en: "The telescope fell long ago and its mirror cracked. The walls are scratched as if someone counted the days. A gargoyle sits in the niche, and there is no telling whether it is a statue. By the window stands a cracked telescope; a brass ruler lies on the floor."
       },
       monster: "gargoyle",
       items: [{ type: "gold", n: 12 }],
@@ -5382,14 +5537,67 @@ body[data-phase="play"] #story #journal .journal__item--room {
       monster: "troll",
       items: [{ type: "gold", n: 20 }],
       exits: { north: "vault" }
+    },
+    well: {
+      id: "well", x: -1, y: -2,
+      name: { ru: "Колодец у моста", en: "The Well by the Bridge" },
+      air: { ru: "мокрым камнем, ржавой цепью и стоячей водой", en: "of wet stone, rusty chain and still water" },
+      desc: {
+        ru: "Колодец широк, как воротовая арка, и до края затянут серой коркой. Ворот давно сломан, цепь уходит вниз и тихо звенит, хотя ветра нет. На срубе ножом вырезано: «Здесь помнят все имена, кроме своего».\n\nЕсли наклониться к краю, из глубины слышно, как кто-то повторяет имена — медленно, будто пересчитывает. Вода внизу не пахнет водой.",
+        en: "The well is wide as a gate arch and crusted over to the brim with grey scum. The windlass broke long ago; the chain runs down and rings softly, though there is no wind. Carved into the frame with a knife: 'Here every name is remembered but one's own.'\n\nBend over the edge and someone below is repeating names — slowly, as if counting them out. The water at the bottom does not smell of water."
+      },
+      secretExits: { north: "pit" },
+      exits: { east: "village" }
+    },
+    belfry: {
+      id: "belfry", x: -1, y: -2,
+      name: { ru: "Колокольня", en: "The Belfry" },
+      air: { ru: "пылью, воском и медью", en: "of dust, wax and copper" },
+      desc: {
+        ru: "Над часовней нависает деревянная колокольня, перекошенная, как сломанная рука. Крутая лестница ведёт к колоколу — огромному и целому, без единой трещины, хотя весь пол усыпан осколками другого.\n\nПод колоколом, обхватив колени, сидит мальчик лет десяти. Он зажимает уши и смотрит на вас с ужасом. На полу мелом написано: «Он звонит в третий раз».",
+        en: "A wooden belfry hangs over the chapel, warped like a broken arm. A steep stair climbs to a bell — huge and whole, without a single crack, though the floor is strewn with the shards of another.\n\nBeneath the bell sits a boy of about ten, hugging his knees. He presses his hands over his ears and watches you in horror. Chalked on the floor: 'It rings for the third time'."
+      },
+      exits: { south: "chapel" }
+    },
+    mirror: {
+      id: "mirror", x: -2, y: 2,
+      name: { ru: "Зеркальный зал", en: "The Mirror Hall" },
+      air: { ru: "холодным стеклом и пылью", en: "of cold glass and dust" },
+      desc: {
+        ru: "Комната от пола до потолка завешена зеркалами в тяжёлых рамах. В одних отражается пустой зал, в других — вы, но всякий раз чуть иначе: то с короной, то в крови, то с закрытыми глазами.\n\nВ самом большом зеркале, там, где должно быть ваше отражение, стоит садовник с ножницами. Он поднимает палец и пишет на стекле изнутри: «Корн».",
+        en: "The room is hung floor to ceiling with mirrors in heavy frames. Some reflect the empty hall, others reflect you — each slightly different: crowned, bloody, eyes closed.\n\nThe largest mirror, where your reflection ought to be, holds a gardener with shears. He lifts a finger and writes on the glass from inside: 'Korn'."
+      },
+      exits: { east: "hall", north: "ossuary" }
+    },
+    hermit: {
+      id: "hermit", x: 0, y: 0,
+      name: { ru: "Сторожка", en: "The Gravekeeper's Hut" },
+      air: { ru: "сырой землёй, воском и горькими травами", en: "of wet earth, wax and bitter herbs" },
+      desc: {
+        ru: "У самого края погоста стоит сторожка, сложенная из надгробных обломков. Внутри горит сальная свеча, и старик с руками землекопа раскладывает на столе три кучки земли.\n\n«Я ждал кого-нибудь с той стороны холма, — говорит он, не поднимая глаз. — Ты пришёл за печатями? Тогда сначала послушай, кого ты будешь искать».",
+        en: "At the very edge of the graveyard stands a hut built from broken headstones. A tallow candle burns inside, and an old man with a gravedigger's hands is sorting three little heaps of earth on the table.\n\n'I have been waiting for someone from the other side of the hill,' he says without looking up. 'You came for the seals? Then first listen to whom you will be calling back.'"
+      },
+      exits: { south: "graveyard" }
+    },
+    cistern: {
+      id: "cistern", x: 1, y: 1,
+      name: { ru: "Цистерна", en: "The Cistern" },
+      air: { ru: "стоячей водой, тиной и холодом", en: "of still water, silt and cold" },
+      desc: {
+        ru: "Под двором нашлась старая цистерна: вода стоит по пояс, и в ней плавает бледная ряска. У стены — каменная лестница наверх, к оружейной, и ещё одна, уходящая в темноту.\n\nПосреди воды, по грудь, стоит женщина в мокром платье. Она не дышит и смотрит не на вас, а на ваше отражение в воде.",
+        en: "Beneath the yard lies an old cistern: the water stands waist-deep and pale duckweed floats on it. Against the wall a stone stair climbs to the armoury, and another descends into darkness.\n\nWaist-deep in the middle of the water stands a woman in a soaked dress. She does not breathe, and she watches not you but your reflection in the water."
+      },
+      monster: "drowned",
+      items: [{ type: "potion", n: 1 }, { type: "gold", n: 8 }],
+      exits: { west: "courtyard", north: "armory" }
     }
   };
 
   /* Дополнительные детали комнат: печатаются при первом входе, ниже описания. */
   var EXTRA = {
     village: {
-      ru: "Где-то за домами скрипит колодезный ворот, хотя ветра нет. Пахнет мокрой золой и хлебом, который давно не пекли. На пороге ближнего дома кто-то оставил миску с водой — она ещё тёплая.",
-      en: "Somewhere behind the houses a well windlass creaks, though there is no wind. It smells of wet ash and bread that has not been baked in years. On the nearest doorstep someone left a bowl of water — it is still warm."
+      ru: "Где-то за домами скрипит колодезный ворот, хотя ветра нет. На пороге ближнего дома кто-то оставил миску с водой — она ещё тёплая.",
+      en: "Somewhere behind the houses a well windlass creaks, though there is no wind. On the nearest doorstep someone left a bowl of water — it is still warm."
     },
     chapel: {
       ru: "Под скамьями сухо, а на стенах проступает соль. Свечи в подсвечниках оплыли так, будто горели до последнего. Если приложить ладонь к нижнему ярусу росписи, камень отзывается теплом.",
@@ -5400,8 +5608,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       en: "Grass pushes between the slabs, but it is grey, as if dusted with ash. Water drips somewhere — steady as a metronome. A child's mitten lies on one stone, still soft."
     },
     road: {
-      ru: "Слева тянется сухая изгородь, справа — обрыв, и внизу шумит река, которой не видно. Столбы по обочине наклонены в одну сторону, будто их толкали годы. Пахнет пылью и железом.",
-      en: "A dead hedge runs on the left, a drop on the right, and below it a river sounds but cannot be seen. The roadside posts lean one way, as if years had pushed them. It smells of dust and iron."
+      ru: "Справа тянется сухая изгородь, слева — обрыв, и внизу шумит река, которой не видно. Столбы по обочине наклонены в одну сторону, будто их толкали годы.",
+      en: "A dead hedge runs on the right, a drop on the left, and below it a river sounds but cannot be seen. The roadside posts lean one way, as if years had pushed them."
     },
     gate: {
       ru: "Металл холодный даже сквозь перчатку. На створках видны вмятины изнутри — по ним били, и не раз. Над аркой в гнезде лежит что-то белое, но птицы там нет.",
@@ -5424,48 +5632,48 @@ body[data-phase="play"] #story #journal .journal__item--room {
       en: "Dark patches mark the floor where armour once stood. The oil in a jar by the wall is still liquid. The hum comes in waves, and at each wave the cobwebs shiver."
     },
     cell: {
-      ru: "Койка заправлена, будто её ждут. На подоконнике — три камешка, выложенные в ряд. Пахнет мылом и старой шерстью, и от этого комнату хочется назвать жилой.",
-      en: "The cot is made as if expecting someone. Three pebbles are laid in a row on the sill. It smells of soap and old wool, and that makes the room feel lived in."
+      ru: "Койка заправлена, будто её ждут. На подоконнике — три камешка, выложенные в ряд. Комната кажется жилой, хотя здесь давно никто не живёт.",
+      en: "The cot is made as if expecting someone. Three pebbles are laid in a row on the sill. The room feels lived in, though no one has lived here for a long time."
     },
     crypt: {
-      ru: "Воздух здесь тяжелее, чем снаружи, и пахнет землёй после дождя. Ниши уходят в темноту правильными рядами, и в каждой кто-то лежит. На ближней плите стёрта надпись — только след пальца.",
-      en: "The air is heavier here than outside, and smells of earth after rain. The niches recede in orderly rows, and someone lies in each. On the nearest slab the inscription is worn away — only a finger's trace remains."
+      ru: "Воздух здесь тяжелее, чем снаружи. Ниши уходят в темноту правильными рядами, и в каждой кто-то лежит. На ближней плите стёрта надпись — только след пальца.",
+      en: "The air is heavier here than outside. The niches recede in orderly rows, and someone lies in each. On the nearest slab the inscription is worn away — only a finger's trace remains."
     },
     library: {
-      ru: "Пахнет грибницей и чернилами. На полу — следы, будто кто-то ходил босиком. С потолка сыплется труха, и в ней кружатся пылинки, хотя окна забиты.",
-      en: "It smells of mildew and ink. Tracks on the floor, as of bare feet. Dust sifts from the ceiling, and motes turn in it, though the windows are boarded."
+      ru: "На полу — следы, будто кто-то ходил босиком. С потолка сыплется труха, и в ней кружатся пылинки, хотя окна забиты.",
+      en: "Tracks on the floor, as of bare feet. Dust sifts from the ceiling, and motes turn in it, though the windows are boarded."
     },
     ossuary: {
       ru: "Кости сложены с терпением, которого не бывает у спешащих. В воздухе стоит сухая пыль, и она не оседает. Кажется, что черепа повёрнуты к вам, куда бы вы ни отошли.",
       en: "The bones are stacked with a patience no hurried hand has. Dry dust hangs in the air and will not settle. The skulls seem turned toward you, wherever you step."
     },
     scriptorium: {
-      ru: "Чернильницы пусты, но перья стоят в стакане, как солдаты. На одном листе — недописанная строка, и чернила на ней ещё блестят. Пахнет воском и бумажной пылью.",
-      en: "The inkpots are dry, yet the quills stand in a glass like soldiers. One sheet holds a half-written line, its ink still shining. It smells of wax and paper dust."
+      ru: "Чернильницы пусты, но перья стоят в стакане, как солдаты. На одном листе — недописанная строка, и чернила на ней ещё блестят.",
+      en: "The inkpots are dry, yet the quills stand in a glass like soldiers. One sheet holds a half-written line, its ink still shining."
     },
     furnace: {
       ru: "Жар идёт от стен, а не от топки. На полу — тёмный круг, будто кто-то стоял здесь очень долго. В углу лежат щипцы, и на них ещё не остыла сажа.",
       en: "The heat comes from the walls, not the firebox. A dark ring marks the floor, as if someone stood here a very long time. Tongs lie in the corner, soot still warm on them."
     },
     choir: {
-      ru: "Звук здесь не живёт: шаг не отдаётся эхом. Свечи стоят ровно, но не горят. Пахнет воском, кровью и чем-то сладким, от чего сводит горло.",
-      en: "Sound does not live here: a step returns no echo. The candles stand straight but do not burn. It smells of wax, blood, and something sweet that tightens the throat."
+      ru: "Звук здесь не живёт: шаг не отдаётся эхом. Свечи стоят ровно, но не горят.",
+      en: "Sound does not live here: a step returns no echo. The candles stand straight but do not burn."
     },
     throne: {
       ru: "Кровь у пола гуще, и в ней плавает золотая нить. По стенам — портреты, и у всех лица закрашены. Тишина такая, что слышно, как бьётся ваше сердце.",
       en: "The blood is thicker at the floor, and a gold thread floats in it. Portraits line the walls, every face painted over. The silence is such that you hear your own heart."
     },
     vault: {
-      ru: "Здесь не пахнет ничем — и это хуже всего. Пыль лежит ровным слоем, и на ней нет ни одного следа, кроме вашего. Шкатулка стоит точно по центру постамента.",
-      en: "Nothing smells here at all — and that is the worst of it. Dust lies evenly, with no print but yours. The strongbox sits exactly at the centre of the pedestal."
+      ru: "Пыль лежит ровным слоем, и на ней нет ни одного следа, кроме вашего. Шкатулка стоит точно по центру постамента.",
+      en: "Dust lies evenly, with no print but yours. The strongbox sits exactly at the centre of the pedestal."
     },
     tomb: {
-      ru: "Каменные крышки сдвинуты на ладонь — все в одну сторону. В воздухе висит пыль, и в ней держится запах смолы. Где-то очень близко капает вода.",
-      en: "The stone lids are shifted a hand's width — all the same way. Dust hangs in the air and holds the smell of resin. Water drips somewhere very near."
+      ru: "Каменные крышки сдвинуты на ладонь — все в одну сторону. В воздухе висит пыль. Где-то очень близко капает вода.",
+      en: "The stone lids are shifted a hand's width — all the same way. Dust hangs in the air. Water drips somewhere very near."
     },
     pen: {
-      ru: "Солома примята кругом, будто здесь долго ходили. В стене — глубокие борозды, и в них застряла шерсть. Пахнет мокрой шкурой и железом.",
-      en: "The straw is pressed in a circle, as if something paced here long. Deep grooves score the wall, wool caught in them. It smells of wet hide and iron."
+      ru: "Солома примята кругом, будто здесь долго ходили. В стене — глубокие борозды, и в них застряла шерсть.",
+      en: "The straw is pressed in a circle, as if something paced here long. Deep grooves score the wall, wool caught in them."
     },
     tower: {
       ru: "Стекло телескопа треснуло звездой, и в трещинах стоит пыль. На полу — медная линейка и обрывок карты. Сверху тянет холодом, хотя окон нет.",
@@ -5474,14 +5682,34 @@ body[data-phase="play"] #story #journal .journal__item--room {
     pit: {
       ru: "Ступени скользкие, и на них темнеет что-то бурое. Внизу тепло и сыро, как в скотном загоне. Цепи на стене висят свободно, но одна ещё качается.",
       en: "The steps are slick, something brown darkening on them. Below it is warm and damp, like a byre. The chains on the wall hang slack, but one still swings."
+    },
+    well: {
+      ru: "Сруб холодный, как лёд, хотя солнце ещё не село. Время от времени цепь дёргается сама, и по воде идёт круг.",
+      en: "The frame is cold as ice, though the sun has not yet set. Now and then the chain twitches by itself and a circle widens on the water."
+    },
+    belfry: {
+      ru: "Лестница скрипит не под вами, а над вами. На колоколе — следы ладоней, будто его держали изнутри.",
+      en: "The stair creaks not under you but above you. Handprints mark the bell, as if it had been held from within."
+    },
+    mirror: {
+      ru: "В зеркалах нет вашего дыхания, хотя стёкла запотевают. В углу, за рамой, лежит сухая роза.",
+      en: "The mirrors hold no trace of your breath, yet the glass fogs. Behind a frame in the corner lies a dried rose."
+    },
+    hermit: {
+      ru: "На столе, рядом с кучками земли, лежит старый медный ключ без замка. Старик делает вид, что не замечает вашего взгляда.",
+      en: "On the table, beside the heaps of earth, lies an old brass key without a lock. The old man pretends not to notice your glance."
+    },
+    cistern: {
+      ru: "Вода почти не движется, но ряска вокруг женщины разошлась кругом. Где-то капает — ровно, как часы.",
+      en: "The water hardly moves, but the duckweed around the woman is parted in a ring. Somewhere it drips, steady as a clock."
     }
   };
 
   /* Второй набор деталей: выбирается при первом входе, чтобы забеги отличались. */
   var EXTRA_ALT = {
     village: {
-      ru: "Над крышами висит дым, который никуда не уходит. Пахнет мокрой шерстью и остывшей золой. В одном окне горит свет, и он не дрожит.",
-      en: "Smoke hangs over the roofs and will not drift away. It smells of wet wool and cold ash. One window is lit, and the flame does not waver."
+      ru: "Над крышами висит дым, который никуда не уходит. В одном окне горит свет, и он не дрожит.",
+      en: "Smoke hangs over the roofs and will not drift away. One window is lit, and the flame does not waver."
     },
     courtyard: {
       ru: "Фонтан сухой, но камень вокруг мокрый. По краю двора стоит ряд пустых ведер, и все они обращены вверх дном. Где-то скрипит ставня.",
@@ -5500,8 +5728,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
       en: "The armour on its stand has rusted from the inside but shines without. Boot prints mark the floor, and every one leads to the door."
     },
     cell: {
-      ru: "На стене — зарубки, но их считали не днями, а людьми. Койка пахнет свежим сеном, хотя снаружи всё гниёт.",
-      en: "Notches score the wall, but they counted people, not days. The cot smells of fresh straw, though everything outside is rotting."
+      ru: "На стене — зарубки, но их считали не днями, а людьми.",
+      en: "Notches score the wall, but they counted people, not days."
     },
     crypt: {
       ru: "В нишах лежат не кости, а свёрнутые одеяла. Одно развёрнуто, и в нём — тёплое пятно. На полу просыпан песок.",
@@ -5526,6 +5754,14 @@ body[data-phase="play"] #story #journal .journal__item--room {
     furnace: {
       ru: "Печь остыла, но кочерга раскалена до красного. На полке — ряд пустых горшков, и в каждом ложка.",
       en: "The oven is cold, yet the poker glows red. A row of empty pots stands on the shelf, each with a spoon."
+    },
+    well: {
+      ru: "В глубине что-то блестит — то ли монета, то ли глаз. Цепь звенит всё громче.",
+      en: "Something glints at the bottom — a coin, or an eye. The chain rings louder and louder."
+    },
+    hermit: {
+      ru: "Старик пересыпает землю с ладони на ладонь и шепчет три имени, но вы не успеваете их разобрать.",
+      en: "The old man pours earth from palm to palm and whispers three names, but you cannot make them out."
     }
   };
 
@@ -5569,6 +5805,262 @@ body[data-phase="play"] #story #journal .journal__item--room {
       name: { ru: "Золото", en: "Gold" }
     }
   };
+
+  /* Истинные имена трёх первых хранителей печатей. Все три открывают
+     особую концовку «Возвращение имён». */
+  var NAMES = {
+    ascetic: { ru: "Верес", en: "Vares" },
+    singer: { ru: "Лиан", en: "Lian" },
+    gardener: { ru: "Корн", en: "Korn" }
+  };
+
+  /* Неожиданные повороты. Срабатывают нечасто и не повторяются.
+     Если есть sides — исход зависит от броска, который игрок вводит сам. */
+  var TWISTS = [
+    {
+      id: "nameEcho",
+      trigger: "any", minTurn: 3, maxSeals: 0,
+      label: { ru: "Эхо имён", en: "Echo of Names" },
+      sides: 6,
+      text: {
+        ru: "Из-под пола тянет холодом, и кто-то невидимый начинает перечислять имена — ваше в списке последнее, и оно звучит неправильно.",
+        en: "Cold seeps up through the floor, and someone unseen begins reciting names — yours is last on the list, and it sounds wrong."
+      },
+      outcomes: [
+        {
+          max: 2,
+          text: { ru: "Шёпот путает буквы, и вы на миг забываете, как зовут вас самих. В висках холодеет.", en: "The whisper tangles the letters, and for a moment you forget your own name. Your temples grow cold." },
+          effect: { hp: -1, ash: 1 }
+        },
+        {
+          max: 4,
+          text: { ru: "Вы зажимаете уши, и шёпот стихает. Кажется, Дом просто проверял, слушаете ли вы.", en: "You cover your ears and the whisper dies down. The House was only checking whether you were listening." },
+          effect: { xp: 5 }
+        },
+        {
+          max: 6,
+          text: { ru: "Сквозь шёпот пробивается тёплое женское имя — Морна. Оно звучит так, будто его произнесли с любовью.", en: "Through the whisper comes a warm woman's name — Morna. It sounds as if it were spoken with love." },
+          effect: { xp: 10, faction: "servants", amount: 1 }
+        }
+      ]
+    },
+    {
+      id: "mirrorDouble",
+      trigger: "any", minTurn: 4,
+      label: { ru: "Двойник", en: "The Double" },
+      sides: 20,
+      text: {
+        ru: "В тёмном стекле или луже ваше отражение остаётся на месте, когда вы делаете шаг. Оно смотрит на вас с жалостью — и поднимает руку.",
+        en: "In a dark pane or puddle your reflection stays put as you step away. It watches you with pity — and raises a hand."
+      },
+      outcomes: [
+        {
+          max: 8,
+          text: { ru: "Отражение улыбается вашим лицом и уходит вглубь. Из вас словно вынули что-то тёплое.", en: "The reflection smiles with your face and recedes. Something warm has been taken out of you." },
+          effect: { hp: -2, ash: 1 }
+        },
+        {
+          max: 14,
+          text: { ru: "Вы отворачиваетесь. Отражение отстаёт на миг — и возвращается на место.", en: "You turn away. The reflection lags a moment — and settles back into place." },
+          effect: { xp: 5 }
+        },
+        {
+          max: 20,
+          text: { ru: "Вы называете его своим именем — и оно кивает, отпуская. В груди становится легче.", en: "You call it by your own name — and it nods and lets go. Your chest feels lighter." },
+          effect: { hp: 2, xp: 10 }
+        }
+      ]
+    },
+    {
+      id: "ghostPrev",
+      trigger: "any", minTurn: 5, maxSeals: 2,
+      label: { ru: "Тот, кто шёл до вас", en: "One Who Came Before" },
+      sides: 20,
+      text: {
+        ru: "У стены сидит человек в дорожном плаще, слишком бледный для живого. «Я тоже пришёл за именами, — говорит он. — Ты тоже будешь считать дни».",
+        en: "A man in a travel cloak sits against the wall, too pale to be alive. 'I came for the names too,' he says. 'You will be counting days as well.'"
+      },
+      outcomes: [
+        {
+          max: 7,
+          text: { ru: "Он встаёт и идёт на вас. Прежде чем вы успеваете поднять оружие, он проходит сквозь — и уносит ваше тепло.", en: "He rises and comes at you. Before you can lift a weapon he passes straight through — and takes your warmth with him." },
+          effect: { hp: -2 }
+        },
+        {
+          max: 14,
+          text: { ru: "Он показывает в сторону Дома и исчезает. В пальцах остаётся холод и смутное знание.", en: "He points toward the House and vanishes. Cold and a vague knowledge linger in your fingers." },
+          effect: { xp: 10 }
+        },
+        {
+          max: 20,
+          text: { ru: "Он снимает с пояса флягу и протягивает вам. Внутри — зелье, ещё тёплое.", en: "He unclips a flask from his belt and holds it out. Inside is a potion, still warm." },
+          effect: { potions: 1, xp: 10 }
+        }
+      ]
+    },
+    {
+      id: "bellToll",
+      trigger: "any", minTurn: 6,
+      label: { ru: "Колокол без голоса", en: "The Voiceless Bell" },
+      sides: 6,
+      text: {
+        ru: "Где-то в вышине бьёт колокол — глухо, без голоса, и удар отдаётся в костях.",
+        en: "High above, a bell tolls — dull, voiceless, and the stroke settles into your bones."
+      },
+      outcomes: [
+        {
+          max: 2,
+          text: { ru: "Пламя факела пригибается, как от ветра, и тьма сгущается.", en: "Your torch flame bends as if in a wind, and the dark thickens." },
+          effect: { light: -2, ash: 1 }
+        },
+        {
+          max: 4,
+          text: { ru: "Звук проходит сквозь вас и не оставляет следа. Только эхо долго стоит в ушах.", en: "The sound passes through you and leaves no trace. Only the echo lingers in your ears." },
+          effect: {}
+        },
+        {
+          max: 6,
+          text: { ru: "Там, где ударил колокол, тени отступают; воздух становится чище и теплее.", en: "Where the bell struck, the shadows retreat; the air grows clearer and warmer." },
+          effect: { light: 3, xp: 10 }
+        }
+      ]
+    },
+    {
+      id: "moonVeil",
+      trigger: "any", minTurn: 8,
+      label: { ru: "Луна меркнет", en: "The Moon Fades" },
+      sides: 6,
+      text: {
+        ru: "Багровый свет за окнами на миг меркнет, и в наступившей тьме слышно, как Дом дышит.",
+        en: "The crimson light beyond the windows dims for a moment, and in the dark you hear the House breathe."
+      },
+      outcomes: [
+        {
+          max: 2,
+          text: { ru: "Когда свет возвращается, стены кажутся ближе, а тени — длиннее.", en: "When the light returns, the walls seem closer and the shadows longer." },
+          effect: { ash: 2 }
+        },
+        {
+          max: 4,
+          text: { ru: "Вы успеваете перевести дух, пока луна не зажглась снова.", en: "You catch your breath while the moon is slow to relight." },
+          effect: { hp: 1 }
+        },
+        {
+          max: 6,
+          text: { ru: "Во тьме кто-то оставляет у ваших ног тёплый свёрток: факелы, ещё сухие.", en: "In the dark someone leaves a warm bundle at your feet: torches, still dry." },
+          effect: { light: 4, xp: 5 }
+        }
+      ]
+    },
+    {
+      id: "servantBargain",
+      trigger: "any", minTurn: 6,
+      label: { ru: "Сделка слуги", en: "The Servant's Bargain" },
+      sides: 20,
+      text: {
+        ru: "Голос из-под пола произносит: «Ты ещё дышишь, значит, можешь помочь. Оставь нам огонь — а мы оставим тебе имя».",
+        en: "A voice beneath the floor says: 'You still breathe, so you can help. Leave us fire — and we will leave you a name.'"
+      },
+      outcomes: [
+        {
+          max: 6,
+          text: { ru: "Пламя уходит из факела, как вода в трещину. От этого только темнее.", en: "The flame drains out of your torch like water into a crack. It only gets darker." },
+          effect: { light: -3 }
+        },
+        {
+          max: 14,
+          text: { ru: "В ответ — тишина. Никто не приходит ни взять плату, ни дать ответ.", en: "Silence is the answer. No one comes to take payment or to reply." },
+          effect: { xp: 5 }
+        },
+        {
+          max: 20,
+          text: { ru: "Пол под ногами теплеет. Слуги запомнят, что вы умеете ждать.", en: "The floor warms underfoot. The servants will remember that you know how to wait." },
+          effect: { faction: "servants", amount: 1, xp: 10 }
+        }
+      ]
+    },
+    {
+      id: "sealWhisper",
+      trigger: "seal", minSeals: 1,
+      label: { ru: "Шёпот печати", en: "Whisper of the Seal" },
+      sides: 6,
+      text: {
+        ru: "Печать в вашей руке тяжелеет и шепчет — не словами, а чужими голосами. Она хочет знать, кто вы.",
+        en: "The seal in your hand turns heavy and whispers — not in words but in other people's voices. It wants to know who you are."
+      },
+      outcomes: [
+        {
+          max: 2,
+          text: { ru: "Голосов слишком много; они спорят и оставляют в ладони холод.", en: "There are too many voices; they argue and leave cold in your palm." },
+          effect: { ash: 1 }
+        },
+        {
+          max: 4,
+          text: { ru: "Шёпот стихает. На миг кажется, что Дом прислушивается к вашим шагам.", en: "The whisper subsides. For a moment the House seems to listen to your steps." },
+          effect: { xp: 10 }
+        },
+        {
+          max: 6,
+          text: { ru: "Шёпот называет вас по имени — правильно. Впервые за три ночи вам становится теплее.", en: "The whisper calls you by name — correctly. For the first time in three nights you feel warmer." },
+          effect: { hp: 1, xp: 15 }
+        }
+      ]
+    },
+    {
+      id: "slainRises",
+      trigger: "slay", minTurn: 3,
+      label: { ru: "Тень убитого", en: "The Slain's Shadow" },
+      sides: 6,
+      text: {
+        ru: "То, что вы убили, ещё не ушло: его тень идёт за вами по пятам.",
+        en: "What you killed has not quite gone: its shadow follows at your heels."
+      },
+      outcomes: [
+        {
+          max: 2,
+          text: { ru: "Тень наступает на пятки, и холод сжимает сердце.", en: "The shadow treads on your heels and cold clutches at your heart." },
+          effect: { hp: -1, ash: 1 }
+        },
+        {
+          max: 4,
+          text: { ru: "Вы оборачиваетесь — тень тает. На полу остаётся горсть монет.", en: "You turn — the shadow melts away. A handful of coins remains on the floor." },
+          effect: { gold: 2 }
+        },
+        {
+          max: 6,
+          text: { ru: "Тень кивает и рассыпается. Вы чувствуете, что стали сильнее.", en: "The shadow nods and crumbles. You feel stronger than before." },
+          effect: { xp: 15 }
+        }
+      ]
+    },
+    {
+      id: "ratProcession",
+      trigger: "any", minTurn: 4,
+      text: {
+        ru: "По полу тянется вереница мокрых следов, хотя в комнате никого не было. В конце следа лежит обол, которого здесь не должно быть.",
+        en: "A trail of wet prints crosses the floor, though no one has been in the room. At its end lies a coin that should not be here."
+      },
+      effect: { gold: 1 }
+    },
+    {
+      id: "doorWall",
+      trigger: "any", minTurn: 7,
+      text: {
+        ru: "На миг в глухой стене открывается узкая дверь; за ней — та же комната, но залитая багровым. Дверь исчезает раньше, чем вы успеваете шагнуть.",
+        en: "For a moment a narrow door opens in a blank wall; behind it is the same room, flooded crimson. The door is gone before you can step through."
+      },
+      effect: { xp: 10 }
+    },
+    {
+      id: "feast",
+      trigger: "any", minTurn: 9,
+      text: {
+        ru: "В соседнем зале бьют посуду и смеются. Смех обрывается, как только вы делаете шаг; на пороге остаётся тёплый хлеб.",
+        en: "In the next hall dishes clatter and someone laughs. The laughter stops the moment you step; warm bread is left on the threshold."
+      },
+      effect: { hp: 2 }
+    }
+  ];
 
   var UI = {
     ru: {
@@ -5806,6 +6298,10 @@ body[data-phase="play"] #story #journal .journal__item--room {
         keeper: {
           title: "Новый Хозяин",
           text: "Вы вырезали сердце и заняли трон. Дом принимает вас так же, как принимал его: без любви, но навсегда. К утру вы уже не помните, зачем пришли."
+        },
+        names: {
+          title: "Возвращение имён",
+          text: "Вы произносите три имени — Верес, Лиан, Корн, — и Дом впервые слышит их. Стены оседают, как плечи уставшего; кровь на полу становится просто водой. Имена возвращаются в Терн, а вместе с ними — и ваше. Вам не нужно брать трон: Дом больше некому держать."
         }
       },
       saves: "Спасброски",
@@ -5922,7 +6418,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       spReward: "Печать: %s.",
       keyHints: "клавиши: h j k l / стрелки — идти · f — бой · d — защита · c — заклинание · g — поднять · x — обыскать · p — зелье · r — отдых",
       helpTitle: "Как играть",
-      helpBody: "<p>Игра идёт одной лентой-журналом: вверху — шапка с темами и меню и строка состояния, ниже — журнал с описанием комнаты, событиями и вариантами выбора, под ним — действия, компас и строка команд. Лист персонажа открывается кнопкой «Персонаж» или командой «лист». Создание героя: класс (он же раса) и характеристики 4d6.</p><p>В комнате с выбором впишите номер варианта в строку команд или нажмите цифру. Описание комнаты, детали, запах и предзнаменование появляются при первом входе.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>Горячие клавиши понимают и латиницу, и кириллицу: <b>ф</b> или <b>f</b> — атака; раскладка не важна.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход поднимается <b>луна</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, кровь — защиту спасбросков, сталь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
+      helpBody: "<p>Игра идёт одной лентой-журналом: вверху — шапка с темами и меню и строка состояния, ниже — журнал с описанием комнаты, событиями и вариантами выбора, под ним — действия, компас и строка команд. Лист персонажа открывается кнопкой «Персонаж» или командой «лист». Создание героя: класс (он же раса) и характеристики 4d6.</p><p>В комнате с выбором впишите номер варианта в строку команд или нажмите цифру. Описание комнаты, детали, запах и предзнаменование появляются при первом входе.</p><p>Правила — OSE SRD: один бросок d20, попадание при d20 ≥ таблица атаки − AC (AC по нисходящей шкале), пять спасбросков, хиты по классу. Опыт дают монстры, золото и новые комнаты; главная характеристика даёт +5% или +10% опыта. Герой начинает третьим уровнем — на первом в одиночку не выжить.</p><p>Горячие клавиши понимают и латиницу, и кириллицу: <b>ф</b> или <b>f</b> — атака; раскладка не важна.</p><p>В бою: <b>f</b> — атака, <b>d</b> — защита (+2 AC), <b>c</b> — заклинание, <b>p</b> — зелье. Клирик изгоняет нежить (<b>u</b>, бросок 2d6), вор бьёт в спину из тени (<b>b</b>), воин с 4-го уровня бьёт дважды.</p><p><b>g</b> — поднять добычу, <b>x</b> — обыскать комнату, <b>r</b> — отдохнуть и восстановить заклинания, <b>t</b> — язык.</p><p>Время идёт: каждый ход поднимается <b>луна</b> и убывает <b>свет</b>. Факелы в добыче возвращают свет; в темноте нельзя обыскивать и вы бьёте −2. Отдых тоже тянет время и может разбудить подземелье. Печать в комнате — это выбор <b>обета</b>: кость даёт жизнь, кровь — защиту спасбросков, сталь — удар.</p><p>Хотите играть своими костями? Включите «Ручные броски» в лотке «Кости». Тогда игра спросит бросок: впишите то, что выпало, и нажмите «Применить», либо позвольте игре бросить самой. Спрашиваются атака, урон, спасброски и изгнание нежити; инициатива остаётся автоматической. Свободные броски d4–d100 в лотке ни на что не влияют — это просто кости.</p><p>Иногда Дом поворачивается неожиданной стороной: поворот судьбы может попросить бросок d6 или d20 — впишите выпавшее число в поле броска или в строку команд. Три истинных имени — Аскета, Певца и Садовника — спрятаны в колодце, на колокольне и в зеркальном зале; узнав все три, вы откроете особый финал. Найденные имена видны в листе персонажа и по команде «имена».</p><p>Размер текста меняют кнопки A− и A+ в шапке и в меню «☰»; выбранный масштаб сохраняется между сеансами.</p><p>Правила и таблицы — из OSE SRD под Open Game License 1.0a; текст лицензии и копирайты — на экране «©».</p>",
       close: "Закрыть",
       bestiaryOpen: "Бестиарий",
       bestiaryTitle: "Бестиарий",
@@ -6175,6 +6671,10 @@ body[data-phase="play"] #story #journal .journal__item--room {
         keeper: {
           title: "The New Master",
           text: "You cut out the heart and took the throne. The House accepts you as it accepted him: without love, but forever. By morning you no longer remember why you came."
+        },
+        names: {
+          title: "The Returning of Names",
+          text: "You speak the three names — Vares, Lian, Korn — and for the first time the House hears them. The walls sag like tired shoulders; the blood on the floor turns to plain water. Names return to Thurn, and yours with them. You need not take the throne: there is nothing left for the House to hold."
         }
       },
       saves: "Saving throws",
@@ -6290,7 +6790,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       spReward: "Seal: %s.",
       keyHints: "keys: h j k l / arrows — move · f — fight · d — parry · c — spell · g — take · x — search · p — potion · r — rest",
       helpTitle: "How to play",
-      helpBody: "<p>The game runs as a single journal: the header holds themes and the menu, then the status bar, then the journal with room text, events and choice options, and below it the actions, compass and command line. The character sheet opens from the Character button or the “лист” command. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>When a room offers a choice, enter the option number in the command line or press the digit key. The room description, details, smell and omen are shown on first entry.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>Hotkeys work in either layout — Latin or Cyrillic: <b>ф</b> or <b>f</b> attacks alike.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>moon</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, blood wards your saves, steel sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
+      helpBody: "<p>The game runs as a single journal: the header holds themes and the menu, then the status bar, then the journal with room text, events and choice options, and below it the actions, compass and command line. The character sheet opens from the Character button or the “лист” command. To begin, pick a class (the class sets the race) and roll 4d6 ability scores.</p><p>When a room offers a choice, enter the option number in the command line or press the digit key. The room description, details, smell and omen are shown on first entry.</p><p>The rules come from the OSE SRD: one d20 roll, a hit when d20 ≥ the attack table value − AC (AC runs downwards), five saving throws, hit dice by class. Monsters, gold and newly explored rooms grant experience; the prime requisite gives +5% or +10% XP. Heroes start at third level — a first-level character does not survive alone.</p><p>Hotkeys work in either layout — Latin or Cyrillic: <b>ф</b> or <b>f</b> attacks alike.</p><p>In combat: <b>f</b> attacks, <b>d</b> parries (+2 AC), <b>c</b> casts a spell, <b>p</b> drinks a potion. Clerics turn undead (<b>u</b>, a 2d6 roll), thieves backstab from hiding (<b>b</b>), fighters strike twice from 4th level.</p><p><b>g</b> takes loot, <b>x</b> searches the room, <b>r</b> rests to recover spells, <b>t</b> switches language.</p><p>Time runs: every turn the <b>moon</b> rises and the <b>light</b> burns down. Torches in loot restore light; in the dark you cannot search and strike at −2. Rest also costs time and may wake the dungeon. A seal in a room is a choice of <b>vow</b>: bone gives life, blood wards your saves, steel sharpens your blow.</p><p>Want to use your own dice? Turn on “Manual rolls” in the Dice tray. The game then asks for each roll: type what you rolled and press Apply, or let the game roll for you. It asks for attacks, damage, saving throws and turning undead; initiative stays automatic. Free d4–d100 rolls in the tray change nothing — they are just dice.</p><p>Sometimes the House turns an unexpected face: a twist of fate may ask for a d6 or d20 roll — enter what you rolled in the roll field or the command line. Three true names — the Ascetic, the Singer and the Gardener — are hidden in the well, the belfry and the mirror hall; learn all three to unlock a special ending. Found names show on the character sheet and under the “names” command.</p><p>Text size is changed with the A− and A+ buttons in the header or in the ☰ menu; the chosen scale is remembered between sessions.</p><p>Rules and tables come from the OSE SRD under the Open Game License 1.0a; the licence text and copyright notices are on the “©” screen.</p>",
       close: "Close",
       bestiaryOpen: "Bestiary",
       bestiaryTitle: "Bestiary",
@@ -6330,7 +6830,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     diceTitle: "Кости",
     diceRoll: "d%d → %d",
     manualToggle: "Ручные броски",
-    manualOn: "Ручные броски включены: атаку и изгнание нежити вводите сами. Спасброски бросает игра.",
+    manualOn: "Ручные броски включены: атака, урон, спасброски и изгнание нежити вводятся вручную.",
     manualOff: "Ручные броски выключены: игра бросает сама.",
     pendingNote: "Дождитесь броска — остальные действия недоступны.",
     manualRoll: "%s: вы ввели %d.",
@@ -6345,18 +6845,18 @@ body[data-phase="play"] #story #journal .journal__item--room {
     actionsTitle: "Действия",
     controlsShort: "f — атака · d — защита · c — заклинание · p — зелье · g — поднять · x — обыскать · r — отдых",
     themeLabel: "Тема",
-    footerText: "Текстовая игра на основе OSE SRD (Open Game License 1.0a): семь классов, двадцать две комнаты и бестиарий от кобольда до лича.",
+    footerText: "Текстовая игра на основе OSE SRD (Open Game License 1.0a): семь классов, двадцать семь комнат, повороты судьбы и бестиарий от кобольда до лича.",
     footerControls: "Управление",
     footerAboutTitle: "Об игре",
     footerAbout: "Один HTML-файл без зависимостей: играется с GitHub Pages и локально. Сохранение живёт в localStorage браузера, темы и язык переключаются на лету. Портреты героев — медальоны из листа иллюстраций, предоставленного автором игры.",
-    footerKeys: [["h j k l / ←↑↓→", "идти"], ["f", "атаковать"], ["d", "защита"], ["c", "заклинание"], ["p", "зелье"], ["g", "поднять"], ["x", "обыскать"], ["r", "отдых"], ["u", "изгнать нежить"], ["b", "скрыться"], ["t", "язык"], ["?", "справка"]],
+    footerKeys: [["h j k l / ←↑↓→", "идти"], ["f", "атаковать"], ["d", "защита"], ["c", "заклинание"], ["p", "зелье"], ["g", "поднять"], ["x", "обыскать"], ["r", "отдых"], ["u", "изгнать нежить"], ["b", "скрыться"], ["t", "язык"], ["?", "справка"], ["A− / A+", "размер шрифта"]],
     petrifying: "Камень ползёт по коже — ещё один провал, и вы окаменеете.",
     introLine: "Вы — %s, %s. Вы пришли в Терн с туманом и не помните, кто вас позвал.",
     introLine2: "Багровая луна идёт третью ночь. Она встаёт над Домом, и вместе с ней — тишина: в селе перестали называть имена.",
     enterLine: "Вы входите: %s.",
     airLine: "Пахнет",
     blocksLine: "%s преграждает путь!",
-    whatNow: "Что вы сделаете? атаковать · защита · обыскать · взять · идти вперёд · отдых · карта",
+    whatNow: "Команды: атаковать · защита · обыскать · взять · идти вперёд · отдых · имена.",
     exitBlockedFoe: "%s не даёт пройти. Бейтесь или отступайте.",
     windupTell: "%s замахивается — следующий удар будет тяжёлым.",
     slainLine: "%s повержен.",
@@ -6370,7 +6870,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     startClass: "Класс",
     startPicked: "Вы выбрали",
     startNoName: "имя ещё не названо",
-    startHow: "Сменить класс — «класс 2». Назвать себя — «имя Влад». Начать — «войти».",
+    startHow: "класс 2 · имя Влад · войти",
     startName: "Имя",
     startRoll: "бросить 4d6",
     startEnter: "войти в дом",
@@ -6410,7 +6910,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     diceTitle: "Dice",
     diceRoll: "d%d → %d",
     manualToggle: "Manual rolls",
-    manualOn: "Manual rolls on: you enter attacks and turning yourself. The game rolls saving throws.",
+    manualOn: "Manual rolls on: attacks, damage, saving throws and turning undead are entered by hand.",
     manualOff: "Manual rolls off: the game rolls for you.",
     pendingNote: "Resolve the roll first — other actions are locked.",
     manualRoll: "%s: you entered %d.",
@@ -6425,18 +6925,18 @@ body[data-phase="play"] #story #journal .journal__item--room {
     actionsTitle: "Actions",
     controlsShort: "f — attack · d — parry · c — spell · p — potion · g — take · x — search · r — rest",
     themeLabel: "Theme",
-    footerText: "A text dungeon game based on the OSE SRD (Open Game License 1.0a): seven classes, 22 rooms and a bestiary from kobold to lich.",
+    footerText: "A text dungeon game based on the OSE SRD (Open Game License 1.0a): seven classes, 27 rooms, twists of fate and a bestiary from kobold to lich.",
     footerControls: "Controls",
     footerAboutTitle: "About",
     footerAbout: "A single HTML file with no dependencies: playable from GitHub Pages or locally. Saves live in browser localStorage; themes and language switch on the fly. Hero portraits are medallions from an illustration sheet provided by the game author.",
-    footerKeys: [["h j k l / ←↑↓→", "move"], ["f", "attack"], ["d", "parry"], ["c", "spell"], ["p", "potion"], ["g", "take"], ["x", "search"], ["r", "rest"], ["u", "turn undead"], ["b", "hide"], ["t", "language"], ["?", "help"]],
+    footerKeys: [["h j k l / ←↑↓→", "move"], ["f", "attack"], ["d", "parry"], ["c", "spell"], ["p", "potion"], ["g", "take"], ["x", "search"], ["r", "rest"], ["u", "turn undead"], ["b", "hide"], ["t", "language"], ["?", "help"], ["A− / A+", "text size"]],
     petrifying: "Stone creeps over your skin — one more failure and you are petrified.",
     introLine: "You are %s, %s. You came to Thurn with the mist and do not remember who called you.",
     introLine2: "The crimson moon has hung for three nights. It rises over the House, and silence rises with it: in the village they have stopped saying names.",
     enterLine: "You enter: %s.",
     airLine: "It smells",
     blocksLine: "%s blocks your way!",
-    whatNow: "What will you do? attack · parry · search · take · go forward · rest · map",
+    whatNow: "Commands: attack · parry · search · take · go forward · rest · names.",
     exitBlockedFoe: "%s blocks the way. Fight or flee.",
     windupTell: "%s winds up — the next blow will be heavy.",
     slainLine: "%s is slain.",
@@ -6450,7 +6950,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     startClass: "Class",
     startPicked: "You chose",
     startNoName: "no name yet",
-    startHow: "Change class — \"class 2\". Name yourself — \"name Vlad\". Begin — \"enter\".",
+    startHow: "class 2 · name Vlad · enter",
     startName: "Name",
     startRoll: "roll 4d6",
     startEnter: "enter the House",
@@ -6605,11 +7105,62 @@ body[data-phase="play"] #story #journal .journal__item--room {
     legendStairs: "stairs",
   });
 
+
+  Object.assign(UI.ru, {
+    fateLabel: "Бросок судьбы",
+    fateAsk: "Бросьте d%d и введите результат.",
+    namesTitle: "Истинные имена",
+    namesNone: "Вы ещё не узнали ни одного истинного имени.",
+    namesLine: "Истинные имена: %s.",
+    namesHint: "Имена спрятаны в колодце, на колокольне и в зеркальном зале.",
+    namesAll: "Три имени собраны. Теперь Дом услышит вас.",
+    nameFound: "Вы запоминаете имя: %s.",
+    nameKind_ascetic: "Аскет",
+    nameKind_singer: "Певец",
+    nameKind_gardener: "Садовник",
+    libraryNote: "На полях дневника чужая рука приписала: «Ищи имена в колодце, в колоколе и в зеркале».",
+    imagesDodge: "%s бьёт, но удар проходит сквозь двойника.",
+    fontLabel: "Шрифт",
+    fontUpTitle: "Увеличить шрифт · сейчас %d%",
+    fontDownTitle: "Уменьшить шрифт · сейчас %d%",
+    fontResetTitle: "Сбросить размер шрифта до 100%",
+    fontResetShort: "100%",
+    fontSizeToast: "Размер шрифта: %d%",
+    cmdExitsFresh: "Не разведано: %s.",
+    cmdExitsFreshOnly: "Выходы не разведаны: %s."
+  });
+
+  Object.assign(UI.en, {
+    fateLabel: "Roll of fate",
+    fateAsk: "Roll d%d and enter the result.",
+    namesTitle: "True names",
+    namesNone: "You have not learned any true name yet.",
+    namesLine: "True names: %s.",
+    namesHint: "The names are hidden in the well, in the belfry and in the mirror hall.",
+    namesAll: "Three names are gathered. Now the House will hear you.",
+    nameFound: "You remember a name: %s.",
+    nameKind_ascetic: "The Ascetic",
+    nameKind_singer: "The Singer",
+    nameKind_gardener: "The Gardener",
+    libraryNote: "A stranger's hand has added in the diary's margin: 'Seek the names in the well, in the bell and in the mirror.'",
+    imagesDodge: "%s strikes, but the blow passes through a double.",
+    fontLabel: "Text size",
+    fontUpTitle: "Larger text · now %d%",
+    fontDownTitle: "Smaller text · now %d%",
+    fontResetTitle: "Reset text size to 100%",
+    fontResetShort: "100%",
+    fontSizeToast: "Text size: %d%",
+    cmdExitsFresh: "Unexplored: %s.",
+    cmdExitsFreshOnly: "Exits unexplored: %s."
+  });
+
   root.DATA = {
     ROOMS: ROOMS,
     EXTRA: EXTRA,
     EXTRA_ALT: EXTRA_ALT,
     ITEMS: ITEMS,
+    NAMES: NAMES,
+    TWISTS: TWISTS,
     UI: UI
   };
 })(window);
@@ -6627,7 +7178,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
         {
           id: "ask",
           label: { ru: "Спросить смотрителя о печатях", en: "Ask the gatekeeper about the seals" },
-          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он врёт только про хозяина.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' Only the last part is a lie." },
+          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он говорит это ровно, как считают дни.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' He says it evenly, the way one counts days." },
           effect: { xp: 20, faction: "hunters" }
         },
         {
@@ -6662,7 +7213,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       choices: [
         {
           id: "dig",
-          label: { ru: "Раскопать свежую могилу", en: "Dig up the fresh grave" },
+          label: { ru: "Раскопать просевшую землю", en: "Dig the sunken earth" },
           outcome: { ru: "В яме — кошель и чьи-то ногти. Земля не хочет отпускать лопату.", en: "In the pit lie a purse and someone's fingernails. The earth does not want to let the spade go." },
           effect: { gold: 14, hp: -3, faction: "hunters" }
         },
@@ -6841,7 +7392,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       choices: [
         {
           id: "open",
-          label: { ru: "Открыть саркофаг", en: "Open the sarcophagus" },
+          label: { ru: "Осмотреть плиту под фигурой", en: "Inspect the slab beneath the figure" },
           outcome: { ru: "Крышка сдвигается легко. Внутри золото и проволока, натянутая от края.", en: "The lid slides easily. Inside lie gold and a wire stretched from the rim." },
           effect: { gold: 18, hp: -4, faction: "court" }
         },
@@ -7109,6 +7660,166 @@ body[data-phase="play"] #story #journal .journal__item--room {
       },
       omen: { ru: "Снизу доносится чавканье.", en: "Wet chewing drifts up from below." },
       after: { ru: "Частое дыхание обрывается. Кости остаются лежать.", en: "The quick breathing stops. The bones stay where they are." }
+    },
+
+    well: {
+      choices: [
+        {
+          id: "call",
+          label: { ru: "Окликнуть глубину", en: "Call into the depths" },
+          roll: {
+            sides: 6,
+            label: { ru: "Колодец", en: "The Well" },
+            ask: { ru: "Вы окликаете колодец. Бросьте d6 и введите результат.", en: "You call down the well. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Вам отвечает собственный голос — но не вашими словами. На миг вы забываете, как вас зовут.", en: "Your own voice answers — but not with your words. For a moment you forget your name." },
+                effect: { ash: 1, hp: -1 }
+              },
+              {
+                max: 4,
+                text: { ru: "Из глубины поднимается холодное дыхание. У края сруба оседает иней.", en: "Cold breath rises from the depths. Frost settles on the rim of the frame." },
+                effect: { xp: 5 }
+              },
+              {
+                max: 6,
+                text: { ru: "Глубина перестаёт перечислять и отчётливо произносит: «Верес». Это имя остаётся на языке, как соль.", en: "The depths stop reciting and say clearly: 'Vares.' The name stays on your tongue like salt." },
+                effect: { name: "ascetic", xp: 10 }
+              }
+            ]
+          }
+        },
+        {
+          id: "water",
+          label: { ru: "Набрать воды", en: "Draw water" },
+          outcome: { ru: "Вы черпаете воду в пригоршню. Она отдаёт железом, но горло отпускает.", en: "You scoop water into your hands. It tastes of iron, but your throat eases." },
+          effect: { hp: 2, faction: "servants" }
+        }
+      ],
+      glyph: "◉",
+      omen: { ru: "Цепь в колодце звенит в такт вашему дыханию.", en: "The chain in the well rings in time with your breathing." },
+      after: { ru: "Цепь ещё качается, хотя вы не касались ворота.", en: "The chain still swings, though you never touched the windlass." }
+    },
+
+    belfry: {
+      choices: [
+        {
+          id: "ring",
+          label: { ru: "Ударить в колокол", en: "Strike the bell" },
+          roll: {
+            sides: 6,
+            label: { ru: "Колокольня", en: "The Belfry" },
+            ask: { ru: "Вы берётесь за верёвку. Бросьте d6 и введите результат.", en: "You take hold of the rope. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Колокол бьёт глухо, и металл обжигает ладонь. Мальчик исчезает, а на полу вместо мела проступает имя: Лиан.", en: "The bell tolls dull, and the metal burns your palm. The boy vanishes; in place of the chalk a name appears on the floor: Lian." },
+                effect: { name: "singer", hp: -1 }
+              },
+              {
+                max: 4,
+                text: { ru: "Колокол звучит ровно, и на миг кажется, что поёт женский голос. Имя приходит само: Лиан.", en: "The bell sounds true, and for a moment a woman's voice seems to sing. The name comes by itself: Lian." },
+                effect: { name: "singer", xp: 10 }
+              },
+              {
+                max: 6,
+                text: { ru: "Удар раскатывается над холмом, и тени внизу отступают. Вы слышите имя: Лиан — и ещё одно, тёплое: Морна.", en: "The stroke rolls over the hill and the shadows below retreat. You hear a name: Lian — and another, warm one: Morna." },
+                effect: { name: "singer", light: 2, xp: 15, faction: "servants" }
+              }
+            ]
+          }
+        },
+        {
+          id: "listen",
+          label: { ru: "Слушать колокол", en: "Listen to the bell" },
+          outcome: { ru: "Колокол молчит, но мальчик шепчет, не разжимая ладоней: «Он звонит в третий раз. Не надо было».", en: "The bell is silent, but the boy whispers through his hands: 'It rings for the third time. You should not have come.'" },
+          effect: { xp: 5, faction: "servants" }
+        }
+      ],
+      glyph: "♫",
+      omen: { ru: "На колоколе нет трещин, а на полу — осколки.", en: "The bell has no crack, yet the floor is strewn with shards." },
+      after: { ru: "Верёвка ещё качается, хотя ветра нет.", en: "The rope still sways, though there is no wind." }
+    },
+
+    mirror: {
+      choices: [
+        {
+          id: "look",
+          label: { ru: "Заглянуть в большое зеркало", en: "Look into the great mirror" },
+          roll: {
+            sides: 6,
+            label: { ru: "Зеркало", en: "The Mirror" },
+            ask: { ru: "Вы смотрите в стекло. Бросьте d6 и введите результат.", en: "You look into the glass. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Садовник царапает стекло быстрее, чем вы успеваете прочитать. Имя — Корн — остаётся, но из зеркала вслед вам смотрит кто-то ещё.", en: "The gardener scratches the glass faster than you can read. The name — Korn — remains, but someone else looks out of the mirror after you." },
+                effect: { name: "gardener", hp: -2 }
+              },
+              {
+                max: 4,
+                text: { ru: "Садовник кивает и опускает ножницы. Имя Корн проступает на стекле, как выдох.", en: "The gardener nods and lowers the shears. The name Korn rises on the glass like a breath." },
+                effect: { name: "gardener", xp: 10 }
+              },
+              {
+                max: 6,
+                text: { ru: "За вашим отражением стоят ещё двое, и сад за стеклом цветёт. Имя Корн приходит вместе с теплом.", en: "Two others stand behind your reflection, and the garden beyond the glass is in bloom. The name Korn arrives with warmth." },
+                effect: { name: "gardener", hp: 1, xp: 15 }
+              }
+            ]
+          }
+        },
+        {
+          id: "break",
+          label: { ru: "Разбить ближнее зеркало", en: "Break the nearest mirror" },
+          outcome: { ru: "Стекло рассыпается, и в нише за ним лежат сухая роза и кошель.", en: "The glass shatters, and in the niche behind it lie a dried rose and a purse." },
+          effect: { gold: 6, xp: 5, ash: 1, faction: "rebels" }
+        }
+      ],
+      glyph: "◫",
+      omen: { ru: "Ваше отражение моргает раньше вас.", en: "Your reflection blinks before you do." },
+      after: { ru: "Зеркала стоят пустые; только в одном кто-то тихо считает.", en: "The mirrors stand empty; in one of them someone is quietly counting." }
+    },
+
+    hermit: {
+      choices: [
+        {
+          id: "ask",
+          label: { ru: "Спросить о трёх именах", en: "Ask about the three names" },
+          outcome: { ru: "«Аскет, Певец, Садовник, — говорит старик. — Так их звали в Терне после того, как имена стёрли. Настоящие имена Дом хранит в трёх местах: в колодце, в колоколе и в зеркале. Назовёшь все три — Дом тебя услышит».", en: "'The Ascetic, the Singer, the Gardener,' says the old man. 'That is what Thurn called them after the names were erased. The House keeps their true names in three places: in the well, in the bell and in the mirror. Name all three and the House will hear you.'" },
+          effect: { xp: 20, faction: "servants" }
+        },
+        {
+          id: "bless",
+          label: { ru: "Попросить благословения", en: "Ask for a blessing" },
+          outcome: { ru: "Старик чертит в земле круг, даёт вам горсть соли и склянку из-под свечи. «Это тебе на дорогу».", en: "The old man draws a circle in the earth and gives you a pinch of salt and a vial from beneath the candle. 'For the road.'" },
+          effect: { hp: 2, potions: 1, xp: 10, faction: "servants" }
+        }
+      ],
+      glyph: "⌂",
+      omen: { ru: "Свеча горит, не тая.", en: "The candle burns without melting." },
+      after: { ru: "Старик снова принимается раскладывать землю.", en: "The old man returns to sorting his earth." }
+    },
+
+    cistern: {
+      choices: [
+        {
+          id: "woman",
+          label: { ru: "Спросить утопленницу об имени", en: "Ask the drowned woman's name" },
+          outcome: { ru: "Вода вокруг неё расходится кругом, и она шепчет одно слово: «Морна». Потом её платье опускается в воду, будто никого и не было.", en: "The water circles around her and she whispers one word: 'Morna.' Then her dress sinks into the water as if she had never been." },
+          effect: { xp: 15, faction: "servants" }
+        },
+        {
+          id: "wall",
+          label: { ru: "Осмотреть каменный жёлоб", en: "Inspect the stone channel" },
+          outcome: { ru: "В щели под ряской — обручальное кольцо и горсть монет. Кольцо тяжёлое, как будто его долго носили в воде.", en: "In a crack under the duckweed lie a wedding ring and a handful of coins. The ring is heavy, as if long worn in water." },
+          effect: { gold: 8, xp: 5, faction: "court" }
+        }
+      ],
+      glyph: "≈",
+      omen: { ru: "Ряска расходится кругом, хотя вода неподвижна.", en: "The duckweed parts in a ring, though the water is still." },
+      after: { ru: "Вода снова спокойна. Где-то капает.", en: "The water is calm again. Somewhere it drips." }
     }
   };
 
@@ -7602,6 +8313,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       vows: { bone: false, ash: false, ember: false },
       vowCounts: { bone: 0, ash: 0, ember: 0 },
       vowHit: 0,
+      namesFound: { ascetic: false, singer: false, gardener: false },
       location: "village",
       dead: false
     };
@@ -7632,6 +8344,9 @@ body[data-phase="play"] #story #journal .journal__item--room {
     state.chosen = {};
     state.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
     state.ending = null;
+    state.twistsSeen = {};
+    state.lastTwistTurn = null;
+    state.libraryNote = false;
     state.deathCause = null;
     state.visited = ["village"];
     state.visitedBefore = { village: true };
@@ -7682,6 +8397,9 @@ body[data-phase="play"] #story #journal .journal__item--room {
       chosen: {},
       factions: { court: 0, rebels: 0, hunters: 0, servants: 0 },
       ending: null,
+      twistsSeen: {},
+      lastTwistTurn: null,
+      libraryNote: false,
       ash: 0,
       light: 16,
       peril: 0,
@@ -7823,6 +8541,12 @@ body[data-phase="play"] #story #journal .journal__item--room {
     if (st.held > 0) { st.held -= 1; say(fmt(t("heldSkip"), pick(m.name))); return; }
     if (st.stun > 0) { st.stun -= 1; say(fmt(t("stunned"), pick(m.name))); return; }
     if (st.daze > 0) { st.daze -= 1; say(fmt(t("dazed"), pick(m.name))); return; }
+
+    if (h.effects.images > 0) {
+      h.effects.images -= 1;
+      say(fmt(t("imagesDodge"), pick(m.name)), "fight");
+      return;
+    }
 
     if (m.special === "petrify" && h.turn % 2 === 0) {
       if (saveThrow("rsw")) {
@@ -7997,6 +8721,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
   function endingKey() {
     /* Обеты решают финал: два и более одинаковых обета задают концовку.
        Ничья (по одному обету) отдаёт выбор фракциям. */
+    if (namesAll()) return "names";
     var vow = vowEnding(state.hero);
     if (vow) return vow;
     var f = state.factions || {};
@@ -8161,6 +8886,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     if (state.over) return;
     checkMorale();
     tick();
+    if (playing() && !state.pending) maybeTwist("slay");
   }
 
   /* --- Действия --------------------------------------------------------- */
@@ -8216,6 +8942,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       if (!playing()) return;
       tick();
       say(t("youWait"));
+      if (playing() && !state.pending) maybeTwist("wait");
     },
 
     where: function () {
@@ -8420,6 +9147,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       if (d(6) === 1) { state.peril = Math.min(5, (state.peril || 0) + 1); say(t("restRoused")); }
       say(t("restDone"), "system");
       if (heal > 0) say(fmt(t("restHeal"), heal), "system");
+      if (playing() && !state.pending) maybeTwist("rest");
     },
 
     turn: function () {
@@ -8496,17 +9224,23 @@ body[data-phase="play"] #story #journal .journal__item--room {
       var ch = r.choices.filter(function (c) { return c.id === id; })[0];
       if (!ch) return;
       state.chosen[h.location] = id;
-      var e = ch.effect || {};
-      if (e.gold) gainGold(e.gold);
-      if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
-      if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
-      if (e.light) state.light = Math.min(24, (state.light || 0) + e.light);
-      if (e.potions) h.potions += e.potions;
-      if (e.ash) addAsh(e.ash);
-      if (e.xp) gainXp(e.xp);
-      if (e.faction) addFaction(e.faction, e.amount || 1);
+      if (ch.roll) {
+        var sides = ch.roll.sides || 6;
+        say(ch.roll.ask ? pick(ch.roll.ask) : fmt(t("fateAsk"), sides), "twist");
+        state.pending = {
+          kind: "choice",
+          room: h.location,
+          choice: id,
+          sides: sides,
+          min: 1,
+          label: pick(ch.roll.label || ch.label)
+        };
+        return;
+      }
+      applyEffect(ch.effect);
       say(pick(ch.outcome));
       tick();
+      if (playing() && !state.pending) maybeTwist("choose");
     },
 
     vow: function (which) {
@@ -8526,6 +9260,25 @@ body[data-phase="play"] #story #journal .journal__item--room {
       else if (h.seals === 2) say(t("sealSecond"), "event");
       else if (h.seals === 3) say(t("sealThird"), "event");
       tick();
+      if (playing() && !state.pending) maybeTwist("seal");
+    },
+
+    names: function () {
+      if (!state || !state.hero) return;
+      var h = hero();
+      var found = [];
+      ["ascetic", "singer", "gardener"].forEach(function (k) {
+        if (h.namesFound && h.namesFound[k]) found.push(pick(D.NAMES[k]));
+      });
+      if (!found.length) {
+        say(t("namesNone"));
+        say(t("namesHint"));
+      } else {
+        say(fmt(t("namesLine"), found.join(", ")));
+        if (namesAll()) say(t("namesAll"));
+        else say(t("namesHint"));
+      }
+      notify();
     },
 
     move: function (dir) {
@@ -8667,6 +9420,121 @@ body[data-phase="play"] #story #journal .journal__item--room {
     say(t("choiceHint"), "choice");
   }
 
+  function namesAll() {
+    var nf = (hero() && hero().namesFound) || {};
+    return !!(nf.ascetic && nf.singer && nf.gardener);
+  }
+
+  function learnName(key) {
+    var h = hero();
+    if (!h.namesFound) h.namesFound = { ascetic: false, singer: false, gardener: false };
+    if (h.namesFound[key]) return;
+    h.namesFound[key] = true;
+    var nm = D.NAMES && D.NAMES[key] ? pick(D.NAMES[key]) : key;
+    say(fmt(t("nameFound"), nm), "event");
+    if (namesAll()) say(t("namesAll"), "twist");
+  }
+
+  function applyEffect(e) {
+    if (!e) return;
+    var h = hero();
+    if (e.gold) gainGold(e.gold);
+    if (e.hp) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + e.hp));
+    if (e.maxHp) { h.maxHp += e.maxHp; h.hp = Math.min(h.maxHp, h.hp + e.maxHp); }
+    if (e.light) state.light = Math.max(0, Math.min(24, (state.light || 0) + e.light));
+    if (e.potions) h.potions += e.potions;
+    if (e.ash) addAsh(e.ash);
+    if (e.xp) gainXp(e.xp);
+    if (e.faction) addFaction(e.faction, e.amount || 1);
+    if (e.name) learnName(e.name);
+  }
+
+  function twistEligible(tw) {
+    if (!tw || !tw.id) return false;
+    if (state.twistsSeen && state.twistsSeen[tw.id]) return false;
+    var h = hero();
+    if (tw.minTurn && (h.turn || 0) < tw.minTurn) return false;
+    if (tw.maxTurn && (h.turn || 0) > tw.maxTurn) return false;
+    if (typeof tw.minSeals === "number" && (h.seals || 0) < tw.minSeals) return false;
+    if (typeof tw.maxSeals === "number" && (h.seals || 0) > tw.maxSeals) return false;
+    return true;
+  }
+
+  function twistList(trigger) {
+    return (D.TWISTS || []).filter(function (tw) {
+      if (!twistEligible(tw)) return false;
+      var tr = tw.trigger || "any";
+      if (tr === "any") return true;
+      if (Array.isArray(tr)) return tr.indexOf(trigger) !== -1;
+      return tr === trigger;
+    });
+  }
+
+  function twistOutcome(tw, value) {
+    var list = (tw && tw.outcomes) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (value <= list[i].max) return list[i];
+    }
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  function fireTwist(tw) {
+    if (!tw || !playing()) return;
+    state.twistsSeen = state.twistsSeen || {};
+    state.twistsSeen[tw.id] = true;
+    state.lastTwistTurn = hero().turn || 0;
+    if (tw.text) say(pick(tw.text), "twist");
+    if (tw.sides) {
+      var label = tw.label ? pick(tw.label) : t("fateLabel");
+      say(fmt(t("fateAsk"), tw.sides), "twist");
+      state.pending = { kind: "twist", twist: tw.id, sides: tw.sides, min: 1, label: label };
+      return;
+    }
+    applyEffect(tw.effect);
+  }
+
+  /* Поворот срабатывает нечасто: пауза после прошлого и бросок d6 на шанс. */
+  function maybeTwist(trigger) {
+    if (!playing() || state.pending || state.pendingVow) return;
+    if (state.over) return;
+    if (monsterAlive()) return;
+    var h = hero();
+    if ((h.turn || 0) < 2) return;
+    var last = typeof state.lastTwistTurn === "number" ? state.lastTwistTurn : 0;
+    var since = (h.turn || 0) - last;
+    if (since < 4) return;
+    var list = twistList(trigger);
+    if (!list.length) return;
+    var chance = since >= 16 ? 3 : since >= 8 ? 2 : 1;
+    if (trigger === "seal") chance = Math.max(chance, 3);
+    else if (trigger === "slay") chance = Math.min(6, chance + 1);
+    if (d(6) > chance) return;
+    fireTwist(list[d(list.length) - 1]);
+  }
+
+  function resolveTwist(p, value) {
+    var tw = (D.TWISTS || []).filter(function (x) { return x.id === p.twist; })[0];
+    if (!tw) return;
+    var out = twistOutcome(tw, value);
+    if (!out) return;
+    say(pick(out.text), "twist");
+    applyEffect(out.effect);
+    logChoices(hero().location);
+  }
+
+  function resolveChoiceRoll(p, value) {
+    var r = room(p.room);
+    if (!r || !r.choices) return;
+    var ch = r.choices.filter(function (c) { return c.id === p.choice; })[0];
+    if (!ch || !ch.roll) return;
+    var out = twistOutcome(ch.roll, value);
+    if (!out) return;
+    say(pick(out.text), "event");
+    applyEffect(out.effect);
+    tick();
+    logChoices(hero().location);
+  }
+
   function briefLine(r) {
     var names = [];
     roomExits(r.id).forEach(function (e) {
@@ -8692,13 +9560,21 @@ body[data-phase="play"] #story #journal .journal__item--room {
   }
 
   function exitsLine(here) {
-    var names = [];
+    var seen = [];
+    var fresh = [];
     roomExits(here.id).forEach(function (e) {
       var d = R.DIRS ? R.DIRS.filter(function (x) { return x.id === e.dir; })[0] : null;
-      var seen = state.visited.indexOf(e.to) !== -1;
-      names.push((d ? pick(d) : e.dir) + " " + pick(room(e.to).name) + (seen ? "" : " ?"));
+      var item = (d ? pick(d) : e.dir) + " — " + pick(room(e.to).name);
+      if (state.visited.indexOf(e.to) !== -1) seen.push(item);
+      else fresh.push(item);
     });
-    return fmt(t("cmdExits"), names.join(", "));
+    var out = "";
+    if (seen.length) out = fmt(t("cmdExits"), seen.join(", "));
+    if (fresh.length) {
+      var tail = fmt(t(seen.length ? "cmdExitsFresh" : "cmdExitsFreshOnly"), fresh.join(", "));
+      out = out ? out + " " + tail : tail;
+    }
+    return out || t("cmdNoExits");
   }
 
   function enter(id) {
@@ -8733,9 +9609,9 @@ body[data-phase="play"] #story #journal .journal__item--room {
     if (full) say(t("whatNow"), "system");
 
     if (firstVisit) gainXp(25);
-    if (id === "library" && !state.mapKnown) {
-      state.mapKnown = true;
-      say(t("mapFound"), "event");
+    if (id === "library" && !state.libraryNote) {
+      state.libraryNote = true;
+      say(t("libraryNote"), "event");
     }
     tick();
     if (state.over) return;
@@ -8748,6 +9624,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       if (d(6) <= Math.min(4, 2 + (state.peril || 0))) { say(t("surprise")); monsterAttack(); }
     }
     logChoices(id);
+    if (playing() && !state.pending) maybeTwist("enter");
   }
 
   /* --- Карта ------------------------------------------------------------ */
@@ -8833,6 +9710,13 @@ body[data-phase="play"] #story #journal .journal__item--room {
       if (!s.chosen) s.chosen = {};
       if (!s.factions) s.factions = { court: 0, rebels: 0, hunters: 0, servants: 0 };
       if (typeof s.ending === "undefined") s.ending = null;
+      if (!s.twistsSeen || typeof s.twistsSeen !== "object") s.twistsSeen = {};
+      if (typeof s.lastTwistTurn === "undefined") s.lastTwistTurn = null;
+      if (typeof s.libraryNote !== "boolean") s.libraryNote = false;
+      if (!s.hero.namesFound || typeof s.hero.namesFound !== "object") {
+        s.hero.namesFound = { ascetic: false, singer: false, gardener: false };
+      }
+      if (s.pending && (typeof s.pending !== "object" || !s.pending.sides)) s.pending = null;
       if (!Array.isArray(s.hero.slotsUsed) || s.hero.slotsUsed.length < 5) s.hero.slotsUsed = [0, 0, 0, 0, 0];
       s.phase = s.over ? "end" : "play";
       if (typeof s.seed !== "number") s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -8912,7 +9796,6 @@ body[data-phase="play"] #story #journal .journal__item--room {
         throw err;
       }
       pendingRolls = null;
-      state.pending = null;
       notify();
       if (state && state.hero) save(true);
     },
@@ -8923,6 +9806,20 @@ body[data-phase="play"] #story #journal .journal__item--room {
       var roll = Number(value);
       var low = p.min || 1;
       if (!roll || roll < low || roll > p.sides) return;
+      if (p.kind === "twist") {
+        state.pending = null;
+        resolveTwist(p, roll);
+        notify();
+        save(true);
+        return;
+      }
+      if (p.kind === "choice") {
+        state.pending = null;
+        resolveChoiceRoll(p, roll);
+        notify();
+        save(true);
+        return;
+      }
       var rolls = (p.rolls || []).concat([roll]);
       state.pending = null;
       root.Engine.act(p.action, p.arg, { rolls: rolls });
@@ -8970,6 +9867,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
       thiefSkill: thiefSkill,
       xpNext: xpNext,
       levelLimit: levelLimit,
+      namesAll: namesAll,
       playing: playing,
       currentRoom: currentRoom
     }
@@ -9145,6 +10043,41 @@ body[data-phase="play"] #story #journal .journal__item--room {
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme.color);
     try { localStorage.setItem("ashen-theme", themeId); } catch (e) { /* ignore */ }
+  }
+
+  /* --- Масштаб шрифта --------------------------------------------------- */
+
+  var FONT_KEY = "ashen-font-scale";
+  var FONT_STEPS = [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
+  var fontScale = readFontScale();
+
+  function readFontScale() {
+    try {
+      var saved = Number(localStorage.getItem(FONT_KEY));
+      if (FONT_STEPS.indexOf(saved) !== -1) return saved;
+    } catch (e) { /* ignore */ }
+    return 1;
+  }
+
+  function applyFontScale() {
+    document.documentElement.style.setProperty("--font-scale", String(fontScale));
+  }
+
+  function setFontScale(value) {
+    if (FONT_STEPS.indexOf(value) === -1) return;
+    fontScale = value;
+    try { localStorage.setItem(FONT_KEY, String(value)); } catch (e) { /* ignore */ }
+    applyFontScale();
+    renderNow();
+    showToast(fmt(t("fontSizeToast"), Math.round(fontScale * 100)));
+  }
+
+  function stepFont(dir) {
+    var idx = FONT_STEPS.indexOf(fontScale);
+    if (idx === -1) idx = FONT_STEPS.indexOf(1);
+    var next = Math.max(0, Math.min(FONT_STEPS.length - 1, idx + dir));
+    if (FONT_STEPS[next] === fontScale) return;
+    setFontScale(FONT_STEPS[next]);
   }
 
   /* --- Сцена в SVG ------------------------------------------------------ */
@@ -9340,6 +10273,21 @@ body[data-phase="play"] #story #journal .journal__item--room {
     var tokens = norm.split(/\s+/).filter(Boolean);
     if (!/^(повтор|повтори|еще|ещё|again|g)/.test(tokens[0])) { lastCommand = norm; }
 
+    /* Идёт бросок судьбы — принимаем число прямо из строки команд. */
+    if (st.pending) {
+      if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
+        var pv = Number(tokens[0]);
+        var plow = st.pending.min || 1;
+        if (!pv || pv < plow || pv > st.pending.sides) {
+          showToast(fmt(t("rollRange"), plow, st.pending.sides));
+          return;
+        }
+        E.resolvePending(pv);
+        return;
+      }
+      E.note(t("pendingNote"));
+      return;
+    }
 
     /* Число — выбор в комнате. */
     if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
@@ -9372,6 +10320,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     }
 
     /* Терминальные команды. */
+    if (/^(имен|names)/.test(tokens[0])) { E.act("names"); return; }
     if (/^(i|и|инв|инвентар|inv|inventory)$/.test(tokens[0])) { E.act("inventory"); return; }
     if (/^(счет|счёт|score|очк)/.test(tokens[0])) { E.act("score"); return; }
     if (/^(цел|цель|goal|квест|quest)/.test(tokens[0])) { E.act("goal"); return; }
@@ -9470,7 +10419,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
     "атаковать", "защита", "зелье", "взять", "обыскать", "отдых",
     "изгнать", "спрятаться", "подношение", "заклинание",
     "лист", "кости", "справка", "язык",
-    "счёт", "цели", "где", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
+    "счёт", "цели", "где", "имена", "торговец", "купить", "ждать", "повторить", "инвентарь", "кратко", "подробно"
   ];
 
   function buildCmdBar() {
@@ -9555,9 +10504,22 @@ body[data-phase="play"] #story #journal .journal__item--room {
     }, 16);
   }
 
+  /* При входе в локацию её заголовок встаёт в начало видимой области,
+     а описание уходит вниз, как в книге. */
   function pinJournalToBottom(node) {
     if (!node) return;
-    var set = function () { node.scrollTop = node.scrollHeight; };
+    var set = function () {
+      var places = node.querySelectorAll(".journal__item--place");
+      var target = places.length ? places[places.length - 1] : null;
+      if (target) {
+        var lt = node.getBoundingClientRect().top;
+        var tt = target.getBoundingClientRect().top;
+        node.scrollTop += tt - lt - 4;
+      } else {
+        /* В начале партии заголовка входа ещё нет — показываем с первой строки. */
+        node.scrollTop = 0;
+      }
+    };
     set();
     if (window.requestAnimationFrame) window.requestAnimationFrame(set);
     setTimeout(set, 60);
@@ -9612,32 +10574,34 @@ body[data-phase="play"] #story #journal .journal__item--room {
   /* --- Карта ------------------------------------------------------------ */
 
 
-  /* Маршрут по уже разведанным комнатам: клик по карте ведёт туда шагами. */  function renderStartScreen() {
+  function renderStartScreen() {
     var lang = E.getState().lang || "ru";
     var panel = el("section", "panel panel--journal start-panel");
     var list = el("ol", "journal__list start-journal");
 
     list.appendChild(el("li", "journal__item journal__item--place", D.UI[lang].title));
     list.appendChild(el("li", "journal__item journal__item--room", t("lead")));
-    list.appendChild(el("li", "journal__item journal__item--room", t("startNote")));
 
     var classes = R.CLASSES.map(function (c, i) {
       return (i + 1) + " — " + pick(c.name);
     }).join(" · ");
-    list.appendChild(el("li", "journal__item journal__item--system", classes));
+    list.appendChild(el("li", "journal__item journal__item--system", t("startNote") + " " + classes));
 
     var cls = R.CLASSES.filter(function (c) { return c.id === draft.classId; })[0];
     var picked = el("li", "journal__item journal__item--event");
-    picked.textContent = t("startPicked") + ": " + (cls ? pick(cls.name) : "?") +
-      " · " + (draft.name || t("startNoName"));
+    picked.textContent = (cls ? pick(cls.name) : "?") + " · " + (draft.name || t("startNoName")) +
+      " · " + t("startHow");
     list.appendChild(picked);
-    list.appendChild(el("li", "journal__item journal__item--system", t("startHow")));
 
     panel.appendChild(list);
     nodes.journal.replaceChildren(panel);
     nodes.journal.hidden = false;
-    nodes.journal.scrollTop = 0;
     if (nodes.actions) nodes.actions.hidden = true;
+    var listEl = nodes.journal.querySelector(".journal__list");
+    if (listEl) {
+      listEl.scrollTop = 0;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { listEl.scrollTop = 0; });
+    }
   }
   /* --- Действия --------------------------------------------------------- */
 
@@ -9776,7 +10740,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
     var panel = el("section", "panel panel--roll");
 
     var head = el("div", "panel__head");
-    head.appendChild(el("h3", "panel__title", t("rollTitle")));
+    var isFate = p.kind === "twist" || p.kind === "choice";
+    head.appendChild(el("h3", "panel__title", isFate ? t("fateLabel") : t("rollTitle")));
     head.appendChild(el("span", "panel__meta", t("pendingNote")));
     panel.appendChild(head);
 
@@ -10015,6 +10980,18 @@ body[data-phase="play"] #story #journal .journal__item--room {
     if (!anyVow) vowsBox.appendChild(el("p", "hint", t("vowNone")));
     panel.appendChild(vowsBox);
 
+    var namesBox = el("section", "factions");
+    namesBox.appendChild(el("h4", "section-title", t("namesTitle")));
+    ["ascetic", "singer", "gardener"].forEach(function (key) {
+      var found = c.namesFound && c.namesFound[key];
+      var row = el("div", "factionrow");
+      row.appendChild(el("span", "factionrow__name", t("nameKind_" + key)));
+      row.appendChild(el("span", "factionrow__pips", found ? pick(D.NAMES[key]) : "\u2014"));
+      namesBox.appendChild(row);
+    });
+    if (H.namesAll()) namesBox.appendChild(el("p", "hint", t("namesAll")));
+    panel.appendChild(namesBox);
+
     var grid = el("div", "statgrid");
     function stat(label, value, modifier, title) {
       var box = el("div", "stat" + (modifier ? " stat--" + modifier : ""));
@@ -10219,7 +11196,8 @@ body[data-phase="play"] #story #journal .journal__item--room {
     b.appendChild(el("span", opts.text ? "tool__text" : null, label));
     if (opts.title) b.title = opts.title;
     if (opts.pressed != null) b.setAttribute("aria-pressed", opts.pressed ? "true" : "false");
-    b.addEventListener("click", handler);
+    if (opts.disabled) b.disabled = true;
+    else b.addEventListener("click", handler);
     return b;
   }
 
@@ -10266,6 +11244,30 @@ body[data-phase="play"] #story #journal .journal__item--room {
       setTypeMode(typeMode === "auto" ? "on" : typeMode === "on" ? "off" : "auto");
       renderNow();
     });
+    var fsRow = el("div", "menu-slots menu-slots--font");
+    fsRow.appendChild(el("span", "menu-slots__label", t("fontLabel") + ": " + Math.round(fontScale * 100) + "%"));
+    var fsMinus = el("button", null, "\u2212");
+    fsMinus.type = "button";
+    fsMinus.className = "menu-slots__btn";
+    fsMinus.title = fmt(t("fontDownTitle"), Math.round(fontScale * 100));
+    fsMinus.disabled = fontScale <= FONT_STEPS[0];
+    fsMinus.addEventListener("click", function () { stepFont(-1); });
+    var fsPlus = el("button", null, "+");
+    fsPlus.type = "button";
+    fsPlus.className = "menu-slots__btn";
+    fsPlus.title = fmt(t("fontUpTitle"), Math.round(fontScale * 100));
+    fsPlus.disabled = fontScale >= FONT_STEPS[FONT_STEPS.length - 1];
+    fsPlus.addEventListener("click", function () { stepFont(1); });
+    var fsReset = el("button", null, "100%");
+    fsReset.type = "button";
+    fsReset.className = "menu-slots__btn";
+    fsReset.title = t("fontResetTitle");
+    fsReset.disabled = fontScale === 1;
+    fsReset.addEventListener("click", function () { setFontScale(1); });
+    fsRow.appendChild(fsMinus);
+    fsRow.appendChild(fsPlus);
+    fsRow.appendChild(fsReset);
+    pop.appendChild(fsRow);
     [1, 2, 3].forEach(function (n) {
       var saveRow = el("div", "menu-slots");
       saveRow.appendChild(el("span", "menu-slots__label", t("slot") + " " + n));
@@ -10320,6 +11322,12 @@ body[data-phase="play"] #story #journal .journal__item--room {
 
     list.push(toolButton(lang === "ru" ? "EN" : "RU", function () { E.toggleLang(); },
       { cls: "tool--lang", title: t("langTitle") }));
+
+    var pct = Math.round(fontScale * 100);
+    list.push(toolButton("A\u2212", function () { stepFont(-1); },
+      { cls: "tool--font", title: fmt(t("fontDownTitle"), pct), disabled: fontScale <= FONT_STEPS[0] }));
+    list.push(toolButton("A+", function () { stepFont(1); },
+      { cls: "tool--font", title: fmt(t("fontUpTitle"), pct), disabled: fontScale >= FONT_STEPS[FONT_STEPS.length - 1] }));
 
     list.push(toolButton("?", showHelp, { cls: "tool--icon", title: t("help") }));
     list.push(toolButton("©", showLicenses, { cls: "tool--icon", title: t("licensesTitle") }));
@@ -10464,6 +11472,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
   /* --- Служебное -------------------------------------------------------- */
 
   function showToast(text) {
+    document.querySelectorAll(".toast").forEach(function (n) { n.remove(); });
     var node = el("div", "toast", text);
     document.body.appendChild(node);
     setTimeout(function () { node.classList.add("toast--out"); }, 1600);
@@ -10682,6 +11691,7 @@ body[data-phase="play"] #story #journal .journal__item--room {
 
   applyTheme();
   applyScan();
+  applyFontScale();
   E.start();
   E.onChange(render);
   buildCmdBar();

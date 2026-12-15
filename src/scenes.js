@@ -9,7 +9,7 @@
         {
           id: "ask",
           label: { ru: "Спросить смотрителя о печатях", en: "Ask the gatekeeper about the seals" },
-          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он врёт только про хозяина.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' Only the last part is a lie." },
+          outcome: { ru: "«Три печати, — говорит он, не поднимая глаз. — Кость в крипте, кровь в костехранилище, сталь в галерее. Кто возьмёт — тот и хозяин». Он говорит это ровно, как считают дни.", en: "'Three seals,' he says without looking up. 'Bone in the crypt, blood in the ossuary, steel in the gallery. Take them and the House is yours.' He says it evenly, the way one counts days." },
           effect: { xp: 20, faction: "hunters" }
         },
         {
@@ -44,7 +44,7 @@
       choices: [
         {
           id: "dig",
-          label: { ru: "Раскопать свежую могилу", en: "Dig up the fresh grave" },
+          label: { ru: "Раскопать просевшую землю", en: "Dig the sunken earth" },
           outcome: { ru: "В яме — кошель и чьи-то ногти. Земля не хочет отпускать лопату.", en: "In the pit lie a purse and someone's fingernails. The earth does not want to let the spade go." },
           effect: { gold: 14, hp: -3, faction: "hunters" }
         },
@@ -223,7 +223,7 @@
       choices: [
         {
           id: "open",
-          label: { ru: "Открыть саркофаг", en: "Open the sarcophagus" },
+          label: { ru: "Осмотреть плиту под фигурой", en: "Inspect the slab beneath the figure" },
           outcome: { ru: "Крышка сдвигается легко. Внутри золото и проволока, натянутая от края.", en: "The lid slides easily. Inside lie gold and a wire stretched from the rim." },
           effect: { gold: 18, hp: -4, faction: "court" }
         },
@@ -491,6 +491,166 @@
       },
       omen: { ru: "Снизу доносится чавканье.", en: "Wet chewing drifts up from below." },
       after: { ru: "Частое дыхание обрывается. Кости остаются лежать.", en: "The quick breathing stops. The bones stay where they are." }
+    },
+
+    well: {
+      choices: [
+        {
+          id: "call",
+          label: { ru: "Окликнуть глубину", en: "Call into the depths" },
+          roll: {
+            sides: 6,
+            label: { ru: "Колодец", en: "The Well" },
+            ask: { ru: "Вы окликаете колодец. Бросьте d6 и введите результат.", en: "You call down the well. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Вам отвечает собственный голос — но не вашими словами. На миг вы забываете, как вас зовут.", en: "Your own voice answers — but not with your words. For a moment you forget your name." },
+                effect: { ash: 1, hp: -1 }
+              },
+              {
+                max: 4,
+                text: { ru: "Из глубины поднимается холодное дыхание. У края сруба оседает иней.", en: "Cold breath rises from the depths. Frost settles on the rim of the frame." },
+                effect: { xp: 5 }
+              },
+              {
+                max: 6,
+                text: { ru: "Глубина перестаёт перечислять и отчётливо произносит: «Верес». Это имя остаётся на языке, как соль.", en: "The depths stop reciting and say clearly: 'Vares.' The name stays on your tongue like salt." },
+                effect: { name: "ascetic", xp: 10 }
+              }
+            ]
+          }
+        },
+        {
+          id: "water",
+          label: { ru: "Набрать воды", en: "Draw water" },
+          outcome: { ru: "Вы черпаете воду в пригоршню. Она отдаёт железом, но горло отпускает.", en: "You scoop water into your hands. It tastes of iron, but your throat eases." },
+          effect: { hp: 2, faction: "servants" }
+        }
+      ],
+      glyph: "◉",
+      omen: { ru: "Цепь в колодце звенит в такт вашему дыханию.", en: "The chain in the well rings in time with your breathing." },
+      after: { ru: "Цепь ещё качается, хотя вы не касались ворота.", en: "The chain still swings, though you never touched the windlass." }
+    },
+
+    belfry: {
+      choices: [
+        {
+          id: "ring",
+          label: { ru: "Ударить в колокол", en: "Strike the bell" },
+          roll: {
+            sides: 6,
+            label: { ru: "Колокольня", en: "The Belfry" },
+            ask: { ru: "Вы берётесь за верёвку. Бросьте d6 и введите результат.", en: "You take hold of the rope. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Колокол бьёт глухо, и металл обжигает ладонь. Мальчик исчезает, а на полу вместо мела проступает имя: Лиан.", en: "The bell tolls dull, and the metal burns your palm. The boy vanishes; in place of the chalk a name appears on the floor: Lian." },
+                effect: { name: "singer", hp: -1 }
+              },
+              {
+                max: 4,
+                text: { ru: "Колокол звучит ровно, и на миг кажется, что поёт женский голос. Имя приходит само: Лиан.", en: "The bell sounds true, and for a moment a woman's voice seems to sing. The name comes by itself: Lian." },
+                effect: { name: "singer", xp: 10 }
+              },
+              {
+                max: 6,
+                text: { ru: "Удар раскатывается над холмом, и тени внизу отступают. Вы слышите имя: Лиан — и ещё одно, тёплое: Морна.", en: "The stroke rolls over the hill and the shadows below retreat. You hear a name: Lian — and another, warm one: Morna." },
+                effect: { name: "singer", light: 2, xp: 15, faction: "servants" }
+              }
+            ]
+          }
+        },
+        {
+          id: "listen",
+          label: { ru: "Слушать колокол", en: "Listen to the bell" },
+          outcome: { ru: "Колокол молчит, но мальчик шепчет, не разжимая ладоней: «Он звонит в третий раз. Не надо было».", en: "The bell is silent, but the boy whispers through his hands: 'It rings for the third time. You should not have come.'" },
+          effect: { xp: 5, faction: "servants" }
+        }
+      ],
+      glyph: "♫",
+      omen: { ru: "На колоколе нет трещин, а на полу — осколки.", en: "The bell has no crack, yet the floor is strewn with shards." },
+      after: { ru: "Верёвка ещё качается, хотя ветра нет.", en: "The rope still sways, though there is no wind." }
+    },
+
+    mirror: {
+      choices: [
+        {
+          id: "look",
+          label: { ru: "Заглянуть в большое зеркало", en: "Look into the great mirror" },
+          roll: {
+            sides: 6,
+            label: { ru: "Зеркало", en: "The Mirror" },
+            ask: { ru: "Вы смотрите в стекло. Бросьте d6 и введите результат.", en: "You look into the glass. Roll d6 and enter the result." },
+            outcomes: [
+              {
+                max: 2,
+                text: { ru: "Садовник царапает стекло быстрее, чем вы успеваете прочитать. Имя — Корн — остаётся, но из зеркала вслед вам смотрит кто-то ещё.", en: "The gardener scratches the glass faster than you can read. The name — Korn — remains, but someone else looks out of the mirror after you." },
+                effect: { name: "gardener", hp: -2 }
+              },
+              {
+                max: 4,
+                text: { ru: "Садовник кивает и опускает ножницы. Имя Корн проступает на стекле, как выдох.", en: "The gardener nods and lowers the shears. The name Korn rises on the glass like a breath." },
+                effect: { name: "gardener", xp: 10 }
+              },
+              {
+                max: 6,
+                text: { ru: "За вашим отражением стоят ещё двое, и сад за стеклом цветёт. Имя Корн приходит вместе с теплом.", en: "Two others stand behind your reflection, and the garden beyond the glass is in bloom. The name Korn arrives with warmth." },
+                effect: { name: "gardener", hp: 1, xp: 15 }
+              }
+            ]
+          }
+        },
+        {
+          id: "break",
+          label: { ru: "Разбить ближнее зеркало", en: "Break the nearest mirror" },
+          outcome: { ru: "Стекло рассыпается, и в нише за ним лежат сухая роза и кошель.", en: "The glass shatters, and in the niche behind it lie a dried rose and a purse." },
+          effect: { gold: 6, xp: 5, ash: 1, faction: "rebels" }
+        }
+      ],
+      glyph: "◫",
+      omen: { ru: "Ваше отражение моргает раньше вас.", en: "Your reflection blinks before you do." },
+      after: { ru: "Зеркала стоят пустые; только в одном кто-то тихо считает.", en: "The mirrors stand empty; in one of them someone is quietly counting." }
+    },
+
+    hermit: {
+      choices: [
+        {
+          id: "ask",
+          label: { ru: "Спросить о трёх именах", en: "Ask about the three names" },
+          outcome: { ru: "«Аскет, Певец, Садовник, — говорит старик. — Так их звали в Терне после того, как имена стёрли. Настоящие имена Дом хранит в трёх местах: в колодце, в колоколе и в зеркале. Назовёшь все три — Дом тебя услышит».", en: "'The Ascetic, the Singer, the Gardener,' says the old man. 'That is what Thurn called them after the names were erased. The House keeps their true names in three places: in the well, in the bell and in the mirror. Name all three and the House will hear you.'" },
+          effect: { xp: 20, faction: "servants" }
+        },
+        {
+          id: "bless",
+          label: { ru: "Попросить благословения", en: "Ask for a blessing" },
+          outcome: { ru: "Старик чертит в земле круг, даёт вам горсть соли и склянку из-под свечи. «Это тебе на дорогу».", en: "The old man draws a circle in the earth and gives you a pinch of salt and a vial from beneath the candle. 'For the road.'" },
+          effect: { hp: 2, potions: 1, xp: 10, faction: "servants" }
+        }
+      ],
+      glyph: "⌂",
+      omen: { ru: "Свеча горит, не тая.", en: "The candle burns without melting." },
+      after: { ru: "Старик снова принимается раскладывать землю.", en: "The old man returns to sorting his earth." }
+    },
+
+    cistern: {
+      choices: [
+        {
+          id: "woman",
+          label: { ru: "Спросить утопленницу об имени", en: "Ask the drowned woman's name" },
+          outcome: { ru: "Вода вокруг неё расходится кругом, и она шепчет одно слово: «Морна». Потом её платье опускается в воду, будто никого и не было.", en: "The water circles around her and she whispers one word: 'Morna.' Then her dress sinks into the water as if she had never been." },
+          effect: { xp: 15, faction: "servants" }
+        },
+        {
+          id: "wall",
+          label: { ru: "Осмотреть каменный жёлоб", en: "Inspect the stone channel" },
+          outcome: { ru: "В щели под ряской — обручальное кольцо и горсть монет. Кольцо тяжёлое, как будто его долго носили в воде.", en: "In a crack under the duckweed lie a wedding ring and a handful of coins. The ring is heavy, as if long worn in water." },
+          effect: { gold: 8, xp: 5, faction: "court" }
+        }
+      ],
+      glyph: "≈",
+      omen: { ru: "Ряска расходится кругом, хотя вода неподвижна.", en: "The duckweed parts in a ring, though the water is still." },
+      after: { ru: "Вода снова спокойна. Где-то капает.", en: "The water is calm again. Somewhere it drips." }
     }
   };
 
